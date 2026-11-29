@@ -4,8 +4,14 @@
  *
  * - 開発中(npm run dev。Vite の開発サーバー :5173 で配る): バックエンドは同じホストの :8000
  * - ビルドした画面をバックエンドが配るとき(Docker。SERVE_FRONTEND=1): 画面と同じ場所(ポートを変えて公開しても届く)
+ * - 開発中でも、リバースプロキシ(lan-dns の Caddy。https://novelai.lan)の後ろで開いたとき(URL にポートが無い):
+ *   画面と同じ場所。プロキシは https で受けて :5173 / :8000 へ http で中継するので、:8000 へ直接つなぐと
+ *   https のページから http の :8000 へ送ることになり、ブラウザが「Failed to fetch」で止める。
+ *   /api はプロキシが :8000 へ直接中継する(Vite を通すと SSE が詰まるため。Caddyfile の handle /api/*)。
  */
-export const BACKEND_ORIGIN: string = import.meta.env.DEV
+const behindProxy = window.location.port === ''
+
+export const BACKEND_ORIGIN: string = import.meta.env.DEV && !behindProxy
   ? `${window.location.protocol}//${window.location.hostname}:8000`
   : window.location.origin
 

@@ -71,7 +71,8 @@ const TARGET_LABEL: Record<RestartTarget, string> = { all: 'バックエンド�
 async function restartServers(target: RestartTarget, http: boolean | null, scheme: string): Promise<string> {
   const next = http === null ? scheme : http ? 'http' : 'https'
   await admin('/restart', { method: 'POST', body: JSON.stringify({ target, http }) })
-  if (next !== window.location.protocol.replace(':', '')) {
+  // リバースプロキシ(https://novelai.lan。URL にポートが無い)の後ろでは、ページの URL はプロキシが決めるので変わらない
+  if (window.location.port !== '' && next !== window.location.protocol.replace(':', '')) {
     // 方式が変わると、このページの URL も変わる
     const url = `${next}://${window.location.host}/admin`
     window.setTimeout(() => { window.location.href = url }, 12000)
