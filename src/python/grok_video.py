@@ -11,6 +11,11 @@
 
 ループ(loop=True): 最後のコマにも同じ絵を指定する(last_frame。1.5 だけ・720p まで)。映像は継ぎ目なく回る。
 音はつながらないので、できたあと video_loop.apply_fade で始まりと終わりにフェードをかける(長さは後から変えられる)。
+
+途中の絵(keyframes=[(絵, 秒), ...]): 「何秒の時点でこの絵」を最大4枚指定できる(1.5 だけ)。投げる・広げるなど
+大きな動きの要所を絵で決めると、物が浮く・置くだけになる、といった崩れを防げる。秒は 0 より大きく長さより小さく、
+xAI 側で 1/3 秒刻みに丸められる(同じ刻みに2枚あると断られる)。背景がずれるとそこで画面がゆがむので、
+途中の絵は元の絵をインペイントして人物だけ変えたものが向く。
 """
 
 from __future__ import annotations
@@ -48,6 +53,9 @@ RESOLUTIONS = ("480p", "720p", "1080p")
 # 最後のコマを指定できる(ループにできる)モデルと解像度
 LOOP_MODELS = ("grok-imagine-video-1.5",)
 LOOP_RESOLUTIONS = ("480p", "720p")
+# 途中の絵(keyframes)を指定できるモデルと枚数
+KEYFRAME_MODELS = ("grok-imagine-video-1.5",)
+MAX_KEYFRAMES = 4
 MIN_SECONDS, MAX_SECONDS = 1, 15
 POLL_SECONDS = 5.0
 TIMEOUT_SECONDS = 15 * 60
@@ -112,8 +120,34 @@ def _mime(path: Path) -> str:
     return {".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp"}.get(path.suffix.lower(), "image/png")
 
 
+def _data_url(image: Path) -> str:
+    data = image.read_bytes()
+    if len(data) > 20 * 1024 * 1024:
+        raise VideoJobError("絵が大きすぎます(20MB まで)。")
+    return f"data:{_mime(image)};base64,{base64.b64encode(data).decode()}"
+
+
+def _keyframes_body(keyframes: list[tuple[Path, float]], model: str, seconds: int) -> list[dict[str, Any]]:
+    if model not in KEYFRAME_MODELS:
+        raise VideoJobError(f"途中の絵を指定できるのは {', '.join(KEYFRAME_MODELS)} だけです。")
+    if len(keyframes) > MAX_KEYFRAMES:
+        raise VideoJobError(f"途中の絵は {MAX_KEYFRAMES} 枚までです。")
+    slots: set[int] = set()
+    items = []
+    for image, at in sorted(keyframes, key=lambda k: k[1]):
+        if not 0 < at < seconds:
+            raise VideoJobError(f"途中の絵の時刻は 0 より大きく {seconds} 秒より小さくしてください({at} 秒)。")
+        slot = round(at * 3)  # xAI は 1/3 秒刻みに丸める
+        if slot in slots:
+            raise VideoJobError(f"途中の絵の時刻が近すぎます({at} 秒)。1/3 秒以上あけてください。")
+        slots.add(slot)
+        items.append({"image": {"url": _data_url(image)}, "timestamp_s": at})
+    return items
+
+
 def build_body(
     image: Path, prompt: str, model: str, seconds: int, resolution: str, audio: bool, loop: bool = False,
+    keyframes: list[tuple[Path, float]] | None = None,
 ) -> dict[str, Any]:
     if model not in MODELS:
         raise VideoJobError(f"知らないモデルです: {model}")
@@ -121,14 +155,12 @@ def build_body(
         raise VideoJobError(f"解像度は {', '.join(RESOLUTIONS)} のどれかです。")
     if not MIN_SECONDS <= seconds <= MAX_SECONDS:
         raise VideoJobError(f"長さは {MIN_SECONDS}〜{MAX_SECONDS} 秒です。")
-    data = image.read_bytes()
-    if len(data) > 20 * 1024 * 1024:
-        raise VideoJobError("元の絵が大きすぎます(20MB まで)。")
     if loop and model not in LOOP_MODELS:
         raise VideoJobError(f"ループにできるのは {', '.join(LOOP_MODELS)} だけです。")
     if loop and resolution not in LOOP_RESOLUTIONS:
         raise VideoJobError(f"ループの解像度は {', '.join(LOOP_RESOLUTIONS)} までです。")
-    url = f"data:{_mime(image)};base64,{base64.b64encode(data).decode()}"
+    frames = _keyframes_body(keyframes, model, seconds) if keyframes else None
+    url = _data_url(image)
     body: dict[str, Any] = {
         "model": model,
         "prompt": prompt,
@@ -140,6 +172,8 @@ def build_body(
     if loop:
         # 最後のコマも同じ絵にして、終わりが始まりにつながるようにする
         body["last_frame"] = {"url": url}
+    if frames:
+        body["keyframes"] = frames
     return body
 
 
@@ -151,10 +185,11 @@ def _video_name(source_key: str) -> str:
 def start(
     *, source_key: str, image: Path, prompt: str, model: str, seconds: int, resolution: str, audio: bool,
     label: str, adult: bool, loop: bool = False, audio_fade: float = DEFAULT_FADE,
+    keyframes: list[tuple[Path, float]] | None = None,
     http: httpx.Client | None = None, sleep: Any = time.sleep,
 ) -> Job:
     """動画づくりを裏で始める(すぐ返る)。中身を確かめられない指定は、ここで VideoJobError。"""
-    body = build_body(image, prompt, model, seconds, resolution, audio, loop)
+    body = build_body(image, prompt, model, seconds, resolution, audio, loop, keyframes)
     headers = _headers()
     job = Job(uuid.uuid4().hex, current_user_id(), source_key)
     with _lock:
@@ -224,6 +259,7 @@ def _run(job: Job, client: httpx.Client, headers: dict[str, str], body: dict[str
         "resolution": body["resolution"],
         "audio": body["generate_audio"],
         "loop": "last_frame" in body,
+        "keyframes": [k["timestamp_s"] for k in body.get("keyframes", [])],
         "cost_usd": job.cost_usd,
         "request_id": request_id,
         "created_at": datetime.now(timezone.utc).isoformat(),
