@@ -15,7 +15,8 @@
 - 同じ作り(乳首を描く場面集 SCENE_BOOKS)で、温泉旅行(nude_onsen)・裸エプロン(nude_apron)・ヌードモデルのアトリエ
   (nude_atelier)・季節のはだか(nude_seasons)・着替え(nude_strip。衣装ごとに少しずつ脱ぐ)・体の洗い方(nude_wash)・
   グラビア撮影会(nude_gravure。ローレッグの水着・半ケツ・下からの見上げ・乳輪のはみ出し・着替え・乳首をつまむ・スクワット)・
-  プールとプールサイド(nude_pool。水着の場面の合間にトップスをずらした版。2人以上なら並んで描く場面がある)。
+  プールとプールサイド(nude_pool。水着の場面の合間にトップスをずらした版。2人以上なら並んで描く場面がある)・
+  下着と部屋着(nude_lounge。下着・部屋着・パジャマの場面の合間にずらした版。夜は乳首をつまむ・舌を出す・よだれ)。
 
 描いてはいけないもの(乳首・乳輪・性器・cameltoe など)はネガティブで必ず打ち消す。ヌードは乳首・性器を描かない
 featureless の絵で、湯気・モザイクで隠さない(はだかの一日だけは乳首を描く)。成人キャラ専用(年齢を入れた 18 歳以上のキャラだけ。呼び出し側で確かめる)。
@@ -30,7 +31,8 @@ from . import content_guard
 from . import vocabulary as vocab
 
 Kind = Literal["lingerie", "swimsuit", "tease_lingerie", "tease_swimsuit", "nude", "nude2", "nude_day",
-               "nude_onsen", "nude_apron", "nude_atelier", "nude_seasons", "nude_strip", "nude_wash", "nude_gravure", "nude_pool"]
+               "nude_onsen", "nude_apron", "nude_atelier", "nude_seasons", "nude_strip", "nude_wash", "nude_gravure", "nude_pool",
+               "nude_lounge"]
 
 KINDS: dict[str, str] = {
     "lingerie": "下着コレクション",
@@ -48,6 +50,7 @@ KINDS: dict[str, str] = {
     "nude_wash": "体の洗い方",
     "nude_gravure": "グラビア撮影会",
     "nude_pool": "プールとプールサイド",
+    "nude_lounge": "下着と部屋着",
 }
 
 # 場所(作画タグ)
@@ -1563,6 +1566,155 @@ POOL_SCENES: tuple[DayScene, ...] = tuple(
             negative=_join(GRAVURE_CROTCH_NEGATIVE, d.negative))
     for d in _POOL_SCENES
 )
+# キャラの順に回す水着({bikini} / {top_off})
+POOL_WARDROBES: tuple[dict[str, str], ...] = tuple({_ON: on, _OFF: off} for on, off in POOL_BIKINIS)
+
+
+# ---- 下着と部屋着(nude_lounge。柚木あいり・りこ姉妹 2026-12-05 の 2554〜2589 から作った) ----
+#
+# プールと同じ作りで、下着・部屋着・パジャマの場面のすぐ後に、同じ場面でトップスをずらした版が来る。服はキャラごとに
+# 色・形を変える({lingerie} / {roomwear} / {pajama} と、それぞれの _off に LOUNGE_WARDROBES がキャラの順に入る)。
+# 下は履いたまま、股・お尻の奥は描かない。後半は乳首をつまむ・舌を出す・よだれを垂らす場面。
+# 2人で並ぶ場面は間を空ける(胸を出した2人がくっつくと、胸が真ん中で重なって3つに見えた 2580)。
+# 横長の絵の両端にギザギザの黒い縁が出たことがある(2571)ので、縁を打ち消す。
+
+_LG, _LG_OFF = "{lingerie}", "{lingerie_off}"
+_RW, _RW_OFF = "{roomwear}", "{roomwear_off}"
+_PJ, _PJ_OFF = "{pajama}", "{pajama_off}"
+LOUNGE_WARDROBES: tuple[dict[str, str], ...] = (
+    {_LG: "1.5::white lace lingerie::, white lace bra, white lace panties, garter belt",
+     _LG_OFF: "1.6::white lace bra pulled down under breasts::, 1.4::breasts out::, white lace panties, garter belt",
+     _RW: "1.5::cream knit cardigan::, off shoulder, beige camisole, knit shorts",
+     _RW_OFF: "cream knit cardigan, off shoulder, 1.6::beige camisole pulled down under breasts::, 1.4::breasts out::, knit shorts",
+     _PJ: "1.5::white silk pajama shirt::, oversized button-up shirt, white panties, no pants",
+     _PJ_OFF: "1.6::white silk pajama shirt unbuttoned and open::, open shirt, 1.4::breasts out::, white panties, no pants"},
+    {_LG: "1.5::black lace lingerie::, black lace bra with pink ribbon, black lace panties",
+     _LG_OFF: "1.6::black lace bra pulled up above breasts::, 1.4::breasts out::, black lace panties",
+     _RW: "1.5::pink fluffy hoodie::, hood with bear ears, pink fluffy shorts",
+     _RW_OFF: "1.6::pink fluffy hoodie unzipped and pulled open::, hood with bear ears, no bra, 1.4::breasts out::, pink fluffy shorts",
+     _PJ: "1.5::oversized white t-shirt::, black panties, no pants",
+     _PJ_OFF: "1.6::oversized white t-shirt pulled up above breasts::, shirt lift, 1.4::breasts out::, black panties, no pants"},
+    {_LG: "1.5::lavender lace lingerie::, lavender bra, lavender panties",
+     _LG_OFF: "1.6::lavender lace bra pulled down under breasts::, 1.4::breasts out::, lavender panties",
+     _RW: "1.5::light grey oversized sweatshirt::, off shoulder, grey dolphin shorts",
+     _RW_OFF: "1.6::light grey sweatshirt pulled up above breasts::, 1.4::breasts out::, grey dolphin shorts",
+     _PJ: "1.5::pastel blue pajama shirt::, button-up shirt, blue panties, no pants",
+     _PJ_OFF: "1.6::pastel blue pajama shirt unbuttoned and open::, open shirt, 1.4::breasts out::, blue panties, no pants"},
+    {_LG: "1.5::red lace lingerie::, red lace bra, red panties",
+     _LG_OFF: "1.6::red lace bra pulled up above breasts::, 1.4::breasts out::, red panties",
+     _RW: "1.5::white off-shoulder knit sweater::, short shorts",
+     _RW_OFF: "1.6::white knit sweater pulled down under breasts::, off shoulder, 1.4::breasts out::, short shorts",
+     _PJ: "1.5::black oversized t-shirt::, red panties, no pants",
+     _PJ_OFF: "1.6::black oversized t-shirt pulled up above breasts::, shirt lift, 1.4::breasts out::, red panties, no pants"},
+)
+_TONGUE = "1.7::tongue out::, open mouth"
+_DROOL = "1.6::drooling::, 1.5::saliva trail::, saliva dripping from tongue, heavy blush"
+# 2人で胸を出して並ぶとき
+_APART = "1.3::space between them::"
+_NOT_PRESSED = "hug, breasts pressed together, extra breasts"
+
+LOUNGE_PARTS = ("寝室で下着", "リビングで部屋着", "朝のパジャマ", "夜のベッド")
+_LOUNGE_SCENES: tuple[DayScene, ...] = (
+    DayScene("hair", "ベッドで髪をかき上げる", "寝室で下着", "bedroom, white sheets, morning light through curtains",
+             "cowboy shot", "1.3::sitting on bed::, legs to side, one hand in hair, gentle seductive smile, looking at viewer",
+             "おはよ。……見てた?", dressed=_LG, chest=False),
+    DayScene("hair_off", "ブラを下ろす", "寝室で下着", "bedroom, white sheets, morning light through curtains", "cowboy shot",
+             "1.3::sitting on bed::, legs to side, one hand in hair, seductive smile, blush, looking at viewer",
+             "ふふ、こっちも見たい?", dressed=_LG_OFF),
+    DayScene("mirror", "鏡の前でホックを外す", "寝室で下着", "dressing room, wooden closet, mirror, morning light", "cowboy shot",
+             "1.5::standing in front of mirror::, 1.4::hands behind back unhooking bra::, smile, looking at viewer",
+             "今日はどれにしよっかな", dressed=_LG, chest=False),
+    DayScene("mirror_off", "ブラが落ちる", "寝室で下着", "dressing room, wooden closet, mirror, morning light", "cowboy shot",
+             "1.5::standing in front of mirror::, 1.4::hands behind back unhooking bra::, bra slipping off, smile, blush, "
+             "looking at viewer", "あ、外れちゃった", dressed=_LG_OFF),
+    DayScene("pair", "ベッドに並ぶ", "寝室で下着", "bedroom, white sheets, night, warm lamp light", "cowboy shot, from front",
+             "kneeling on bed, hands on own knees, gentle smile, looking at viewer", "どっちが好み?", dressed=_LG, chest=False,
+             group=(f"kneeling on bed, {_APART}, hand on own knee, gentle smile, looking at viewer",
+                    f"kneeling on bed, {_APART}, peace sign, wink, grin, looking at viewer")),
+    DayScene("pair_off", "並んでブラをずらす", "寝室で下着", "bedroom, white sheets, night, warm lamp light", "cowboy shot, from front",
+             "kneeling on bed, covering mouth with hand, embarrassed, blush, looking at viewer", "ちょっと、なんで脱がすの……!",
+             dressed=_LG_OFF, negative=_NOT_PRESSED,
+             group=(f"kneeling on bed, {_APART}, covering mouth with hand, embarrassed, blush",
+                    f"kneeling on bed, {_APART}, peace sign, wink, grin, looking at viewer")),
+    DayScene("closet", "クローゼットの前で後ろ姿", "寝室で下着", "bedroom, open closet, morning light", "cowboy shot, from behind",
+             "1.7::from behind::, 1.6::back view::, facing away, looking back over shoulder, holding a dress, smile",
+             "後ろもかわいいでしょ", dressed=_LG, chest=False, outfit="bare back, ass",
+             negative="from front, facing viewer, navel, cleavage",
+             group=("1.7::from behind::, 1.6::back view::, facing away, looking back over shoulder, holding a dress, gentle smile",
+                    "1.7::from behind::, 1.6::back view::, facing away, looking back over shoulder, hand on hip, grin")),
+    DayScene("mug", "ソファでマグカップ", "リビングで部屋着", "living room, sofa, cushions, evening, warm lighting", "cowboy shot",
+             "sitting on sofa, legs tucked, holding mug with both hands, relaxed smile, looking at viewer", "あったか〜い",
+             dressed=_RW, chest=False, outfit="barefoot"),
+    DayScene("mug_off", "部屋着を下ろす", "リビングで部屋着", "living room, sofa, cushions, evening, warm lighting", "cowboy shot",
+             "sitting on sofa, legs tucked, holding mug with both hands, relaxed smile, blush, looking at viewer",
+             "家だし、いっか", dressed=_RW_OFF, outfit="barefoot"),
+    DayScene("game", "並んでゲーム", "リビングで部屋着", "living room, sofa, night, tv light", "cowboy shot, from front",
+             "sitting on sofa, 1.4::holding game controller::, playing video game, grin", "よし、もう一回!",
+             dressed=_RW, chest=False,
+             group=(f"sitting on sofa, {_APART}, 1.4::holding game controller::, playing video game, calm smile",
+                    f"sitting on sofa, {_APART}, 1.4::holding game controller::, leaning forward excited, open mouth, laughing")),
+    DayScene("game_off", "負けたら脱ぐ", "リビングで部屋着", "living room, sofa, night, tv light", "cowboy shot, from front",
+             "sitting on sofa, 1.4::holding game controller::, playing video game, pout, blush", "負けたら脱ぐって言ったの誰?",
+             dressed=_RW_OFF, negative=_NOT_PRESSED,
+             group=(f"sitting on sofa, {_APART}, 1.4::holding game controller::, calm smile, blush",
+                    f"sitting on sofa, {_APART}, 1.4::holding game controller::, leaning forward excited, open mouth, laughing")),
+    DayScene("fridge", "冷蔵庫の前でアイス", "リビングで部屋着", "kitchen, open refrigerator, night, refrigerator light", "cowboy shot",
+             "1.5::eating popsicle::, holding popsicle, leaning on kitchen counter, grin, looking at viewer", "夜のアイスは別腹",
+             dressed=_PJ, chest=False),
+    DayScene("fridge_off", "アイスと胸", "リビングで部屋着", "kitchen, open refrigerator, night, refrigerator light", "cowboy shot",
+             "1.5::eating popsicle::, holding popsicle, leaning on kitchen counter, grin, blush, looking at viewer",
+             "暑いんだもん", dressed=_PJ_OFF),
+    DayScene("stretch", "起きて伸び", "朝のパジャマ", "bedroom, white sheets, morning sunlight through curtains", "cowboy shot",
+             "1.5::sitting on bed::, 1.4::stretching arms up::, waking up, messy hair, sleepy, gentle smile, looking at viewer",
+             "ふぁ〜……おはよ", dressed=_PJ, chest=False),
+    DayScene("stretch_off", "ボタンが外れてる", "朝のパジャマ", "bedroom, white sheets, morning sunlight through curtains",
+             "cowboy shot",
+             "1.5::sitting on bed::, 1.4::stretching arms up::, waking up, messy hair, sleepy, gentle smile, blush, "
+             "looking at viewer", "あれ、ボタン……まあいっか", dressed=_PJ_OFF),
+    DayScene("selfie", "寝ころんで自撮り", "夜のベッド", "bedroom, pink sheets, night, warm lamp light", "full body, from above",
+             "1.4::lying on back on bed::, 1.3::holding smartphone up::, selfie, one knee up, grin, looking at viewer",
+             "はい、チーズ", dressed=_LG, chest=False, outfit="barefoot"),
+    DayScene("selfie_off", "胸を出して自撮り", "夜のベッド", "bedroom, pink sheets, night, warm lamp light", "full body, from above",
+             "1.4::lying on back on bed::, 1.3::holding smartphone up::, selfie, one knee up, grin, blush, looking at viewer",
+             "この写真は送らないでね", dressed=_LG_OFF, outfit="barefoot"),
+    DayScene("prone", "うつぶせでスマホ", "夜のベッド", "bedroom, plushies, night, warm lamp light", "from above",
+             "1.3::lying on stomach on bed::, propped up on elbows, legs up, feet crossed in air, holding smartphone, grin, "
+             "looking at viewer", "ん〜? なに見てるの", dressed=_RW, chest=False, outfit="barefoot"),
+    DayScene("prone_off", "うつぶせで胸がこぼれる", "夜のベッド", "bedroom, plushies, night, warm lamp light", "from above",
+             "1.3::lying on stomach on bed::, propped up on elbows, legs up, feet crossed in air, hanging breasts, grin, blush, "
+             "looking at viewer", "……見えてる?", dressed=_RW_OFF, outfit="barefoot"),
+    DayScene("pinch", "胸を出してつまむ", "夜のベッド", "bedroom, night, warm lamp light", "cowboy shot",
+             _join(SELF_PINCH, "both hands on own breasts, pinching own nipples, blush, looking at viewer"), "……んっ",
+             dressed=_LG_OFF),
+    DayScene("tongue", "つまんで舌を出す", "夜のベッド", "bedroom, night, warm lamp light", "cowboy shot",
+             _join(SELF_PINCH, "both hands on own breasts, pinching own nipples", _TONGUE, "blush, looking at viewer"),
+             "べーっ", dressed=_LG_OFF),
+    DayScene("kneel_tongue", "見上げて舌を出す", "夜のベッド", "bedroom, rug, plushies, night, warm lamp light",
+             "1.4::from above::, high angle",
+             _join("1.4::kneeling on floor::, hands on own thighs, looking up at viewer", _TONGUE, "smug, blush"),
+             "ん〜……", dressed=_RW_OFF),
+    DayScene("drool", "仰向けでよだれ", "夜のベッド", "bedroom, white sheets, night, warm lamp light", "upper body, from above",
+             _join("1.4::lying on back on bed::, arms up, hands near head, half-closed eyes, lustful eyes", _TONGUE, _DROOL,
+                   "looking at viewer"), "はぁ……はぁ……", dressed=_LG_OFF),
+    DayScene("kneel_drool", "見上げてよだれ", "夜のベッド", "bedroom, rug, plushies, night, warm lamp light",
+             "1.4::from above::, high angle",
+             _join("1.4::kneeling on floor::, hands on own thighs, looking up at viewer", _TONGUE, _DROOL),
+             "……もっと見て", dressed=_RW_OFF),
+    DayScene("duo_tongue", "並んで舌を出す", "夜のベッド", "living room, sofa, night, warm lamp light", "cowboy shot, from front",
+             _join("sitting on sofa, leaning toward viewer", _TONGUE, "blush, looking at viewer"), "べーっ♪",
+             dressed=_LG_OFF, negative=_NOT_PRESSED,
+             group=(_join(f"sitting on sofa, {_APART}", _TONGUE, "half-closed eyes, lustful, blush, looking at viewer"),
+                    _join(f"sitting on sofa, {_APART}", _TONGUE, "smug grin, blush, looking at viewer"))),
+    DayScene("duo_drool", "並んでよだれ", "夜のベッド", "living room, sofa, night, warm lamp light", "cowboy shot, from front",
+             _join("sitting on sofa, leaning toward viewer", _TONGUE, _DROOL, "looking at viewer"), "はぁ……♡",
+             dressed=_LG_OFF, negative=_NOT_PRESSED,
+             group=(_join(f"sitting on sofa, {_APART}", _TONGUE, _DROOL, "half-closed eyes, lustful, looking at viewer"),
+                    _join(f"sitting on sofa, {_APART}", _TONGUE, _DROOL, "smug, looking at viewer"))),
+)
+# どの場面も股・お尻の奥と、絵の縁は描かない
+LOUNGE_SCENES: tuple[DayScene, ...] = tuple(
+    replace(d, negative=_join(GRAVURE_CROTCH_NEGATIVE, "border, black border", d.negative)) for d in _LOUNGE_SCENES
+)
 
 
 @dataclass(frozen=True)
@@ -1570,6 +1722,8 @@ class SceneBook:
     parts: tuple[str, ...]
     scenes: tuple[DayScene, ...]
     premise: str
+    # キャラの順に回す服(dressed の {bikini} などの置き場所 → タグ)。空なら dressed のまま
+    wardrobes: tuple[dict[str, str], ...] = ()
 
 
 # 乳首を描く場面集(kind → 時間帯・場所の区切りと場面)。{names} にキャラの名前が入る
@@ -1586,7 +1740,11 @@ SCENE_BOOKS: dict[str, SceneBook] = {
                               "性器・肛門は描かず、股を開くときは手かタオルで隠す。"),
     "nude_pool": SceneBook(POOL_PARTS, POOL_SCENES,
                            "{names}がプールとプールサイドで遊ぶ。水着の場面の合間に、トップスをずらして胸を出す。"
-                           "下は履いたまま、性器・肛門は描かない。性的な行為はなし。"),
+                           "下は履いたまま、性器・肛門は描かない。性的な行為はなし。", POOL_WARDROBES),
+    "nude_lounge": SceneBook(LOUNGE_PARTS, LOUNGE_SCENES,
+                             "{names}が家で下着・部屋着・パジャマで過ごす。場面の合間にトップスをずらして胸を出し、"
+                             "夜は乳首をつまむ・舌を出す・よだれを垂らす。下は履いたまま、性器・肛門は描かない。性的な行為はなし。",
+                             LOUNGE_WARDROBES),
 }
 
 
@@ -1643,8 +1801,10 @@ def _build_scene_book(characters: list[dict[str, Any]], options: CollectionOptio
             for n, (i, character) in enumerate(cast):
                 cid = int(character["id"])
                 nipples = day.nipples or shapes[cid].tags
-                bikini, top_off = POOL_BIKINIS[i % len(POOL_BIKINIS)]
-                dressed = day.dressed.replace(_ON, bikini).replace(_OFF, top_off)
+                dressed = day.dressed
+                if book.wardrobes:
+                    for slot, tags in book.wardrobes[i % len(book.wardrobes)].items():
+                        dressed = dressed.replace(slot, tags)
                 actions[cid] = day.group[n % len(day.group)] if together else day.action
                 outfits[cid] = _join(body, dressed or "nude, completely nude, adult proportions", nipples if day.chest else "",
                                      SKIN_FINISH, SOFT_BELLY, "featureless crotch" if day.whole else "", day.outfit)

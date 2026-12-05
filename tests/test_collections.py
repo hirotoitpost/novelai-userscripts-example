@@ -431,7 +431,7 @@ def test_scene_books_build_with_nipples() -> None:
     one = [{"id": 1, "name": "ちひろ"}]
     counts = {k: len(build_collection(one, CollectionOptions(kind=k))["scenes"]) for k in SCENE_BOOKS}
     assert counts == {"nude_day": 24, "nude_onsen": 18, "nude_apron": 16, "nude_atelier": 16, "nude_seasons": 12, "nude_strip": 30, "nude_wash": 25,
-                      "nude_gravure": 34, "nude_pool": 18}
+                      "nude_gravure": 34, "nude_pool": 18, "nude_lounge": 26}
     apron = build_collection(one, CollectionOptions(kind="nude_apron", poses=["egg"]))["scenes"][0]
     # 裸エプロン: エプロンは打ち消さず、乳首は描く
     assert "naked apron" in apron["character_outfits"][1] and "pink nipples" in apron["character_outfits"][1]
@@ -590,3 +590,43 @@ def test_pool_pair_draws_group_scenes_together_with_own_bikini_and_nipples() -> 
 def test_pool_rejects_unknown_character_nipple_shape() -> None:
     with pytest.raises(ValueError):
         build_collection([{"id": 1, "name": "あいり"}], CollectionOptions(kind="nude_pool", character_nipple_shapes={1: "nope"}))
+
+
+# ---- 下着と部屋着(nude_lounge) ----
+
+
+def test_lounge_rotates_wardrobe_per_character_and_alternates_top_off() -> None:
+    pair = [{"id": 1, "name": "あいり"}, {"id": 2, "name": "りこ"}]
+    options = CollectionOptions(kind="nude_lounge", nipple_shape="puffy_inverted", character_nipple_shapes={2: "erect"})
+    pick = lambda key: build_collection(pair, CollectionOptions(**{**options.__dict__, "poses": [key]}))["scenes"]  # noqa: E731
+    # 1人ずつの場面: 服はキャラの順に白・黒の下着。服のコマは乳首を打ち消し、ずらした版は乳首の形を描く
+    hair, hair_off = pick("hair"), pick("hair_off")
+    assert "white lace lingerie" in hair[0]["character_outfits"][1] and "black lace lingerie" in hair[1]["character_outfits"][2]
+    assert "1.3::nipples::" in hair[0]["negative_prompt"]
+    assert "bra pulled down under breasts" in hair_off[0]["character_outfits"][1]
+    assert "bra pulled up above breasts" in hair_off[1]["character_outfits"][2]
+    assert "erect nipples" in hair_off[1]["character_outfits"][2] and "panties" in hair_off[1]["character_outfits"][2]
+    # 置き場所の文字は残らない
+    scenes = build_collection(pair, options)["scenes"]
+    assert not any("{" in o for s in scenes for o in s["character_outfits"].values())
+    # 部屋着・パジャマもキャラごと
+    assert "pink fluffy hoodie" in pick("mug")[1]["character_outfits"][2]
+    assert "oversized white t-shirt pulled up" in pick("fridge_off")[1]["character_outfits"][2]
+    # 並ぶ場面は全員で1コマ(横長)、間を空け、胸を出すなら胸がくっつくのを打ち消す
+    together = [s for s in scenes if len(s["character_ids"]) == 2]
+    assert len(together) == 7 and all(s["panel_size"] == "landscape" for s in together)
+    assert len(scenes) == 7 + (26 - 7) * 2
+    pair_off = pick("pair_off")[0]
+    assert "space between them" in pair_off["character_actions"][1]
+    assert "breasts pressed together" in pair_off["negative_prompt"]
+    # よだれの場面は舌とよだれ、どのコマも縁と性器・肛門を打ち消す
+    drool = pick("drool")[0]
+    assert "tongue out" in drool["character_actions"][1] and "drooling" in drool["character_actions"][1]
+    assert all("black border" in s["negative_prompt"] and "2::pussy::" in s["negative_prompt"] for s in scenes)
+
+
+def test_lounge_wardrobe_wraps_after_four_characters() -> None:
+    four = [{"id": i, "name": f"c{i}"} for i in range(1, 5)]
+    scenes = build_collection(four, CollectionOptions(kind="nude_lounge", poses=["hair"]))["scenes"]
+    assert [next(iter(s["character_outfits"].values())).split("::")[1] for s in scenes] == [
+        "white lace lingerie", "black lace lingerie", "lavender lace lingerie", "red lace lingerie"]
