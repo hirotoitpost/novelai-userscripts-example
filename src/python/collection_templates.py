@@ -18,7 +18,7 @@
   プールとプールサイド(nude_pool。水着の場面の合間にトップスをずらした版。2人以上なら並んで描く場面がある)・
   下着と部屋着(nude_lounge。下着・部屋着・パジャマの場面の合間にずらした版。夜は乳首をつまむ・舌を出す・よだれ)・
   脱いでお風呂(nude_bath。部屋着・下着を脱ぐ → 洗い場 → 湯船のいろいろな構図)・
-  お風呂上がり(nude_afterbath。湯船から上がる → 体を拭く → 全身のスキンケア → ドライヤーと牛乳)。
+  お風呂上がり(nude_afterbath。湯船から上がる → 体を拭く → 全身のスキンケア → しゃがむ・ドライヤー・牛乳)。
 
 描いてはいけないもの(乳首・乳輪・性器・cameltoe など)はネガティブで必ず打ち消す。ヌードは乳首・性器を描かない
 featureless の絵で、湯気・モザイクで隠さない(はだかの一日だけは乳首を描く)。成人キャラ専用(年齢を入れた 18 歳以上のキャラだけ。呼び出し側で確かめる)。
@@ -1946,6 +1946,15 @@ _AFTER_SCENES: tuple[DayScene, ...] = (
                     "gentle smile, blush, knees together",
                     "1.5::sitting behind the other girl::, 1.6::rubbing lotion on the other girl's back with both hands::, "
                     "lotion bottle, grin, blush, knees together")),
+    # しゃがむ(2715〜2718)。脚を閉じた版と、脚を開いて特徴なしの股の版
+    DayScene("squat", "しゃがむ(脚を閉じる)", "ひと休み", AFTER_STAGE, "full body, from front",
+             "1.7::squatting::, 1.6::knees together::, legs together, arms on knees, gentle smile, blush, looking at viewer",
+             "ちょっと休憩", outfit=AFTER_SKIN, negative="spread legs, clothes, underwear, towel", whole=True),
+    DayScene("squat_open", "しゃがむ(脚を開く)", "ひと休み", AFTER_STAGE, "full body, from front",
+             "1.7::squatting::, 1.6::spread legs::, knees apart, hands on knees, seductive smile, blush, looking at viewer",
+             "ふふ、どう?",
+             outfit=_join(AFTER_SKIN, "1.8::featureless crotch::, 1.5::smooth crotch::, barbie doll crotch"),
+             negative="hand on crotch, clothes, underwear, towel", whole=True),
     DayScene("dryer", "ドライヤー", "ひと休み", _join(AFTER_STAGE, "mirror"), "cowboy shot, from front",
              "1.7::using hair dryer::, 1.5::holding hair dryer::, drying hair, other hand in hair, hair blowing, "
              "sitting on stool, knees together, relaxed smile, blush, looking at viewer", "ぶお〜",
