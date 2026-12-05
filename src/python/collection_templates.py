@@ -17,7 +17,8 @@
   グラビア撮影会(nude_gravure。ローレッグの水着・半ケツ・下からの見上げ・乳輪のはみ出し・着替え・乳首をつまむ・スクワット)・
   プールとプールサイド(nude_pool。水着の場面の合間にトップスをずらした版。2人以上なら並んで描く場面がある)・
   下着と部屋着(nude_lounge。下着・部屋着・パジャマの場面の合間にずらした版。夜は乳首をつまむ・舌を出す・よだれ)・
-  脱いでお風呂(nude_bath。部屋着・下着を脱ぐ → 洗い場 → 湯船のいろいろな構図)。
+  脱いでお風呂(nude_bath。部屋着・下着を脱ぐ → 洗い場 → 湯船のいろいろな構図)・
+  お風呂上がり(nude_afterbath。湯船から上がる → 体を拭く → 全身のスキンケア → しゃがむ・ドライヤー・牛乳)。
 
 描いてはいけないもの(乳首・乳輪・性器・cameltoe など)はネガティブで必ず打ち消す。ヌードは乳首・性器を描かない
 featureless の絵で、湯気・モザイクで隠さない(はだかの一日だけは乳首を描く)。成人キャラ専用(年齢を入れた 18 歳以上のキャラだけ。呼び出し側で確かめる)。
@@ -33,7 +34,7 @@ from . import vocabulary as vocab
 
 Kind = Literal["lingerie", "swimsuit", "tease_lingerie", "tease_swimsuit", "nude", "nude2", "nude_day",
                "nude_onsen", "nude_apron", "nude_atelier", "nude_seasons", "nude_strip", "nude_wash", "nude_gravure", "nude_pool",
-               "nude_lounge", "nude_bath"]
+               "nude_lounge", "nude_bath", "nude_afterbath"]
 
 KINDS: dict[str, str] = {
     "lingerie": "下着コレクション",
@@ -53,6 +54,7 @@ KINDS: dict[str, str] = {
     "nude_pool": "プールとプールサイド",
     "nude_lounge": "下着と部屋着",
     "nude_bath": "脱いでお風呂",
+    "nude_afterbath": "お風呂上がり",
 }
 
 # 場所(作画タグ)
@@ -1882,6 +1884,96 @@ BATH_SCENES: tuple[DayScene, ...] = tuple(
 )
 
 
+# ---- お風呂上がり(nude_afterbath。柚木あいり・りこ姉妹 2026-12-06 の 2657〜2678 から作った) ----
+#
+# 湯船から上がる → 脱衣所で髪・体・股を拭く → 脚・体・顔のスキンケア → ドライヤーと牛乳。裸で乳首を描き、性器は描かない
+# (股を拭く場面もタオルと featureless crotch)。ローションはたっぷり塗ってよい(ユーザーの判断 2026-12-06)。
+# 「湯船から上がる」は stepping out だと縁に腰掛ける(2657)ので、片足を床に下ろす形にする。
+# 2人なら、髪を拭いてあげる・背中にローションを塗ってあげる場面がある(1人なら描かない)。舌出し版・よだれ版が続く。
+
+AFTER_STAGE = "changing room, wooden shelves, laundry basket, warm lighting"
+AFTER_SKIN = "damp skin, water droplets, flushed skin"
+# 2人の場面で、抱きつき・胸の密着を打ち消す
+_AFTER_APART = "kiss, hug, groping, breasts pressed together, extra breasts, extra arms"
+
+AFTER_PARTS = ("湯船から上がる", "体を拭く", "スキンケア", "ひと休み")
+_AFTER_SCENES: tuple[DayScene, ...] = (
+    DayScene("step_out", "湯船から上がる", "湯船から上がる", "japanese bathroom, bathtub, light blue water, tiles",
+             "full body, 1.5::from side::",
+             "1.7::climbing out of bathtub::, 1.5::one foot on bathroom floor::, other leg still in bathtub, "
+             "stepping over bathtub rim, standing, legs together, dripping wet, water dripping from body, "
+             "relaxed smile, blush, looking at viewer", "ふ〜、さっぱりした",
+             outfit=_join(BATH_WET, "1.5::smooth crotch::, barbie doll crotch"),
+             negative="sitting, spread legs, grey skin, steam, fog, mist, foam, bubbles", whole=True),
+    DayScene("towel_hair", "タオルで髪を拭く", "体を拭く", AFTER_STAGE, "cowboy shot, from front",
+             "1.7::drying hair with towel::, 1.5::white towel on head::, both hands on towel, arms up, standing, "
+             "happy smile, blush, looking at viewer", "わしゃわしゃ〜", outfit=AFTER_SKIN,
+             negative="towel over breasts, clothes, underwear", prop=True),
+    DayScene("towel_back", "タオルで背中を拭く", "体を拭く", AFTER_STAGE, "cowboy shot, from front",
+             "1.7::drying back with towel::, 1.5::towel behind back::, holding both ends of towel, towel across back, "
+             "standing, gentle smile, blush, looking at viewer", "背中、ごしごし", outfit=AFTER_SKIN,
+             negative="towel over breasts, towel wrapped around body, clothes, underwear", prop=True),
+    DayScene("towel_crotch", "股を拭く", "体を拭く", AFTER_STAGE, "full body, from front",
+             "1.7::wiping crotch with towel::, 1.5::drying between legs with white towel::, one hand holding towel at crotch, "
+             "standing, slightly bent knees, gentle smile, blush, looking at viewer", "ここも、ちゃんと拭かないとね",
+             outfit=_join(AFTER_SKIN, "1.8::featureless crotch::, 1.5::smooth crotch::, barbie doll crotch"),
+             negative="towel over breasts, masturbation, fingering, clothes, underwear", prop=True, whole=True),
+    DayScene("duo_hair", "髪を拭いてあげる", "体を拭く", AFTER_STAGE, "cowboy shot, 1.3::from side::, three-quarter view",
+             "1.6::drying the other girl's hair with white towel::, grin, blush", "じっとしてて",
+             outfit=AFTER_SKIN, negative=_join(_AFTER_APART, "clothes, underwear"), prop=True, whole=True,
+             group_only=True, layout="1.4::one girl drying the other girl's hair with towel::, standing one behind the other",
+             group=("1.5::standing in front::, getting hair dried, damp hair, eyes closed, content smile, blush",
+                    "1.5::standing behind the other girl::, 1.6::drying the other girl's hair with white towel::, "
+                    "both hands on towel, grin, blush")),
+    DayScene("lotion_leg", "脚にローション", "スキンケア", AFTER_STAGE, "full body, 1.6::from side::",
+             "1.7::applying lotion to leg::, 1.5::rubbing body lotion on calf::, 1.4::sitting on stool::, one knee up, "
+             "leaning forward, lotion bottle on shelf, glossy skin, shiny legs, gentle smile, blush, looking at own leg",
+             "すべすべになーれ", negative="spread legs, from front, clothes, underwear, towel", whole=True),
+    DayScene("lotion_body", "体にローション", "スキンケア", AFTER_STAGE, "upper body, from front",
+             "1.7::applying body lotion::, 1.6::rubbing lotion on own shoulder::, one hand on opposite shoulder, "
+             "other hand holding lotion bottle, glossy skin, shiny skin, standing, relaxed smile, blush, looking at viewer",
+             "ぬりぬり……", negative="clothes, underwear, towel"),
+    DayScene("face_lotion", "顔に化粧水", "スキンケア", "dressing room, vanity table, skincare bottles, mirror, warm lighting",
+             "upper body, from front",
+             "1.7::applying face lotion::, 1.6::patting own cheeks with both hands::, hands on own cheeks, skincare, "
+             "sitting at vanity table, hair clip, content smile, blush", "ぱしゃぱしゃ",
+             outfit="glowing skin", negative="face mask, clothes, underwear, towel"),
+    DayScene("duo_lotion", "背中にローションを塗ってあげる", "スキンケア", AFTER_STAGE, "cowboy shot, 1.5::from side::",
+             "1.6::rubbing lotion on the other girl's back::, grin, blush", "背中、塗ってあげる",
+             outfit="glossy skin", negative=_join(_AFTER_APART, "white liquid, clothes, underwear, towel"),
+             group_only=True, layout="1.4::one girl applying lotion to the other girl's back::, both sitting",
+             group=("1.5::sitting on stool in front::, bare back, getting lotion on back, looking back over shoulder, "
+                    "gentle smile, blush, knees together",
+                    "1.5::sitting behind the other girl::, 1.6::rubbing lotion on the other girl's back with both hands::, "
+                    "lotion bottle, grin, blush, knees together")),
+    # しゃがむ(2715〜2718)。脚を閉じた版と、脚を開いて特徴なしの股の版
+    DayScene("squat", "しゃがむ(脚を閉じる)", "ひと休み", AFTER_STAGE, "full body, from front",
+             "1.7::squatting::, 1.6::knees together::, legs together, arms on knees, gentle smile, blush, looking at viewer",
+             "ちょっと休憩", outfit=AFTER_SKIN, negative="spread legs, clothes, underwear, towel", whole=True),
+    DayScene("squat_open", "しゃがむ(脚を開く)", "ひと休み", AFTER_STAGE, "full body, from front",
+             "1.7::squatting::, 1.6::spread legs::, knees apart, hands on knees, seductive smile, blush, looking at viewer",
+             "ふふ、どう?",
+             outfit=_join(AFTER_SKIN, "1.8::featureless crotch::, 1.5::smooth crotch::, barbie doll crotch"),
+             negative="hand on crotch, clothes, underwear, towel", whole=True),
+    DayScene("dryer", "ドライヤー", "ひと休み", _join(AFTER_STAGE, "mirror"), "cowboy shot, from front",
+             "1.7::using hair dryer::, 1.5::holding hair dryer::, drying hair, other hand in hair, hair blowing, "
+             "sitting on stool, knees together, relaxed smile, blush, looking at viewer", "ぶお〜",
+             outfit="flushed skin", negative="spread legs, clothes, underwear, towel"),
+    DayScene("milk", "腰に手を当てて牛乳", "ひと休み", _join(AFTER_STAGE, "small refrigerator"), "full body, from front",
+             "1.7::drinking milk from glass bottle::, 1.5::hand on hip::, head tilted back, standing, legs together, "
+             "white towel around neck, eyes closed, happy, blush", "ぷはーっ!",
+             outfit=_join(AFTER_SKIN, "1.5::smooth crotch::, barbie doll crotch"),
+             negative="towel over breasts, spread legs, clothes, underwear", prop=True, whole=True),
+)
+# 舌出し版・よだれ版を続ける。股・お尻の奥と絵の縁は描かない
+AFTER_SCENES: tuple[DayScene, ...] = tuple(
+    replace(v, negative=_join(GRAVURE_CROTCH_NEGATIVE, "border, black border", "steam", v.negative))
+    for d in _AFTER_SCENES
+    for v in (d, _with_face(d, "tongue", "舌出し", _join(_TONGUE, "blush"), "べーっ"),
+              _with_face(d, "drool", "よだれ", _join(_TONGUE, _DROOL, "half-closed eyes"), "はぁ……♡"))
+)
+
+
 @dataclass(frozen=True)
 class SceneBook:
     parts: tuple[str, ...]
@@ -1914,6 +2006,9 @@ SCENE_BOOKS: dict[str, SceneBook] = {
                            "{names}が部屋着・下着を脱いでお風呂に入る。洗い場で髪と体を洗い、湯船でくつろぐ。"
                            "どの場面にも舌を出した版・よだれを垂らした版が続く。"
                            "性器・肛門は描かない(脚を閉じる)。湯気・泡で隠さない。性的な行為はなし。", BATH_WARDROBES),
+    "nude_afterbath": SceneBook(AFTER_PARTS, AFTER_SCENES,
+                                "{names}がお風呂から上がり、脱衣所で髪と体を拭いて、全身のスキンケアをする。"
+                                "どの場面にも舌を出した版・よだれを垂らした版が続く。性器・肛門は描かない。性的な行為はなし。"),
 }
 
 

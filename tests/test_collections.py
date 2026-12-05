@@ -431,7 +431,8 @@ def test_scene_books_build_with_nipples() -> None:
     one = [{"id": 1, "name": "ちひろ"}]
     counts = {k: len(build_collection(one, CollectionOptions(kind=k))["scenes"]) for k in SCENE_BOOKS}
     assert counts == {"nude_day": 24, "nude_onsen": 18, "nude_apron": 16, "nude_atelier": 16, "nude_seasons": 12, "nude_strip": 30, "nude_wash": 25,
-                      "nude_gravure": 34, "nude_pool": 18, "nude_lounge": 26, "nude_bath": 57}
+                      "nude_gravure": 34, "nude_pool": 18, "nude_lounge": 26, "nude_bath": 57,
+                      "nude_afterbath": 33}
     apron = build_collection(one, CollectionOptions(kind="nude_apron", poses=["egg"]))["scenes"][0]
     # 裸エプロン: エプロンは打ち消さず、乳首は描く
     assert "naked apron" in apron["character_outfits"][1] and "pink nipples" in apron["character_outfits"][1]
@@ -680,3 +681,34 @@ def test_bath_strips_own_clothes_then_washes_nude_without_hiding() -> None:
     assert solo == []
     pair_drool = pick("tub_pair_drool")[0]
     assert all("drooling" in a for a in pair_drool["character_actions"].values())
+
+
+# ---- お風呂上がり(nude_afterbath) ----
+
+
+def test_afterbath_dries_and_cares_with_tongue_and_drool_versions() -> None:
+    pair = [{"id": 1, "name": "あいり"}, {"id": 2, "name": "りこ"}]
+    options = CollectionOptions(kind="nude_afterbath", nipple_shape="puffy_inverted", character_nipple_shapes={2: "erect"})
+    pick = lambda key, who=pair: build_collection(who, CollectionOptions(**{**options.__dict__, "poses": [key]}))["scenes"]  # noqa: E731
+    scenes = build_collection(pair, options)["scenes"]
+    # 1人の場面 11 x 3 版 x 2人 + 2人の場面 2 x 3 版
+    assert len(scenes) == 11 * 3 * 2 + 2 * 3
+    # しゃがむのは脚を閉じた版と、脚を開いて特徴なしの股の版
+    closed, opened = pick("squat")[0], pick("squat_open")[0]
+    assert "spread legs" in closed["negative_prompt"].split(", ") and "knees together" in closed["character_actions"][1]
+    assert "spread legs" in opened["character_actions"][1] and "featureless crotch" in opened["character_outfits"][1]
+    assert "spread legs" not in opened["negative_prompt"].split(", ") and "2::pussy::" in opened["negative_prompt"]
+    # タオルの場面はタオルを打ち消さない。股を拭く場面は特徴なしで、性器を打ち消す
+    crotch = pick("towel_crotch")[0]
+    assert "wiping crotch with towel" in crotch["character_actions"][1] and "featureless crotch" in crotch["character_outfits"][1]
+    assert "towel" not in crotch["negative_prompt"].split(", ") and "2::pussy::" in crotch["negative_prompt"]
+    assert "towel" in pick("lotion_body")[0]["negative_prompt"].split(", ")
+    # 湯船から上がるのは片足を床に(縁に腰掛けない)
+    assert "sitting" in pick("step_out")[0]["negative_prompt"].split(", ")
+    # 2人の場面は全員で1コマ(1人なら描かない)。舌出し・よだれ版も
+    hair = pick("duo_hair_drool")[0]
+    assert len(hair["character_ids"]) == 2 and "drying the other girl's hair" in hair["prompt_tags"]
+    assert all("drooling" in a for a in hair["character_actions"].values()) and "kiss" in hair["negative_prompt"]
+    assert pick("duo_lotion", pair[:1]) == []
+    milk = pick("milk_tongue")[0]
+    assert "tongue out" in milk["character_actions"][1] and "drooling" not in milk["character_actions"][1]
