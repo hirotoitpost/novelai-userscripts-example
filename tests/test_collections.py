@@ -431,7 +431,7 @@ def test_scene_books_build_with_nipples() -> None:
     one = [{"id": 1, "name": "ちひろ"}]
     counts = {k: len(build_collection(one, CollectionOptions(kind=k))["scenes"]) for k in SCENE_BOOKS}
     assert counts == {"nude_day": 24, "nude_onsen": 18, "nude_apron": 16, "nude_atelier": 16, "nude_seasons": 12, "nude_strip": 30, "nude_wash": 25,
-                      "nude_gravure": 34, "nude_pool": 18, "nude_lounge": 26}
+                      "nude_gravure": 34, "nude_pool": 18, "nude_lounge": 26, "nude_bath": 15}
     apron = build_collection(one, CollectionOptions(kind="nude_apron", poses=["egg"]))["scenes"][0]
     # 裸エプロン: エプロンは打ち消さず、乳首は描く
     assert "naked apron" in apron["character_outfits"][1] and "pink nipples" in apron["character_outfits"][1]
@@ -630,3 +630,29 @@ def test_lounge_wardrobe_wraps_after_four_characters() -> None:
     scenes = build_collection(four, CollectionOptions(kind="nude_lounge", poses=["hair"]))["scenes"]
     assert [next(iter(s["character_outfits"].values())).split("::")[1] for s in scenes] == [
         "white lace lingerie", "black lace lingerie", "lavender lace lingerie", "red lace lingerie"]
+
+
+# ---- 脱いでお風呂(nude_bath) ----
+
+
+def test_bath_strips_own_clothes_then_washes_nude_without_hiding() -> None:
+    pair = [{"id": 1, "name": "あいり"}, {"id": 2, "name": "りこ"}]
+    options = CollectionOptions(kind="nude_bath", nipple_shape="puffy_inverted", character_nipple_shapes={2: "erect"})
+    pick = lambda key: build_collection(pair, CollectionOptions(**{**options.__dict__, "poses": [key]}))["scenes"]  # noqa: E731
+    scenes = build_collection(pair, options)["scenes"]
+    assert not any("{" in o for s in scenes for o in s["character_outfits"].values())
+    # 脱ぐ服はキャラごと(白・黒の並び)
+    top = pick("strip_top")
+    assert "camisole up over head" in top[0]["character_outfits"][1] and "pink fluffy hoodie" in top[1]["character_outfits"][2]
+    # お風呂は裸で乳首の形を描き、全身なら featureless crotch。湯気・泡・タオルで隠さない
+    shampoo = pick("shampoo")[0]
+    assert "completely nude" in shampoo["character_outfits"][1] and "featureless crotch" in shampoo["character_outfits"][1]
+    assert {"steam", "towel", "green water"} <= set(shampoo["negative_prompt"].split(", "))
+    # 並ぶ場面(ブラを外す・背中を流す・湯船に並ぶ・振り返る)は全員で1コマ
+    together = [s for s in scenes if len(s["character_ids"]) == 2]
+    assert len(together) == 4 and len(scenes) == 4 + (15 - 4) * 2
+    wash = pick("backwash")[0]
+    assert "getting back washed" in wash["character_actions"][1] and "washing the other girl's back" in wash["character_actions"][2]
+    # 脱ぐ場面は緑のお湯を打ち消さない(お風呂ではない)。後ろ姿は正面を打ち消す
+    assert "green water" not in top[0]["negative_prompt"].split(", ")
+    assert "facing viewer" in pick("tub_back")[0]["negative_prompt"]

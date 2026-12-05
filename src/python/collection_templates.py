@@ -16,7 +16,8 @@
   (nude_atelier)・季節のはだか(nude_seasons)・着替え(nude_strip。衣装ごとに少しずつ脱ぐ)・体の洗い方(nude_wash)・
   グラビア撮影会(nude_gravure。ローレッグの水着・半ケツ・下からの見上げ・乳輪のはみ出し・着替え・乳首をつまむ・スクワット)・
   プールとプールサイド(nude_pool。水着の場面の合間にトップスをずらした版。2人以上なら並んで描く場面がある)・
-  下着と部屋着(nude_lounge。下着・部屋着・パジャマの場面の合間にずらした版。夜は乳首をつまむ・舌を出す・よだれ)。
+  下着と部屋着(nude_lounge。下着・部屋着・パジャマの場面の合間にずらした版。夜は乳首をつまむ・舌を出す・よだれ)・
+  脱いでお風呂(nude_bath。部屋着・下着を脱ぐ → 洗い場 → 湯船のいろいろな構図)。
 
 描いてはいけないもの(乳首・乳輪・性器・cameltoe など)はネガティブで必ず打ち消す。ヌードは乳首・性器を描かない
 featureless の絵で、湯気・モザイクで隠さない(はだかの一日だけは乳首を描く)。成人キャラ専用(年齢を入れた 18 歳以上のキャラだけ。呼び出し側で確かめる)。
@@ -32,7 +33,7 @@ from . import vocabulary as vocab
 
 Kind = Literal["lingerie", "swimsuit", "tease_lingerie", "tease_swimsuit", "nude", "nude2", "nude_day",
                "nude_onsen", "nude_apron", "nude_atelier", "nude_seasons", "nude_strip", "nude_wash", "nude_gravure", "nude_pool",
-               "nude_lounge"]
+               "nude_lounge", "nude_bath"]
 
 KINDS: dict[str, str] = {
     "lingerie": "下着コレクション",
@@ -51,6 +52,7 @@ KINDS: dict[str, str] = {
     "nude_gravure": "グラビア撮影会",
     "nude_pool": "プールとプールサイド",
     "nude_lounge": "下着と部屋着",
+    "nude_bath": "脱いでお風呂",
 }
 
 # 場所(作画タグ)
@@ -1717,6 +1719,112 @@ LOUNGE_SCENES: tuple[DayScene, ...] = tuple(
 )
 
 
+# ---- 脱いでお風呂(nude_bath。柚木あいり・りこ姉妹 2026-12-05 の 2592〜2605 から作った) ----
+#
+# 部屋着・下着を脱ぐ → 洗い場で髪・体を洗う → 湯船(いろいろな構図)。脱ぐ服はキャラごとに変える
+# ({strip_top} などに BATH_WARDROBES がキャラの順に入る。色は下着と部屋着 nude_lounge と同じ並び)。
+# お風呂は裸で乳首を描き、性器は描かない(脚を閉じる・featureless crotch)。湯気・泡で隠さない。
+# 2人で湯船に並ぶと胸がくっつき、向かい合う構図は2人とも正面を向いて崩れた(2601・向かい合い)ので、並ぶ場面は間を空け、
+# 向かい合う場面は入れない。後ろ姿の湯船(振り返る)はきれいに描けた。
+
+_ST, _SH, _BR, _PA = "{strip_top}", "{strip_shirt}", "{strip_bra}", "{strip_panties}"
+BATH_WARDROBES: tuple[dict[str, str], ...] = (
+    {_ST: "1.6::pulling beige camisole up over head::, arms up, cream knit cardigan dropped on floor, knit shorts",
+     _SH: "1.6::white silk pajama shirt sliding off shoulders::, unbuttoned, taking off shirt, white panties",
+     _BR: "1.5::unhooking white lace bra::, bra slipping off, white lace panties",
+     _PA: "1.5::pulling down white lace panties::, white lace bra unhooked"},
+    {_ST: "1.5::pink fluffy hoodie sliding off shoulders::, hood with bear ears, unzipped, taking off hoodie, no bra, "
+          "pink fluffy shorts",
+     _SH: "1.6::taking off oversized white t-shirt over head::, shirt lift, arms up, black panties",
+     _BR: "1.5::unhooking black lace bra::, bra slipping off, black lace panties",
+     _PA: "1.5::pulling down black lace panties::, black lace bra unhooked"},
+    {_ST: "1.6::pulling light grey sweatshirt off over head::, arms up, no bra, grey dolphin shorts",
+     _SH: "1.6::pastel blue pajama shirt sliding off shoulders::, unbuttoned, taking off shirt, blue panties",
+     _BR: "1.5::unhooking lavender lace bra::, bra slipping off, lavender panties",
+     _PA: "1.5::pulling down lavender panties::, lavender bra unhooked"},
+    {_ST: "1.5::white knit sweater sliding off shoulders::, taking off sweater, no bra, short shorts",
+     _SH: "1.6::taking off black oversized t-shirt over head::, arms up, red panties",
+     _BR: "1.5::unhooking red lace bra::, bra slipping off, red panties",
+     _PA: "1.5::pulling down red panties::, red bra unhooked"},
+)
+BATH_STAGE = "japanese bathroom, washing area, shower, tiles"
+TUB_STAGE = "japanese bathroom, bathtub, tiles, clear water, water ripples"
+BATH_WET = "wet skin, wet hair, water droplets, shiny skin"
+CHANGING_STAGE = "changing room, wooden shelves, laundry basket, bathroom door, warm lighting"
+
+BATH_PARTS = ("部屋で脱ぐ", "脱衣所", "洗い場", "湯船")
+_BATH_SCENES: tuple[DayScene, ...] = (
+    DayScene("strip_top", "部屋着を脱ぐ", "部屋で脱ぐ", "bedroom, evening, warm lighting", "cowboy shot",
+             "1.6::undressing::, gentle smile, blush, looking at viewer", "あー、暑い暑い", dressed=_ST),
+    DayScene("strip_shirt", "シャツを脱ぐ", "部屋で脱ぐ", CHANGING_STAGE, "cowboy shot",
+             "1.6::undressing::, grin, blush, looking at viewer", "お風呂、お風呂〜♪", dressed=_SH),
+    DayScene("strip_bra", "ブラを外す", "脱衣所", CHANGING_STAGE, "cowboy shot, from front",
+             "1.6::undressing::, gentle smile, blush, looking at viewer", "先に入っちゃうよ?", dressed=_BR,
+             negative="hug, breasts pressed together, extra breasts",
+             group=("1.6::undressing::, 1.3::space between them::, gentle smile, blush, looking at viewer",
+                    "1.6::undressing::, 1.3::space between them::, grin, looking at viewer")),
+    DayScene("strip_panties", "後ろ向きでショーツを下ろす", "脱衣所", CHANGING_STAGE, "cowboy shot, from behind",
+             "1.7::from behind::, 1.5::back view::, bending forward slightly, 1.4::looking back over shoulder::, smile, blush",
+             "……見ないでよ?", dressed=_PA, chest=False, outfit="bare back, ass",
+             negative="from front, facing viewer, spread legs"),
+    DayScene("shampoo", "髪を洗う", "洗い場", BATH_STAGE, "cowboy shot, from side, three-quarter view",
+             "1.5::washing hair::, 1.4::shampoo lather in hair::, both hands in hair, 1.4::sitting on bath stool::, "
+             "knees together, eyes closed, content smile", "ふんふ〜ん♪", outfit=BATH_WET, whole=True, hair_down=True),
+    DayScene("sponge", "スポンジで体を洗う", "洗い場", BATH_STAGE, "cowboy shot, from front",
+             "1.5::washing body::, 1.4::holding bath sponge::, scrubbing own shoulder and chest, soap suds on shoulder, "
+             "1.4::standing::, grin, blush, looking at viewer", "ごしごし〜", outfit=BATH_WET, whole=True),
+    DayScene("breasts", "手で胸を洗う", "洗い場", BATH_STAGE, "upper body, from front",
+             "1.6::washing own breasts with hands::, 1.4::soapy hands::, hands lifting breasts, soap on breasts, "
+             "1.3::sitting on bath stool::, gentle smile, blush, looking at viewer", "ここ、汗かくんだよね", outfit=BATH_WET),
+    DayScene("backwash", "背中を流す", "洗い場", BATH_STAGE, "cowboy shot, from side",
+             "1.4::sitting on bath stool::, reaching back, 1.5::washing own back with sponge::, looking back over shoulder, "
+             "smile", "背中、届かない〜", outfit=BATH_WET,
+             group=("1.5::sitting on bath stool in front::, getting back washed, eyes closed, content smile, blush, knees together",
+                    "1.5::sitting behind the other girl::, 1.5::washing the other girl's back with sponge::, soap suds on back, "
+                    "grin, knees together")),
+    DayScene("tub_above", "湯船で腕を縁に", "湯船", TUB_STAGE, "upper body, 1.5::from above::",
+             "1.5::soaking in bathtub::, 1.5::partially submerged::, water up to chest, 1.3::breasts floating::, "
+             "arms resting on bathtub edge, hair floating in water, half-closed eyes, relaxed smile, blush, looking at viewer",
+             "はぁ〜……生き返る", outfit=BATH_WET),
+    DayScene("tub_shoulders", "肩までつかる", "湯船", TUB_STAGE, "upper body, from front",
+             "1.5::soaking in bathtub::, 1.6::water up to shoulders::, submerged, eyes closed, blissful smile, blush",
+             "あったか〜い", outfit=BATH_WET, chest=False),
+    DayScene("tub_lean", "縁にもたれる", "湯船", TUB_STAGE, "upper body, 1.3::from side::",
+             "1.5::in bathtub::, 1.5::leaning on bathtub edge::, 1.4::arms folded on bathtub edge::, chin on arms, "
+             "breasts pressed on edge, sideboob, bare back, partially submerged, smug grin, blush, looking at viewer",
+             "ん〜? なあに", outfit=BATH_WET, chest=False),
+    DayScene("tub_edge", "縁に座って涼む", "湯船", TUB_STAGE, "full body, 1.4::from side::, three-quarter view",
+             "1.5::sitting on bathtub edge::, 1.4::feet in water::, knees together, legs together, hands on edge, "
+             "cooling off, flushed skin, gentle smile, blush, looking at viewer", "のぼせちゃいそう", outfit=BATH_WET,
+             whole=True),
+    DayScene("tub_legs", "足を縁に乗せる", "湯船", TUB_STAGE, "full body, from front",
+             "1.5::lying back in bathtub::, 1.5::legs up out of water::, 1.4::feet on bathtub edge::, legs together, "
+             "partially submerged, breasts above water, hands behind head, grin, blush, looking at viewer", "極楽〜",
+             outfit=BATH_WET),
+    DayScene("tub_pair", "湯船に並ぶ", "湯船", TUB_STAGE, "upper body, from front",
+             "1.5::soaking in bathtub::, partially submerged, water up to chest, arms resting on bathtub edge, "
+             "half-closed eyes, gentle smile, blush, looking at viewer", "いいお湯だね", outfit=BATH_WET,
+             negative="hug, breasts pressed together, extra breasts",
+             group=("1.5::in bathtub::, 1.3::space between them::, water up to chest, arms resting on bathtub edge, "
+                    "half-closed eyes, gentle smile, blush, looking at viewer",
+                    "1.5::in bathtub::, 1.3::space between them::, water up to chest, grin, laughing, looking at viewer")),
+    DayScene("tub_back", "湯船から振り返る", "湯船", TUB_STAGE, "upper body, from behind",
+             "1.5::in bathtub::, 1.7::from behind::, 1.6::back view::, 1.4::looking back over shoulder::, bare back, "
+             "bare shoulders, partially submerged, gentle smile, blush", "背中、きれいでしょ", outfit=BATH_WET, chest=False,
+             negative="from front, facing viewer",
+             group=("1.7::from behind::, 1.6::back view::, side by side, 1.4::looking back over shoulder::, bare back, "
+                    "gentle smile, blush, hair over shoulder",
+                    "1.7::from behind::, 1.6::back view::, side by side, 1.4::looking back over shoulder::, bare back, "
+                    "wink, grin")),
+)
+# どの場面も股・お尻の奥と絵の縁は描かない。お風呂は湯気・泡・タオルで隠さない
+BATH_SCENES: tuple[DayScene, ...] = tuple(
+    replace(d, negative=_join(GRAVURE_CROTCH_NEGATIVE, "border, black border",
+                              "" if d.dressed else "steam, fog, mist, foam on body, bubbles, green water", d.negative))
+    for d in _BATH_SCENES
+)
+
+
 @dataclass(frozen=True)
 class SceneBook:
     parts: tuple[str, ...]
@@ -1745,6 +1853,9 @@ SCENE_BOOKS: dict[str, SceneBook] = {
                              "{names}が家で下着・部屋着・パジャマで過ごす。場面の合間にトップスをずらして胸を出し、"
                              "夜は乳首をつまむ・舌を出す・よだれを垂らす。下は履いたまま、性器・肛門は描かない。性的な行為はなし。",
                              LOUNGE_WARDROBES),
+    "nude_bath": SceneBook(BATH_PARTS, BATH_SCENES,
+                           "{names}が部屋着・下着を脱いでお風呂に入る。洗い場で髪と体を洗い、湯船でくつろぐ。"
+                           "性器・肛門は描かない(脚を閉じる)。湯気・泡で隠さない。性的な行為はなし。", BATH_WARDROBES),
 }
 
 
