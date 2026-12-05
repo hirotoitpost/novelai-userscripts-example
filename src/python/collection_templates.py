@@ -14,7 +14,8 @@
   性的な行為はない。
 - 同じ作り(乳首を描く場面集 SCENE_BOOKS)で、温泉旅行(nude_onsen)・裸エプロン(nude_apron)・ヌードモデルのアトリエ
   (nude_atelier)・季節のはだか(nude_seasons)・着替え(nude_strip。衣装ごとに少しずつ脱ぐ)・体の洗い方(nude_wash)・
-  グラビア撮影会(nude_gravure。ローレッグの水着・半ケツ・下からの見上げ・乳輪のはみ出し・着替え・乳首をつまむ・スクワット)。
+  グラビア撮影会(nude_gravure。ローレッグの水着・半ケツ・下からの見上げ・乳輪のはみ出し・着替え・乳首をつまむ・スクワット)・
+  プールとプールサイド(nude_pool。水着の場面の合間にトップスをずらした版。2人以上なら並んで描く場面がある)。
 
 描いてはいけないもの(乳首・乳輪・性器・cameltoe など)はネガティブで必ず打ち消す。ヌードは乳首・性器を描かない
 featureless の絵で、湯気・モザイクで隠さない(はだかの一日だけは乳首を描く)。成人キャラ専用(年齢を入れた 18 歳以上のキャラだけ。呼び出し側で確かめる)。
@@ -29,7 +30,7 @@ from . import content_guard
 from . import vocabulary as vocab
 
 Kind = Literal["lingerie", "swimsuit", "tease_lingerie", "tease_swimsuit", "nude", "nude2", "nude_day",
-               "nude_onsen", "nude_apron", "nude_atelier", "nude_seasons", "nude_strip", "nude_wash", "nude_gravure"]
+               "nude_onsen", "nude_apron", "nude_atelier", "nude_seasons", "nude_strip", "nude_wash", "nude_gravure", "nude_pool"]
 
 KINDS: dict[str, str] = {
     "lingerie": "下着コレクション",
@@ -46,6 +47,7 @@ KINDS: dict[str, str] = {
     "nude_strip": "着替え(ストリップ)",
     "nude_wash": "体の洗い方",
     "nude_gravure": "グラビア撮影会",
+    "nude_pool": "プールとプールサイド",
 }
 
 # 場所(作画タグ)
@@ -262,6 +264,8 @@ class CollectionOptions:
     themes: list[str] = field(default_factory=list)
     # はだかの一日の乳首の形(NIPPLE_SHAPES のキー)
     nipple_shape: str = "normal"
+    # キャラごとの乳首の形(キャラ ID → NIPPLE_SHAPES のキー。無いキャラは nipple_shape)。場面集だけ
+    character_nipple_shapes: dict[int, str] = field(default_factory=dict)
 
 
 def _join(*parts: str | None) -> str:
@@ -841,6 +845,8 @@ class DayScene:
     nipple_negative: str = ""
     # 髪をまとめる(お団子。体を洗うとき)
     hair_up: bool = False
+    # 2人以上なら全員を1コマに並べる(横長)。動作をキャラの順に割り当てる(足りなければ繰り返す)
+    group: tuple[str, ...] = ()
 
 
 DAY_PARTS = ("朝", "昼前", "昼", "午後", "夜")
@@ -1457,6 +1463,108 @@ GRAVURE_SCENES: tuple[DayScene, ...] = (
 GRAVURE_SCENES =tuple(replace(d, negative=_join(GRAVURE_CROTCH_NEGATIVE, d.negative)) for d in GRAVURE_SCENES)
 
 
+# ---- プールとプールサイド(nude_pool。柚木あいり・りこ姉妹 2026-12-05 の 2524〜2553 から作った) ----
+#
+# 水着の場面のすぐ後に、同じ場面でトップスをずらした版(乳首の形を描く)が来る。水着はキャラごとに色・形を変える
+# ({bikini} / {top_off} に POOL_BIKINIS がキャラの順に入る)。下は履いたまま、股・お尻の奥は描かない。
+# group のある場面は、2人以上なら全員を1コマに並べ(横長)、group の動作をキャラの順に割り当てる。1人なら action で描く。
+# 水の中の場面は "partially submerged, in water" を打ち消さない。プールの縁に座る場面は打ち消す(水の中に座る絵になった 2536)。
+
+POOL_STAGE = "outdoor swimming pool, pool lane ropes, poolside tiles, blue sky, summer, sunlight, water reflections"
+POOL_WET = "wet skin, water droplets, wet hair, shiny skin"
+POOL_NOT_IN_WATER = "partially submerged, in water, sitting in water"
+# (水着, トップスをずらした水着)。キャラの順に回す
+POOL_BIKINIS: tuple[tuple[str, str], ...] = (
+    ("1.4::white string bikini::, micro bikini, side-tie bikini bottom",
+     "1.5::white string bikini top pulled aside::, 1.4::breasts out::, white side-tie bikini bottom"),
+    ("1.4::black frilled bikini::, black side-tie bikini bottom",
+     "1.5::black frilled bikini top pulled up::, 1.4::breasts out::, black side-tie bikini bottom"),
+    ("1.4::coral pink bikini::, side-tie bikini bottom",
+     "1.5::coral pink bikini top pulled down under breasts::, 1.4::breasts out::, coral pink bikini bottom"),
+    ("1.4::light blue frilled bikini::, side-tie bikini bottom",
+     "1.5::light blue bikini top pulled aside::, 1.4::breasts out::, light blue bikini bottom"),
+)
+_ON, _OFF = "{bikini}", "{top_off}"
+_POOL_SLIP = "1.7::areola slip::, 1.6::areolae peeking out from edge of bikini top::, small bikini top, bikini too small"
+
+POOL_PARTS = ("プールの縁", "プールの中", "プールサイド", "デッキチェア")
+_POOL_SCENES: tuple[DayScene, ...] = (
+    DayScene("edge", "縁に並んで足を水に", "プールの縁", "", "full body, from front, slightly from above",
+             "1.5::sitting on pool edge::, 1.4::feet in water::, legs dangling in pool, hands on edge behind, leaning back, "
+             "smile, looking at viewer", "冷たくて気持ちいい〜", dressed=_ON, chest=False,
+             group=("shoulder touching, gentle smile, looking at viewer",
+                    "leaning on shoulder, peace sign, grin, looking at viewer")),
+    DayScene("edge_off", "縁で……ずれてる!", "プールの縁", "", "full body, from front, slightly from above",
+             "1.5::sitting on pool edge::, 1.4::feet in water::, legs dangling in pool, hands on edge behind, "
+             "covering mouth with hand, embarrassed, blush", "ちょっと、ずれてるってば……!", dressed=_OFF,
+             group=("shoulder touching, covering mouth with hand, embarrassed, blush",
+                    "leaning on shoulder, peace sign, grin, looking at viewer")),
+    DayScene("msit", "縁でM字に座る", "プールの縁", "1.4::sitting on pool edge tiles::", "full body, from front",
+             "1.5::sitting::, 1.6::m legs::, knees up, 1.4::leaning back on hands::, arms behind back, smug grin, "
+             "looking at viewer", "ふふ、見とれてた?", dressed=_ON, chest=False, outfit="barefoot",
+             negative=POOL_NOT_IN_WATER),
+    DayScene("msit_off", "M字のまま胸を出す", "プールの縁", "1.4::sitting on pool edge tiles::", "full body, from front",
+             "1.5::sitting::, 1.6::m legs::, knees up, 1.4::leaning back on hands::, arms behind back, smug grin, blush, "
+             "looking at viewer", "暑いし、いいよね?", dressed=_OFF, outfit="barefoot", negative=POOL_NOT_IN_WATER),
+    DayScene("float", "浮き輪でぷかぷか", "プールの中", "in pool, clear water, water ripples, caustics", "full body, from above",
+             "1.6::floating on inflatable swim ring::, pink swim ring, lying back on swim ring, arms resting on ring, "
+             "legs in water, relaxed smile, looking at viewer", "ぷかぷか〜……", dressed=_ON, chest=False),
+    DayScene("float_off", "浮き輪で胸を出す", "プールの中", "in pool, clear water, water ripples, caustics",
+             "full body, from above",
+             "1.6::floating on inflatable swim ring::, pink swim ring, lying back on swim ring, arms resting on ring, "
+             "legs in water, relaxed smile, blush, looking at viewer", "誰も見てないし……", dressed=_OFF),
+    DayScene("splash", "水かけ", "プールの中", "in pool, water splash, water droplets", "cowboy shot, from front",
+             "1.4::waist-deep in water::, 1.6::splashing water at viewer::, both hands throwing water, laughing, open mouth",
+             "えいっ!", dressed=_ON, chest=False,
+             group=("1.4::waist-deep in water::, raising arms to block splash, eyes closed, laughing",
+                    "1.4::waist-deep in water::, 1.5::splashing water at the other girl::, open mouth, laughing")),
+    DayScene("ladder", "はしごから上がる", "プールの中", "pool ladder, poolside tiles", "full body, from above",
+             "1.6::climbing out of pool::, 1.5::pool ladder::, holding ladder rails, one knee up on step, water dripping, "
+             "grin, looking at viewer", "ふぅ、泳いだ泳いだ", dressed=_ON, chest=False),
+    DayScene("ladder_off", "はしごで胸がこぼれる", "プールの中", "pool ladder, poolside tiles", "full body, from above",
+             "1.6::climbing out of pool::, 1.5::pool ladder::, holding ladder rails, one knee up on step, water dripping, "
+             "grin, blush, looking at viewer", "あ、水着が……まあいっか", dressed=_OFF),
+    DayScene("hair", "濡れた髪をしぼる", "プールサイド", "poolside", "cowboy shot, from side, three-quarter view",
+             "1.5::standing on poolside::, 1.4::wringing out hair::, holding own hair to side, water dripping, gentle smile, "
+             "looking at viewer", "髪、びしょびしょ", dressed=_ON, chest=False),
+    DayScene("slip", "端から乳輪がのぞく", "プールサイド", "poolside", "cowboy shot, from front",
+             "leaning forward slightly, hands on own thighs, seductive smile, blush, looking at viewer",
+             "……どこ見てるの?", dressed=_join(_POOL_SLIP, _ON), negative="topless, 1.4::breasts out::"),
+    DayScene("slip_off", "自分で引き下ろす", "プールサイド", "poolside", "cowboy shot, from front",
+             "1.4::hand pulling bikini top down::, other hand on strap, teasing grin, blush, looking at viewer",
+             "見たいなら、ほら", dressed=_OFF),
+    DayScene("back", "並んで後ろ姿", "プールサイド", "poolside", "cowboy shot, from behind",
+             "1.5::from behind::, back view, standing, looking back over shoulder, smile", "後ろも見てね",
+             dressed=_ON, chest=False, outfit="bare back, ass", negative="from front, facing viewer",
+             group=("1.5::from behind::, back view, standing side by side, looking back over shoulder, gentle smile",
+                    "1.5::from behind::, back view, standing side by side, looking back over shoulder, grin")),
+    DayScene("lounger", "デッキチェアでダブルピース", "デッキチェア", "deck chair, parasol", "full body, from front, slightly from above",
+             "1.5::sitting on pool lounger::, 1.6::m legs::, knees up, feet on chair, 1.3::double peace sign::, wink, "
+             "tongue out, grin, looking at viewer", "いぇーい♪", dressed=_ON, chest=False, outfit="barefoot"),
+    DayScene("lounger_off", "ダブルピースで紐をつまむ", "デッキチェア", "deck chair, parasol",
+             "full body, from front, slightly from above",
+             "1.5::sitting on pool lounger::, 1.6::m legs::, knees up, feet on chair, 1.3::double peace sign::, "
+             "fingers holding bikini straps, wink, tongue out, grin, blush, looking at viewer", "サービス、しちゃう?",
+             dressed=_OFF, outfit="barefoot"),
+    DayScene("fours", "タオルで四つんばい", "デッキチェア", "beach towel on poolside, sunlight", "full body, from behind",
+             "1.5::all fours::, on hands and knees, 1.4::from behind::, 1.4::ass focus::, arched back, "
+             "looking back over shoulder, seductive smile", "日焼け止め、塗ってくれる?", dressed=_ON, chest=False,
+             negative="spread legs, fully exposed buttocks"),
+    DayScene("lie_off", "仰向けで胸を出す", "デッキチェア", "pink towel, poolside", "full body, from above",
+             "1.5::lying on back::, on back, hair spread out, arms up, relaxed smile, half-closed eyes, looking at viewer",
+             "日焼けの跡、つけたくないし", dressed=_OFF, outfit="barefoot", negative="spread legs"),
+    DayScene("pinch", "胸を出してつまむ", "デッキチェア", "deck chair, parasol", "upper body, breast focus",
+             _join(SELF_PINCH, "pinching own nipples with fingertips, embarrassed, blush, parted lips, looking at viewer"),
+             "……くすぐったい", dressed=_OFF),
+)
+# どの場面もプール・濡れた肌。股・お尻の奥は描かない
+POOL_SCENES: tuple[DayScene, ...] = tuple(
+    replace(d, stage=_join(POOL_STAGE, d.stage), outfit=_join(POOL_WET, d.outfit),
+            negative=_join(GRAVURE_CROTCH_NEGATIVE, d.negative))
+    for d in _POOL_SCENES
+)
+
+
 @dataclass(frozen=True)
 class SceneBook:
     parts: tuple[str, ...]
@@ -1476,6 +1584,9 @@ SCENE_BOOKS: dict[str, SceneBook] = {
     "nude_gravure": SceneBook(GRAVURE_PARTS, GRAVURE_SCENES,
                               "{names}のグラビア撮影会。ローレッグの水着から部屋着の着替え、はだかのスクワット、妊娠の経過まで。"
                               "性器・肛門は描かず、股を開くときは手かタオルで隠す。"),
+    "nude_pool": SceneBook(POOL_PARTS, POOL_SCENES,
+                           "{names}がプールとプールサイドで遊ぶ。水着の場面の合間に、トップスをずらして胸を出す。"
+                           "下は履いたまま、性器・肛門は描かない。性的な行為はなし。"),
 }
 
 
@@ -1505,24 +1616,50 @@ def _build_scene_book(characters: list[dict[str, Any]], options: CollectionOptio
     base_negative = _join(content_guard.text("collection.nude_day_negative"), HAND_NEGATIVE, SKIN_NEGATIVE, ABS_NEGATIVE)
     names = "・".join(str(c["name"]) for c in characters)
     scenes: list[dict[str, Any]] = []
+    # キャラごとの乳首の形(指定が無いキャラは nipple_shape)
+    shapes: dict[int, NippleShape] = {}
+    for character in characters:
+        key = options.character_nipple_shapes.get(int(character["id"]), options.nipple_shape)
+        if key not in NIPPLE_SHAPES:
+            raise ValueError(f"乳首の形は {', '.join(NIPPLE_SHAPES)} のどれかにしてください。")
+        shapes[int(character["id"])] = NIPPLE_SHAPES[key]
     for day in plan:
-        for character in characters:
-            cid = int(character["id"])
-            nipples, nipple_negative = (day.nipples, day.nipple_negative) if day.nipples else (shape.tags, shape.negative)
-            outfit = _join(body, day.dressed or "nude, completely nude, adult proportions", nipples if day.chest else "",
-                           SKIN_FINISH, SOFT_BELLY, "featureless crotch" if day.whole else "", day.outfit)
+        together = bool(day.group) and len(characters) > 1
+        # 一緒に描くなら全員で1コマ、そうでなければ1人ずつ1コマ
+        casts = [list(enumerate(characters))] if together else [[(i, c)] for i, c in enumerate(characters)]
+        for cast in casts:
+            ids = [int(c["id"]) for _, c in cast]
+            # 形の打ち消しは、コマの全員が同じ形のときだけ(別の形どうしは互いを打ち消してしまう)
+            cast_shapes = {shapes[cid].label for cid in ids}
+            if day.nipples:
+                nipple_negative = day.nipple_negative
+            else:
+                nipple_negative = shapes[ids[0]].negative if len(cast_shapes) == 1 else ""
             negative = _join(base_negative, nipple_negative if day.chest else COVERED_CHEST_NEGATIVE, day.negative,
                              "" if day.prop or day.dressed else "clothes, towel, underwear")
+            actions: dict[int, str] = {}
+            outfits: dict[int, str] = {}
+            appearances: dict[int, str] = {}
+            for n, (i, character) in enumerate(cast):
+                cid = int(character["id"])
+                nipples = day.nipples or shapes[cid].tags
+                bikini, top_off = POOL_BIKINIS[i % len(POOL_BIKINIS)]
+                dressed = day.dressed.replace(_ON, bikini).replace(_OFF, top_off)
+                actions[cid] = day.group[n % len(day.group)] if together else day.action
+                outfits[cid] = _join(body, dressed or "nude, completely nude, adult proportions", nipples if day.chest else "",
+                                     SKIN_FINISH, SOFT_BELLY, "featureless crotch" if day.whole else "", day.outfit)
+                hair_down = hair_down_appearance(character.get("appearance_tags")) if day.hair_down else None
+                if hair_down:
+                    appearances[cid] = hair_down
+                if day.hair_up:
+                    appearances[cid] = hair_up_appearance(character.get("appearance_tags"))
             scene = _scene(
-                _join(day.stage, "solo", day.framing, options.style_tags), [cid], {cid: day.action}, {cid: outfit},
-                negative, narration=f"{day.part}　{day.label}" if len(characters) > 1 else None,
-                line=(cid, day.line) if options.lines else None,
+                _join(day.stage, "side by side" if together else "solo", day.framing, options.style_tags), ids, actions,
+                outfits, negative, narration=f"{day.part}　{day.label}" if len(characters) > 1 else None,
+                line=(ids[0], day.line) if options.lines else None, size="landscape" if together else None,
             )
-            hair_down = hair_down_appearance(character.get("appearance_tags")) if day.hair_down else None
-            if hair_down:
-                scene["character_appearances"] = {cid: hair_down}
-            if day.hair_up:
-                scene["character_appearances"] = {cid: hair_up_appearance(character.get("appearance_tags"))}
+            if appearances:
+                scene["character_appearances"] = appearances
             scenes.append(scene)
     title = options.title or f"{names}の{KINDS[options.kind]}"
     return {"title": title, "premise": book.premise.format(names=names), "scenes": scenes}

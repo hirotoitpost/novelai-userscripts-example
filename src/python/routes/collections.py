@@ -21,7 +21,7 @@ router = APIRouter(prefix="/api/collections", tags=["collections"])
 
 class CollectionRequest(BaseModel):
     kind: Literal["lingerie", "swimsuit", "tease_lingerie", "tease_swimsuit", "nude", "nude2", "nude_day",
-                  "nude_onsen", "nude_apron", "nude_atelier", "nude_seasons", "nude_strip", "nude_wash", "nude_gravure"]
+                  "nude_onsen", "nude_apron", "nude_atelier", "nude_seasons", "nude_strip", "nude_wash", "nude_gravure", "nude_pool"]
     character_ids: list[int] = Field(min_length=1, max_length=4)
     title: Optional[str] = Field(None, max_length=200)
     # 体つき: sheet(キャラシートのまま)/ slender / curvy。省略時はコレクションが slender、からかいが curvy、ヌードが sheet
@@ -33,6 +33,8 @@ class CollectionRequest(BaseModel):
     lines: bool = True
     # はだかの一日の乳首の形: normal / puffy / inverted / puffy_inverted(半陥没) / erect(勃起) / ring_piercing(大きなリングピアス) / ring_cow_tag(リングピアス・カウタグ) / large_areolae / small
     nipple_shape: Literal["normal", "puffy", "inverted", "puffy_inverted", "erect", "ring_piercing", "ring_cow_tag", "large_areolae", "small"] = "normal"
+    # キャラごとの乳首の形(キャラ ID → 形。無いキャラは nipple_shape)。場面集だけ
+    character_nipple_shapes: dict[int, Literal["normal", "puffy", "inverted", "puffy_inverted", "erect", "ring_piercing", "ring_cow_tag", "large_areolae", "small"]] = Field(default_factory=dict)
     panels_per_page: int = Field(4, ge=1, le=12)
     series_id: Optional[int] = None
     volume_no: Optional[int] = Field(None, ge=1)
@@ -93,6 +95,7 @@ async def _create(req: CollectionRequest, shape_label: str | None = None) -> Sto
     options = CollectionOptions(
         kind=req.kind, title=req.title, body=req.body, style_tags=req.style_tags, explicit=req.explicit,
         poses=req.poses, lines=req.lines, themes=req.themes, nipple_shape=req.nipple_shape,
+        character_nipple_shapes=dict(req.character_nipple_shapes),
     )
     try:
         script = build_collection([c for c in characters if c], options)

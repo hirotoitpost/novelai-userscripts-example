@@ -553,6 +553,7 @@ def register_manga_tools(mcp: MCPServer) -> None:
         lines: bool = True,
         nipple_shape: str = "normal",
         title_style: str | None = None,
+        character_nipple_shapes: dict[int, str] | None = None,
     ) -> dict[str, Any]:
         """
         下着・水着のコレクション/からかいコレクション/ヌード写真集/はだかの一日の漫画(物語)を、選んだ成人キャラで作る。
@@ -565,9 +566,12 @@ def register_manga_tools(mcp: MCPServer) -> None:
               nude_seasons(季節のはだか 1〜12月)/ nude_strip(着替え。衣装ごとに少しずつ脱ぐ)/
               nude_wash(体の洗い方。陥没系の乳首なら剥いて・つまんで洗う場面が入る。乳首のアップは reference_strength 0.45 前後)
               nude_gravure(グラビア撮影会。ローレッグの水着・半ケツ・下からの見上げ・乳輪のはみ出し・部屋着の着替え・
-              乳首をつまむ・はだかのスクワット。股を開く裸は手かタオルで隠す)
+              乳首をつまむ・はだかのスクワット。股を開く裸は手かタオルで隠す)/
+              nude_pool(プールとプールサイド。縁・浮き輪・水かけ・はしご・デッキチェアなど。水着の場面の合間にトップスを
+              ずらした版が来る。水着の色はキャラの順に白・黒フリル・コーラル・水色。2人以上なら並んで描く場面(横長)がある)
         nipple_shape: はだかの一日など(nude_ で始まる場面集)の乳首の形。normal / puffy(ぷっくり)/ inverted(陥没)/ puffy_inverted(半陥没・ぷっくり)/ erect(勃起)/ ring_piercing(大きなリングピアス)/ ring_cow_tag(リングピアス・カウタグ)/ large_areolae(大きめの乳輪)/ small。
             all(全部の形)か "puffy,inverted" のようにカンマで並べると、形ごとに別の物語を作る(stories で返す)
+        character_nipple_shapes: キャラごとの乳首の形({キャラID: 形})。無いキャラは nipple_shape。場面集だけ
         body: sheet(キャラシートのまま)/ slender / curvy(省略時はコレクションが slender、からかいが curvy、ヌードが sheet)
         poses: からかいのポーズのキー、nude / nude2 ならその種類のヌードのポーズのキー(nude_poses の kind)、
                nude_day などの場面集なら場面のキー(book_scenes)。省略で全部。キャラ全員がそれぞれ演じる
@@ -582,6 +586,7 @@ def register_manga_tools(mcp: MCPServer) -> None:
             "kind": kind, "character_ids": character_ids, "title": title, "body": body, "style_tags": style_tags,
             "explicit": explicit, "poses": poses or [], "themes": themes or [], "lines": lines,
             "nipple_shape": nipple_shape,
+            "character_nipple_shapes": {str(k): v for k, v in (character_nipple_shapes or {}).items()},
         }
         if kind.startswith("nude_") and (nipple_shape == "all" or "," in nipple_shape):
             # 形ごとに別の物語(all は全部の形)

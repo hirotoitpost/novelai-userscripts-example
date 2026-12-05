@@ -431,7 +431,7 @@ def test_scene_books_build_with_nipples() -> None:
     one = [{"id": 1, "name": "ちひろ"}]
     counts = {k: len(build_collection(one, CollectionOptions(kind=k))["scenes"]) for k in SCENE_BOOKS}
     assert counts == {"nude_day": 24, "nude_onsen": 18, "nude_apron": 16, "nude_atelier": 16, "nude_seasons": 12, "nude_strip": 30, "nude_wash": 25,
-                      "nude_gravure": 34}
+                      "nude_gravure": 34, "nude_pool": 18}
     apron = build_collection(one, CollectionOptions(kind="nude_apron", poses=["egg"]))["scenes"][0]
     # 裸エプロン: エプロンは打ち消さず、乳首は描く
     assert "naked apron" in apron["character_outfits"][1] and "pink nipples" in apron["character_outfits"][1]
@@ -541,3 +541,52 @@ def test_gravure_pregnancy_is_maternity_only() -> None:
         # 分娩・赤ちゃん・性的な場面は打ち消し、下は履いたまま
         assert {"labor", "baby", "delivery table", "sex"} <= set(neg) and "white panties" in s["character_outfits"][1]
     assert "dark areolae" in preg[3]["character_outfits"][1] and "maternity photo" not in preg[3]["character_outfits"][1]
+
+
+# ---- プールとプールサイド(nude_pool) ----
+
+
+def test_pool_alternates_swimsuit_and_top_off() -> None:
+    one = [{"id": 1, "name": "あいり"}]
+    scenes = build_collection(one, CollectionOptions(kind="nude_pool", nipple_shape="puffy_inverted"))["scenes"]
+    pick = lambda key: build_collection(one, CollectionOptions(kind="nude_pool", nipple_shape="puffy_inverted", poses=[key]))["scenes"][0]  # noqa: E731
+    # 1人なら全部1人ずつ(縦の既定サイズ)
+    assert all(s["character_ids"] == [1] and s["panel_size"] is None for s in scenes)
+    # 水着のコマは乳首を打ち消し、ずらした版は乳首の形を描く。下は履いたまま
+    on, off = pick("float"), pick("float_off")
+    assert "white string bikini" in on["character_outfits"][1] and "1.3::nipples::" in on["negative_prompt"]
+    assert "top pulled aside" in off["character_outfits"][1] and "nipple tip peeking out" in off["character_outfits"][1]
+    assert "bikini bottom" in off["character_outfits"][1]
+    # はみ出しは水着のまま乳首の形を描き、胸を出しきらない
+    slip = pick("slip")
+    assert "areola slip" in slip["character_outfits"][1] and "topless" in slip["negative_prompt"].split(", ")
+    # 縁に座る場面は水の中に座らない(2536)。どのコマも性器・肛門を打ち消す
+    assert "partially submerged" in pick("msit")["negative_prompt"]
+    assert all("2::pussy::" in s["negative_prompt"] and "1.8::anus::" in s["negative_prompt"] for s in scenes)
+
+
+def test_pool_pair_draws_group_scenes_together_with_own_bikini_and_nipples() -> None:
+    pair = [{"id": 1, "name": "あいり"}, {"id": 2, "name": "りこ"}]
+    options = CollectionOptions(kind="nude_pool", nipple_shape="puffy_inverted", character_nipple_shapes={2: "erect"})
+    scenes = build_collection(pair, options)["scenes"]
+    together = [s for s in scenes if len(s["character_ids"]) == 2]
+    # 並んで描く場面(縁・ずらした縁・水かけ・後ろ姿)は全員で1コマ、横長
+    assert len(together) == 4 and all(s["panel_size"] == "landscape" for s in together)
+    assert len(scenes) == 4 + (18 - 4) * 2
+    edge_off = build_collection(pair, CollectionOptions(**{**options.__dict__, "poses": ["edge_off"]}))["scenes"][0]
+    # 水着はキャラの順に白・黒。乳首の形はキャラごと
+    assert "white string bikini top pulled aside" in edge_off["character_outfits"][1]
+    assert "black frilled bikini top pulled up" in edge_off["character_outfits"][2]
+    assert "nipple tip peeking out" in edge_off["character_outfits"][1] and "erect nipples" in edge_off["character_outfits"][2]
+    # 形が違うときは、形の打ち消しを入れない(互いを打ち消すため)
+    assert "erect nipples" not in edge_off["negative_prompt"] and "inverted nipples" not in edge_off["negative_prompt"]
+    # 動作は役ごとに違う
+    assert edge_off["character_actions"][1] != edge_off["character_actions"][2]
+    # 1人ずつの場面は、それぞれ自分の形の打ち消し
+    float_off = [s for s in build_collection(pair, CollectionOptions(**{**options.__dict__, "poses": ["float_off"]}))["scenes"]]
+    assert "1.3::erect nipples::" in float_off[0]["negative_prompt"] and "1.4::inverted nipples::" in float_off[1]["negative_prompt"]
+
+
+def test_pool_rejects_unknown_character_nipple_shape() -> None:
+    with pytest.raises(ValueError):
+        build_collection([{"id": 1, "name": "あいり"}], CollectionOptions(kind="nude_pool", character_nipple_shapes={1: "nope"}))
