@@ -105,6 +105,48 @@ def test_loop_pins_last_frame(picture: Path) -> None:
         grok_video.build_body(picture, "x", "grok-imagine-video-1.5", 6, "1080p", True, loop=True)
 
 
+def test_keyframes_are_sent_in_time_order(picture: Path, tmp_path: Path) -> None:
+    mid = tmp_path / "mid.jpg"
+    Image.new("RGB", (64, 96), (10, 20, 30)).save(mid)
+    body = grok_video.build_body(
+        picture, "x", "grok-imagine-video-1.5", 8, "480p", False, loop=True, keyframes=[(mid, 5.0), (picture, 2.0)],
+    )
+    assert [k["timestamp_s"] for k in body["keyframes"]] == [2.0, 5.0]
+    assert body["keyframes"][0]["image"] == body["image"]
+    assert body["keyframes"][1]["image"]["url"].startswith("data:image/jpeg;base64,")
+    assert "keyframes" not in grok_video.build_body(picture, "x", "grok-imagine-video-1.5", 6, "720p", True)
+
+
+@pytest.mark.parametrize(
+    ("model", "times"),
+    [
+        ("grok-imagine-video-1.5-lite", [2.0]),  # 1.5 だけ
+        ("grok-imagine-video-1.5", [1.0, 2.0, 3.0, 4.0, 5.0]),  # 4 枚まで
+        ("grok-imagine-video-1.5", [0.0]),  # 0 より大きく
+        ("grok-imagine-video-1.5", [6.0]),  # 長さより小さく
+        ("grok-imagine-video-1.5", [2.0, 2.1]),  # 同じ 1/3 秒刻み
+    ],
+)
+def test_keyframe_validation(picture: Path, model: str, times: list[float]) -> None:
+    with pytest.raises(grok_video.VideoJobError):
+        grok_video.build_body(picture, "x", model, 6, "480p", False, keyframes=[(picture, t) for t in times])
+
+
+def test_keyframe_job_records_times(picture: Path) -> None:
+    seen: list[dict] = []
+    polls = [{"status": "done", "video": {"url": "https://vidgen.example/v.mp4"}}]
+    job = grok_video.start(
+        source_key="history:1:a.png", image=picture, prompt="x", model="grok-imagine-video-1.5", seconds=6,
+        resolution="480p", audio=False, label="", adult=False, keyframes=[(picture, 3.0)],
+        http=_client(polls, seen), sleep=lambda s: None,
+    )
+    assert _wait(job).status == "done", job.message
+    assert seen[0]["keyframes"][0]["timestamp_s"] == 3.0
+    name = job.video_key.split(":", 1)[1]
+    meta = json.loads((picture.parent / "files" / "outputs" / "videos" / name).with_suffix(".json").read_text(encoding="utf-8"))
+    assert meta["keyframes"] == [3.0]
+
+
 def test_loop_job_applies_fade(picture: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     faded: list[tuple[str, float]] = []
     monkeypatch.setattr(grok_video.video_loop, "apply_fade", lambda path, fade: faded.append((path.name, fade)) or fade)
