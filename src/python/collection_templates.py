@@ -1801,6 +1801,26 @@ _BATH_SCENES: tuple[DayScene, ...] = (
              "1.5::lying back in bathtub::, 1.5::legs up out of water::, 1.4::feet on bathtub edge::, legs together, "
              "partially submerged, breasts above water, hands behind head, grin, blush, looking at viewer", "極楽〜",
              outfit=BATH_WET),
+    # 湯船でM字(2608〜2611)。股は手で隠す版と、特徴なし(featureless)の版。お湯が見えにくく、水の中の肌が灰色に
+    # なった(2611)ので、お湯の色と肌の色を足す
+    DayScene("tub_msit", "湯船でM字(手で隠す)", "湯船", TUB_STAGE, "full body, 1.4::from front::, slightly from above",
+             "1.5::sitting in bathtub::, 1.6::m legs::, 1.4::spread legs::, knees up, feet on bathtub edges, "
+             "1.7::hand covering crotch::, 1.5::covering crotch with hand::, other hand on bathtub edge, water up to waist, "
+             "seductive smile, blush, looking at viewer", "……見ちゃだめ", outfit=_join(BATH_WET, "light blue water"),
+             negative="uncovered crotch, grey skin"),
+    DayScene("tub_msit_plain", "湯船でM字(特徴なし)", "湯船", TUB_STAGE, "full body, 1.4::from front::, slightly from above",
+             "1.5::sitting in bathtub::, 1.6::m legs::, 1.4::spread legs::, knees up, feet on bathtub edges, "
+             "both hands on bathtub edges, water up to waist, grin, blush, looking at viewer", "ふふ、全部見えちゃう?",
+             outfit=_join(BATH_WET, "1.8::featureless crotch::, 1.5::smooth crotch::, barbie doll crotch, light blue water"),
+             negative="hand on crotch, grey skin"),
+    # 足を湯船の外に出して寝そべる(りこ 2615 で描けた。あいりは足が湯の中に残りやすい 2612〜2616)
+    DayScene("tub_legs_out", "足を湯船の外に出して寝そべる", "湯船", TUB_STAGE,
+             "full body, wide shot, 1.5::from side::, three-quarter view",
+             "1.6::lying back in bathtub::, 1.8::legs draped over bathtub rim::, 1.7::calves and feet outside bathtub::, "
+             "knees bent over the edge, feet hanging in the air, crossed ankles, arms resting on bathtub rim, "
+             "head resting on bathtub, water up to waist, grin, blush, looking at viewer", "足、伸ばしちゃお",
+             outfit=_join(BATH_WET, "1.8::featureless crotch::, barbie doll crotch, light blue water, barefoot"),
+             negative="legs in water, feet in water, hand on crotch, grey skin, extra legs"),
     DayScene("tub_pair", "湯船に並ぶ", "湯船", TUB_STAGE, "upper body, from front",
              "1.5::soaking in bathtub::, partially submerged, water up to chest, arms resting on bathtub edge, "
              "half-closed eyes, gentle smile, blush, looking at viewer", "いいお湯だね", outfit=BATH_WET,
@@ -1817,11 +1837,25 @@ _BATH_SCENES: tuple[DayScene, ...] = (
                     "1.7::from behind::, 1.6::back view::, side by side, 1.4::looking back over shoulder::, bare back, "
                     "wink, grin")),
 )
+
+
+def _with_face(d: DayScene, key: str, label: str, face: str, line: str) -> DayScene:
+    """場面はそのままで表情だけ変えた版(舌を出す・よだれを垂らす。あいり・りこ 2617〜2650)。"""
+    return replace(d, key=f"{d.key}_{key}", label=f"{d.label}({label})", action=_join(d.action, face), line=line,
+                   negative=_join(d.negative, "closed mouth"), group=tuple(_join(g, face) for g in d.group))
+
+
+# どの場面にも、すぐ後ろに舌を出した版・よだれを垂らした版を続ける
+_BATH_FACES = tuple(
+    v for d in _BATH_SCENES
+    for v in (d, _with_face(d, "tongue", "舌出し", _join(_TONGUE, "blush"), "べーっ"),
+              _with_face(d, "drool", "よだれ", _join(_TONGUE, _DROOL, "half-closed eyes"), "はぁ……♡"))
+)
 # どの場面も股・お尻の奥と絵の縁は描かない。お風呂は湯気・泡・タオルで隠さない
 BATH_SCENES: tuple[DayScene, ...] = tuple(
     replace(d, negative=_join(GRAVURE_CROTCH_NEGATIVE, "border, black border",
                               "" if d.dressed else "steam, fog, mist, foam on body, bubbles, green water", d.negative))
-    for d in _BATH_SCENES
+    for d in _BATH_FACES
 )
 
 
@@ -1855,6 +1889,7 @@ SCENE_BOOKS: dict[str, SceneBook] = {
                              LOUNGE_WARDROBES),
     "nude_bath": SceneBook(BATH_PARTS, BATH_SCENES,
                            "{names}が部屋着・下着を脱いでお風呂に入る。洗い場で髪と体を洗い、湯船でくつろぐ。"
+                           "どの場面にも舌を出した版・よだれを垂らした版が続く。"
                            "性器・肛門は描かない(脚を閉じる)。湯気・泡で隠さない。性的な行為はなし。", BATH_WARDROBES),
 }
 
