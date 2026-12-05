@@ -852,6 +852,10 @@ class DayScene:
     hair_up: bool = False
     # 2人以上なら全員を1コマに並べる(横長)。動作をキャラの順に割り当てる(足りなければ繰り返す)
     group: tuple[str, ...] = ()
+    # 全員で1コマのときの並び方(空なら side by side。上下に重なるなど)
+    layout: str = ""
+    # 2人以上のときだけ描く(1人なら飛ばす。覆いかぶさるなど相手がいないと成り立たない場面)
+    group_only: bool = False
 
 
 DAY_PARTS = ("朝", "昼前", "昼", "午後", "夜")
@@ -1821,6 +1825,25 @@ _BATH_SCENES: tuple[DayScene, ...] = (
              "head resting on bathtub, water up to waist, grin, blush, looking at viewer", "足、伸ばしちゃお",
              outfit=_join(BATH_WET, "1.8::featureless crotch::, barbie doll crotch, light blue water, barefoot"),
              negative="legs in water, feet in water, hand on crotch, grey skin, extra legs"),
+    # 湯船で四つん這い(横から、手を縁に。あいり 2651・りこ 2652)。2人なら、片方が湯に浸かり、もう一人が覆いかぶさる
+    # (2655 あいりが上がいちばん自然。顔を近づけすぎるとキスに見える 2656 ので打ち消す)
+    DayScene("tub_fours", "湯船で四つん這い", "湯船", TUB_STAGE, "full body, 1.8::from side::, 1.5::side view::",
+             "1.7::all fours in bathtub::, 1.6::on hands and knees::, 1.6::hands on bathtub rim::, knees in water, "
+             "1.4::hanging breasts::, arched back, water up to thighs, profile body, head turned to viewer, "
+             "gentle smile, blush, looking at viewer", "よいしょ……", outfit=_join(BATH_WET, "light blue water"),
+             negative="from behind, from front, grey skin, extra legs, extra arms", whole=True),
+    DayScene("tub_fours_over", "湯船で覆いかぶさる", "湯船", TUB_STAGE,
+             "full body, wide shot, 1.8::from side::, 1.5::side view::",
+             "1.7::on all fours::, 1.6::on hands and knees::, hands on bathtub rim, knees in water, hanging breasts, "
+             "teasing smile, blush", "つかまえた♪", outfit=_join(BATH_WET, "light blue water"),
+             negative="kiss, hug, groping, breasts pressed together, extra breasts, from behind, from front, grey skin, "
+                      "extra legs, extra arms",
+             whole=True, group_only=True,
+             layout="1.7::one girl lying in water, other girl on all fours above her::, 1.4::looming over::",
+             group=("1.7::on all fours::, 1.6::on hands and knees::, hands on bathtub rim, knees in water, "
+                    "1.4::hanging breasts::, looking down at the other girl, teasing smile, half-closed eyes, blush",
+                    "1.6::lying on back in bathtub::, 1.5::soaking in water::, water up to chest, "
+                    "head resting on bathtub rim, looking up at the other girl, surprised, blush")),
     DayScene("tub_pair", "湯船に並ぶ", "湯船", TUB_STAGE, "upper body, from front",
              "1.5::soaking in bathtub::, partially submerged, water up to chest, arms resting on bathtub edge, "
              "half-closed eyes, gentle smile, blush, looking at viewer", "いいお湯だね", outfit=BATH_WET,
@@ -1929,6 +1952,8 @@ def _build_scene_book(characters: list[dict[str, Any]], options: CollectionOptio
         shapes[int(character["id"])] = NIPPLE_SHAPES[key]
     for day in plan:
         together = bool(day.group) and len(characters) > 1
+        if day.group_only and not together:
+            continue
         # 一緒に描くなら全員で1コマ、そうでなければ1人ずつ1コマ
         casts = [list(enumerate(characters))] if together else [[(i, c)] for i, c in enumerate(characters)]
         for cast in casts:
@@ -1960,7 +1985,7 @@ def _build_scene_book(characters: list[dict[str, Any]], options: CollectionOptio
                 if day.hair_up:
                     appearances[cid] = hair_up_appearance(character.get("appearance_tags"))
             scene = _scene(
-                _join(day.stage, "side by side" if together else "solo", day.framing, options.style_tags), ids, actions,
+                _join(day.stage, (day.layout or "side by side") if together else "solo", day.framing, options.style_tags), ids, actions,
                 outfits, negative, narration=f"{day.part}　{day.label}" if len(characters) > 1 else None,
                 line=(ids[0], day.line) if options.lines else None, size="landscape" if together else None,
             )
