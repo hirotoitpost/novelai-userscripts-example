@@ -1801,6 +1801,18 @@ _BATH_SCENES: tuple[DayScene, ...] = (
              "1.5::lying back in bathtub::, 1.5::legs up out of water::, 1.4::feet on bathtub edge::, legs together, "
              "partially submerged, breasts above water, hands behind head, grin, blush, looking at viewer", "極楽〜",
              outfit=BATH_WET),
+    # 湯船でM字(2608〜2611)。股は手で隠す版と、特徴なし(featureless)の版。お湯が見えにくく、水の中の肌が灰色に
+    # なった(2611)ので、お湯の色と肌の色を足す
+    DayScene("tub_msit", "湯船でM字(手で隠す)", "湯船", TUB_STAGE, "full body, 1.4::from front::, slightly from above",
+             "1.5::sitting in bathtub::, 1.6::m legs::, 1.4::spread legs::, knees up, feet on bathtub edges, "
+             "1.7::hand covering crotch::, 1.5::covering crotch with hand::, other hand on bathtub edge, water up to waist, "
+             "seductive smile, blush, looking at viewer", "……見ちゃだめ", outfit=_join(BATH_WET, "light blue water"),
+             negative="uncovered crotch, grey skin"),
+    DayScene("tub_msit_plain", "湯船でM字(特徴なし)", "湯船", TUB_STAGE, "full body, 1.4::from front::, slightly from above",
+             "1.5::sitting in bathtub::, 1.6::m legs::, 1.4::spread legs::, knees up, feet on bathtub edges, "
+             "both hands on bathtub edges, water up to waist, grin, blush, looking at viewer", "ふふ、全部見えちゃう?",
+             outfit=_join(BATH_WET, "1.8::featureless crotch::, 1.5::smooth crotch::, barbie doll crotch, light blue water"),
+             negative="hand on crotch, grey skin"),
     DayScene("tub_pair", "湯船に並ぶ", "湯船", TUB_STAGE, "upper body, from front",
              "1.5::soaking in bathtub::, partially submerged, water up to chest, arms resting on bathtub edge, "
              "half-closed eyes, gentle smile, blush, looking at viewer", "いいお湯だね", outfit=BATH_WET,
