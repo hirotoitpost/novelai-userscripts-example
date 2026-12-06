@@ -1896,7 +1896,7 @@ AFTER_SKIN = "damp skin, water droplets, flushed skin"
 # 2人の場面で、抱きつき・胸の密着を打ち消す
 _AFTER_APART = "kiss, hug, groping, breasts pressed together, extra breasts, extra arms"
 
-# 着替え(2719〜2756)。下着・部屋着はキャラの順に AFTER_WARDROBES から入る。ショーツを整える動作と部屋着を着る動作は
+# 着替え(2719〜2780)。下着・部屋着はキャラの順に AFTER_WARDROBES から入る。ショーツを整える動作と部屋着を着る動作は
 # 服の形で変わる(紐ショーツは紐を結ぶ、Tシャツは頭からかぶる)ので、動作ごと置き場所に入れる。
 # ブラの場面は胸をカップに収めたまま(乳首は出さない)。前屈みは強く書かないと立ったままになり(2734)、
 # 胸の上に乳首のような点が出た(2733)ので extra nipples を打ち消す。ホックを留めるのは後ろ姿で振り返る。
@@ -2034,6 +2034,14 @@ _AFTER_SCENES: tuple[DayScene, ...] = (
              outfit="damp skin, flushed skin", dressed=f"topless, {_AF_PANTIES}", chest=False,
              negative="1.6::looking back::, 1.5::looking at viewer::, face, from front, thong, spread legs, panties down, "
                       "1.6::hands on waistband::, 1.5::hand on hip::, bra, towel"),
+    # 同じ場面で振り返る版(2757 / 2758)。振り返らせると片手になりやすい(2749 / 2751)ので両手を強く書く
+    DayScene("hem_fix_back_look", "お尻側の縁を直す(後ろ姿・振り返り)", "着替え", AFTER_STAGE,
+             "cowboy shot, from below, 1.8::ass focus::, 1.8::from behind::, 1.7::back view::",
+             "1.9::adjusting panty leg opening::, 1.8::both hands on panty hems at bottom of buttocks::, "
+             "1.6::pulling panty hem down along underbutt::, standing, legs together, "
+             "1.6::looking back over shoulder::, face in profile, embarrassed smile, blush", "見ないでよ……",
+             outfit="damp skin, flushed skin", dressed=f"topless, {_AF_PANTIES}", chest=False,
+             negative="from front, thong, spread legs, panties down, 1.6::hands on waistband::, 1.5::hand on hip::, bra, towel"),
     # 前屈みで股の下の膨らみを見せる(2755 / 2756)。膨らみは特徴なしの股と同じ扱い(ユーザーの判断 2026-12-06)
     DayScene("bulge_back", "前屈みの後ろ姿(股の膨らみ)", "着替え", AFTER_STAGE,
              "cowboy shot, from below, 1.8::ass focus::, 1.8::from behind::, 1.7::back view::, 1.6::facing away::",
@@ -2042,6 +2050,15 @@ _AFTER_SCENES: tuple[DayScene, ...] = (
              outfit="damp skin, flushed skin",
              dressed=f"topless, {_AF_PANTIES}, 1.4::opaque panties::, full coverage panties", chest=False,
              negative="looking back, looking at viewer, face, from front, thong, see-through, panties down, bra, towel"),
+    # 同じ場面で振り返る版(2759 / 2760)
+    DayScene("bulge_back_look", "前屈みの後ろ姿(股の膨らみ・振り返り)", "着替え", AFTER_STAGE,
+             "cowboy shot, from below, 1.8::ass focus::, 1.8::from behind::, 1.7::back view::",
+             "1.8::bent over::, 1.6::leaning forward::, hands on knees, 1.5::legs slightly apart::, "
+             "1.6::panty bulge between thighs::, 1.5::crotch seen from behind::, "
+             "1.6::looking back over shoulder::, face in profile, seductive smile, blush", "ふふ……",
+             outfit="damp skin, flushed skin",
+             dressed=f"topless, {_AF_PANTIES}, 1.4::opaque panties::, full coverage panties", chest=False,
+             negative="from front, thong, see-through, panties down, bra, towel"),
     # 手で胸を下から支えてカップに入れる(2739 / 2740)。片方はカップの中、もう片方は出ている(乳首を描く)
     DayScene("bra_lift", "胸を支えてカップに入れる", "着替え", AFTER_STAGE, "upper body, from front",
              "1.5::leaning forward::, 1.9::hand supporting breast from below::, 1.8::lifting bare breast into bra cup::, "
