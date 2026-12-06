@@ -19,6 +19,7 @@
   下着と部屋着(nude_lounge。下着・部屋着・パジャマの場面の合間にずらした版。夜は乳首をつまむ・舌を出す・よだれ)・
   脱いでお風呂(nude_bath。部屋着・下着を脱ぐ → 洗い場 → 湯船のいろいろな構図)・
   お風呂上がり(nude_afterbath。湯船から上がる → 体を拭く → 全身のスキンケア → しゃがむ・ドライヤー・牛乳)。
+  お風呂上がりのまったり時間(evening_relax。部屋着でテレビ・お菓子・ゲーム・読書・うとうと。2人なら体を寄せ合う)。
 
 描いてはいけないもの(乳首・乳輪・性器・cameltoe など)はネガティブで必ず打ち消す。ヌードは乳首・性器を描かない
 featureless の絵で、湯気・モザイクで隠さない(はだかの一日だけは乳首を描く)。成人キャラ専用(年齢を入れた 18 歳以上のキャラだけ。呼び出し側で確かめる)。
@@ -34,7 +35,7 @@ from . import vocabulary as vocab
 
 Kind = Literal["lingerie", "swimsuit", "tease_lingerie", "tease_swimsuit", "nude", "nude2", "nude_day",
                "nude_onsen", "nude_apron", "nude_atelier", "nude_seasons", "nude_strip", "nude_wash", "nude_gravure", "nude_pool",
-               "nude_lounge", "nude_bath", "nude_afterbath"]
+               "nude_lounge", "nude_bath", "nude_afterbath", "evening_relax"]
 
 KINDS: dict[str, str] = {
     "lingerie": "下着コレクション",
@@ -55,6 +56,7 @@ KINDS: dict[str, str] = {
     "nude_lounge": "下着と部屋着",
     "nude_bath": "脱いでお風呂",
     "nude_afterbath": "お風呂上がり",
+    "evening_relax": "お風呂上がりのまったり時間",
 }
 
 # 場所(作画タグ)
@@ -2095,6 +2097,70 @@ AFTER_SCENES: tuple[DayScene, ...] = tuple(
 )
 
 
+# ---- お風呂上がりのまったり時間(evening_relax。柚木あいり・りこ姉妹 2026-12-06 の 2781〜2797 から作った) ----
+#
+# 夜のリビングと寝室で、テレビ・お菓子・ゲーム・読書・うとうと。区切りごとに1人の場面と、2人で体を寄せ合う場面
+# (2人以上のときだけ)がある。服はお風呂上がりの着替えの最後と同じ部屋着(AFTER_WARDROBES の {after_roomwear})。
+# 胸は出さない。お菓子の商品名は描かない(ポッキーの箱にロゴが出た 2792)。
+# 2人で眠る場面は、片方の目が開きやすい(2787)ので両方に眠るタグを強く書く。
+EVENING_STAGE = "living room, night, warm lamp light, cozy, after bath, damp hair"
+EVENING_BED = "bedroom, night, bedside lamp, cozy, after bath, damp hair"
+_EV_WEAR = _AF_ROOMWEAR
+_EV_NEG = "cleavage, see-through, nude, towel, steam, brand name, logo, text"
+# 2人の場面: 寄りかかってよいが、キスはしない
+_EV_DUO_NEG = _join(_EV_NEG, "kiss, standing, extra arms")
+
+EVENING_PARTS = ("テレビ", "お菓子", "ゲーム", "読書", "うとうと")
+EVENING_SCENES: tuple[DayScene, ...] = (
+    DayScene("tv", "クッションを抱えてテレビ", "テレビ", EVENING_STAGE, "cowboy shot, from front",
+             "1.5::sitting on sofa::, 1.5::hugging cushion::, knees up, 1.4::watching tv::, tv light on face, gentle smile, "
+             "looking ahead", "このドラマ、続き気になる〜", dressed=_EV_WEAR, chest=False, negative=_EV_NEG),
+    DayScene("duo_tv", "寄り添ってテレビ", "テレビ", EVENING_STAGE, "cowboy shot, from front",
+             "watching tv, relaxed", "ちょっと、重いってば", dressed=_EV_WEAR, chest=False, negative=_EV_DUO_NEG,
+             group_only=True,
+             layout="1.5::sitting close together on sofa::, 1.5::leaning on each other::, sharing a blanket, 1.4::watching tv::, tv light on faces",
+             group=("1.4::hugging cushion::, gentle smile, looking ahead",
+                    "1.5::head on sister's shoulder::, smug grin, looking ahead")),
+    DayScene("snack", "アイスを食べる", "お菓子", EVENING_STAGE, "cowboy shot, from front",
+             "1.5::sitting on floor at low table::, 1.5::eating ice cream::, holding spoon, ice cream cup, bowl of snacks on table, "
+             "happy smile, blush", "お風呂上がりのアイス、最高……", dressed=_EV_WEAR, chest=False, negative=_EV_NEG),
+    DayScene("duo_snack", "お菓子を食べさせ合う", "お菓子", EVENING_STAGE, "cowboy shot, from front",
+             "relaxed, blush", "はい、あーん", dressed=_EV_WEAR, chest=False, negative=_EV_DUO_NEG, group_only=True,
+             layout="1.5::sitting on floor together::, low table, bag of potato chips, snacks, juice glasses, 1.4::shoulder to shoulder::",
+             group=("1.4::eating potato chip::, happy smile, blush",
+                    "1.5::feeding the other girl a potato chip::, holding chip to her mouth, grin")),
+    DayScene("game", "ゲームをする", "ゲーム", EVENING_STAGE, "cowboy shot, from front",
+             "1.5::sitting on floor cushion::, legs to side, 1.6::holding game controller::, playing video game, tv light on face, "
+             "focused, slight smile", "あとちょっとでクリア……!", dressed=_EV_WEAR, chest=False, negative=_EV_NEG),
+    DayScene("duo_game", "並んでゲーム", "ゲーム", EVENING_STAGE, "cowboy shot, from front",
+             "playing video game", "ずるい、今の無し!", dressed=_EV_WEAR, chest=False, negative=_EV_DUO_NEG, group_only=True,
+             layout="1.5::sitting close together on sofa::, 1.5::holding game controllers::, playing video game, tv light, "
+                    "1.4::leaning against each other::",
+             group=("calm smile, focused, playing game",
+                    "1.4::leaning into the other girl excitedly::, open mouth, laughing")),
+    DayScene("read", "ベッドで読書", "読書", EVENING_BED, "full body, from side",
+             "1.5::lying on stomach on bed::, 1.5::reading a book::, holding open book, legs up, feet crossed in air, pillow, calm smile",
+             "あと1章だけ……", dressed=_EV_WEAR, chest=False, negative=_join(_EV_NEG, "extra legs")),
+    DayScene("duo_read", "膝枕で読書", "読書", EVENING_STAGE, "cowboy shot, from above",
+             "reading, relaxed", "髪、なでなでしないでよ", dressed=_EV_WEAR, chest=False,
+             negative=_join(_EV_DUO_NEG, "sitting side by side"), group_only=True,
+             layout="1.5::on sofa::, 1.5::one girl lying with head on the other girl's lap::, lap pillow",
+             group=("1.5::sitting on sofa::, 1.4::reading a book::, holding open book, stroking the other girl's hair, gentle smile",
+                    "1.6::lying on back with head on the other girl's lap::, 1.4::reading manga::, holding manga above face, "
+                    "smug grin, legs up on sofa armrest")),
+    DayScene("doze", "うとうと", "うとうと", _join(EVENING_STAGE, "dim light"), "upper body, from front",
+             "1.6::dozing off::, 1.5::half-asleep::, eyes almost closed, drowsy, yawning, hand covering mouth, sitting on sofa, "
+             "under blanket, head tilted, open book on lap", "ふぁ……ねむ……", dressed=_EV_WEAR, chest=False, negative=_EV_NEG),
+    DayScene("duo_doze", "寄り添って寝落ち", "うとうと", _join(EVENING_STAGE, "dim light, tv glow"), "cowboy shot, from front",
+             "1.8::sleeping::, 1.7::eyes closed::", "すー……すー……", dressed=_EV_WEAR, chest=False,
+             negative=_join(_EV_DUO_NEG, "1.5::open eyes::, looking at viewer, grin"), group_only=True,
+             layout="1.5::sitting close together on sofa::, 1.8::both girls asleep::, 1.6::both eyes closed::, "
+                    "1.5::leaning heads together::, sharing a blanket",
+             group=("peaceful face, head tilted onto the other girl",
+                    "mouth slightly open, head resting on the other girl's shoulder")),
+)
+
+
 @dataclass(frozen=True)
 class SceneBook:
     parts: tuple[str, ...]
@@ -2131,6 +2197,9 @@ SCENE_BOOKS: dict[str, SceneBook] = {
                                 "{names}がお風呂から上がり、脱衣所で髪と体を拭いて、全身のスキンケアをして、下着と部屋着に着替える。"
                                 "どの場面にも舌を出した版・よだれを垂らした版が続く。性器・肛門は描かない。性的な行為はなし。",
                                 AFTER_WARDROBES),
+    "evening_relax": SceneBook(EVENING_PARTS, EVENING_SCENES,
+                               "{names}がお風呂上がりに部屋着で、テレビ・お菓子・ゲーム・読書を楽しんで、うとうとするまでの夜。"
+                               "2人以上なら体を寄せ合ってくつろぐ場面もある。性的な行為はなし。", AFTER_WARDROBES),
 }
 
 
