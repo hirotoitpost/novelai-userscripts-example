@@ -432,7 +432,7 @@ def test_scene_books_build_with_nipples() -> None:
     counts = {k: len(build_collection(one, CollectionOptions(kind=k))["scenes"]) for k in SCENE_BOOKS}
     assert counts == {"nude_day": 24, "nude_onsen": 18, "nude_apron": 16, "nude_atelier": 16, "nude_seasons": 12, "nude_strip": 30, "nude_wash": 25,
                       "nude_gravure": 34, "nude_pool": 18, "nude_lounge": 26, "nude_bath": 57,
-                      "nude_afterbath": 71, "evening_relax": 5}
+                      "nude_afterbath": 71, "evening_relax": 27}
     apron = build_collection(one, CollectionOptions(kind="nude_apron", poses=["egg"]))["scenes"][0]
     # 裸エプロン: エプロンは打ち消さず、乳首は描く
     assert "naked apron" in apron["character_outfits"][1] and "pink nipples" in apron["character_outfits"][1]
@@ -750,7 +750,7 @@ def test_afterbath_dries_and_cares_with_tongue_and_drool_versions() -> None:
 
 def test_evening_relax_has_solo_and_duo_scenes_in_roomwear() -> None:
     pair = [{"id": 1, "name": "あいり"}, {"id": 2, "name": "りこ"}]
-    options = CollectionOptions(kind="evening_relax")
+    options = CollectionOptions(kind="evening_relax", themes=["テレビ", "お菓子", "ゲーム", "読書", "うとうと"])
     pick = lambda key, who=pair: build_collection(who, CollectionOptions(kind="evening_relax", poses=[key]))["scenes"]  # noqa: E731
     scenes = build_collection(pair, options)["scenes"]
     # 1人の場面 5 x 2人 + 2人の場面 5(全員で1コマ)
@@ -765,3 +765,29 @@ def test_evening_relax_has_solo_and_duo_scenes_in_roomwear() -> None:
     assert doze["character_ids"] == [1, 2] and "both girls asleep" in doze["prompt_tags"]
     assert "open eyes" in doze["negative_prompt"] and "kiss" in doze["negative_prompt"]
     assert pick("duo_read", pair[:1]) == []
+
+
+def test_evening_relax_underwear_part_has_chest_tongue_drool_and_bulge() -> None:
+    pair = [{"id": 1, "name": "あいり"}, {"id": 2, "name": "りこ"}]
+    pick = lambda key, who=pair: build_collection(who, CollectionOptions(kind="evening_relax", poses=[key]))["scenes"]  # noqa: E731
+    uw = build_collection(pair, CollectionOptions(kind="evening_relax", themes=["下着でまったり"]))["scenes"]
+    # 下着の場面 5 x 4版 x 2人 + 2人の場面 5 x 4版 + 股の丸み 2 x 2人
+    assert len(uw) == 5 * 4 * 2 + 5 * 4 + 2 * 2
+    # 下着はキャラの順(白・黒のレース)。下着の版は胸を隠し、股は打ち消す
+    tv = pick("uw_tv")
+    assert "white lace bra" in tv[0]["character_outfits"][1] and "black lace bra" in tv[1]["character_outfits"][2]
+    assert "1.3::nipples::" in tv[0]["negative_prompt"] and "cameltoe" in tv[0]["negative_prompt"]
+    assert "cleavage" not in tv[0]["negative_prompt"]
+    # 胸出し版: 1人はブラを下にずらす。2人のゲーム・寝落ちはブラを持ち上げる
+    off = pick("uw_tv_off")[0]
+    assert "bra pulled down under breasts" in off["character_actions"][1] and "covered nipples" in off["negative_prompt"]
+    assert "1.3::nipples::" not in off["negative_prompt"]
+    lift = pick("uw_duo_game_off")[0]
+    assert all("bra lift" in a for a in lift["character_actions"].values())
+    # 舌出し・よだれ版はブラを着けたまま
+    drool = pick("uw_snack_drool")[0]
+    assert "drooling" in drool["character_actions"][1] and "1.3::nipples::" in drool["negative_prompt"]
+    # 後ろから股の丸み(1人ずつ)
+    bulge = pick("uw_fours")
+    assert len(bulge) == 2 and "panty bulge between thighs" in bulge[0]["character_actions"][1]
+    assert pick("uw_duo_read_off", pair[:1]) == []

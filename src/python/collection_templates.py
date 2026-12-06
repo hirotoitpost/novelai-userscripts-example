@@ -19,7 +19,8 @@
   下着と部屋着(nude_lounge。下着・部屋着・パジャマの場面の合間にずらした版。夜は乳首をつまむ・舌を出す・よだれ)・
   脱いでお風呂(nude_bath。部屋着・下着を脱ぐ → 洗い場 → 湯船のいろいろな構図)・
   お風呂上がり(nude_afterbath。湯船から上がる → 体を拭く → 全身のスキンケア → しゃがむ・ドライヤー・牛乳)。
-  お風呂上がりのまったり時間(evening_relax。部屋着でテレビ・お菓子・ゲーム・読書・うとうと。2人なら体を寄せ合う)。
+  お風呂上がりのまったり時間(evening_relax。部屋着でテレビ・お菓子・ゲーム・読書・うとうと。2人なら体を寄せ合う。
+  後半は下着で同じ場面と胸出し・舌出し・よだれ版、後ろから股の丸みが見える2場面)。
 
 描いてはいけないもの(乳首・乳輪・性器・cameltoe など)はネガティブで必ず打ち消す。ヌードは乳首・性器を描かない
 featureless の絵で、湯気・モザイクで隠さない(はだかの一日だけは乳首を描く)。成人キャラ専用(年齢を入れた 18 歳以上のキャラだけ。呼び出し側で確かめる)。
@@ -2101,7 +2102,7 @@ AFTER_SCENES: tuple[DayScene, ...] = tuple(
 #
 # 夜のリビングと寝室で、テレビ・お菓子・ゲーム・読書・うとうと。区切りごとに1人の場面と、2人で体を寄せ合う場面
 # (2人以上のときだけ)がある。服はお風呂上がりの着替えの最後と同じ部屋着(AFTER_WARDROBES の {after_roomwear})。
-# 胸は出さない。お菓子の商品名は描かない(ポッキーの箱にロゴが出た 2792)。
+# 部屋着の場面は胸を出さない。お菓子の商品名は描かない(ポッキーの箱にロゴが出た 2792)。
 # 2人で眠る場面は、片方の目が開きやすい(2787)ので両方に眠るタグを強く書く。
 EVENING_STAGE = "living room, night, warm lamp light, cozy, after bath, damp hair"
 EVENING_BED = "bedroom, night, bedside lamp, cozy, after bath, damp hair"
@@ -2110,8 +2111,8 @@ _EV_NEG = "cleavage, see-through, nude, towel, steam, brand name, logo, text"
 # 2人の場面: 寄りかかってよいが、キスはしない
 _EV_DUO_NEG = _join(_EV_NEG, "kiss, standing, extra arms")
 
-EVENING_PARTS = ("テレビ", "お菓子", "ゲーム", "読書", "うとうと")
-EVENING_SCENES: tuple[DayScene, ...] = (
+EVENING_PARTS = ("テレビ", "お菓子", "ゲーム", "読書", "うとうと", "下着でまったり")
+_EVENING_CLOTHED: tuple[DayScene, ...] = (
     DayScene("tv", "クッションを抱えてテレビ", "テレビ", EVENING_STAGE, "cowboy shot, from front",
              "1.5::sitting on sofa::, 1.5::hugging cushion::, knees up, 1.4::watching tv::, tv light on face, gentle smile, "
              "looking ahead", "このドラマ、続き気になる〜", dressed=_EV_WEAR, chest=False, negative=_EV_NEG),
@@ -2160,6 +2161,47 @@ EVENING_SCENES: tuple[DayScene, ...] = (
                     "mouth slightly open, head resting on the other girl's shoulder")),
 )
 
+# 下着でまったり(2798〜2879)。部屋着の10場面を、お風呂上がりの着替えと同じ下着(AFTER_WARDROBES の {after_bra})で描き直し、
+# それぞれに胸を出した版・舌を出した版・よだれを垂らした版が続く。胸はブラを胸の下にずらすが、2人で並ぶゲームと寝落ちは
+# ずらしても胸が隠れたままだった(2829・2831)ので、ブラを胸の上に持ち上げる(2836〜2839)。
+# 最後に、後ろから股の下の丸み(ショーツの膨らみ)が見える2場面(2876〜2879)。ユーザーの判断で特徴なしの股と同じ扱い(2026-12-06)。
+# 寝そべる場面は手前に余分な脚が出た(2879)ので打ち消す。
+_EV_UW = _AF_BRA
+_EV_UW_NEG = _join(GRAVURE_CROTCH_NEGATIVE, "towel, steam, brand name, logo, text")
+_EV_BRA_DOWN = "1.8::bra pulled down under breasts::, 1.7::bare breasts::, 1.6::nipples::"
+_EV_BRA_LIFT = "1.8::bra lift::, 1.7::breasts out::, 1.7::bare breasts::, 1.6::nipples::"
+_EV_LIFT_KEYS = ("duo_game", "duo_doze")
+_EV_OFF_NEG = "covered nipples, bra covering nipples, extra nipples"
+
+
+def _evening_underwear(d: DayScene) -> tuple[DayScene, ...]:
+    """部屋着の場面を下着にした版と、その胸出し・舌出し・よだれ版。"""
+    uw = replace(d, key=f"uw_{d.key}", label=f"{d.label}(下着)", part="下着でまったり", dressed=_EV_UW,
+                 negative=d.negative.replace(_EV_NEG, _EV_UW_NEG))
+    bra = _EV_BRA_LIFT if d.key in _EV_LIFT_KEYS else _EV_BRA_DOWN
+    off = replace(uw, key=f"{uw.key}_off", label=f"{d.label}(下着・胸出し)", chest=True, action=_join(uw.action, bra),
+                  group=tuple(_join(g, bra) for g in uw.group), negative=_join(uw.negative, _EV_OFF_NEG),
+                  line="ブラ、ずらしちゃお")
+    return (uw, off,
+            _with_face(uw, "tongue", "舌出し", _join(_TONGUE, "blush"), "べーっ"),
+            _with_face(uw, "drool", "よだれ", _join(_TONGUE, _DROOL, "half-closed eyes"), "はぁ……♡"))
+
+
+_EV_BULGE = "1.5::panty bulge between thighs::"
+EVENING_SCENES: tuple[DayScene, ...] = _EVENING_CLOTHED + tuple(
+    v for d in _EVENING_CLOTHED for v in _evening_underwear(d)) + (
+    DayScene("uw_fours", "ソファの下のコントローラーを探す(後ろから)", "下着でまったり", EVENING_STAGE,
+             "full body, 1.5::from behind::, 1.4::ass focus::",
+             f"1.4::on all fours::, reaching under sofa for dropped game controller, thighs slightly apart, {_EV_BULGE}, "
+             "looking back over shoulder, blush, smile", "あれ、どこ行った〜?", dressed=_EV_UW, chest=False,
+             negative=_join(_EV_UW_NEG, "from front, extra limbs")),
+    DayScene("uw_bed_bulge", "うつ伏せでくつろぐ(後ろから)", "下着でまったり", EVENING_BED,
+             "full body, 1.5::from behind::, 1.3::from below::, 1.4::ass focus::",
+             f"1.4::lying on stomach on bed::, reading book, legs apart, knees bent, feet up, {_EV_BULGE}, "
+             "looking back, relaxed smile", "ん? なに見てるの", dressed=_EV_UW, chest=False,
+             negative=_join(_EV_UW_NEG, "from front, extra legs, extra feet")),
+)
+
 
 @dataclass(frozen=True)
 class SceneBook:
@@ -2199,7 +2241,8 @@ SCENE_BOOKS: dict[str, SceneBook] = {
                                 AFTER_WARDROBES),
     "evening_relax": SceneBook(EVENING_PARTS, EVENING_SCENES,
                                "{names}がお風呂上がりに部屋着で、テレビ・お菓子・ゲーム・読書を楽しんで、うとうとするまでの夜。"
-                               "2人以上なら体を寄せ合ってくつろぐ場面もある。性的な行為はなし。", AFTER_WARDROBES),
+                               "2人以上なら体を寄せ合ってくつろぐ場面もある。後半は同じ場面を下着で描き、胸を出した版・"
+                               "舌を出した版・よだれを垂らした版が続く。性器・肛門は描かない。性的な行為はなし。", AFTER_WARDROBES),
 }
 
 
