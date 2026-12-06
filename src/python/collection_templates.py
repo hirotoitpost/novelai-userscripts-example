@@ -20,7 +20,7 @@
   脱いでお風呂(nude_bath。部屋着・下着を脱ぐ → 洗い場 → 湯船のいろいろな構図)・
   お風呂上がり(nude_afterbath。湯船から上がる → 体を拭く → 全身のスキンケア → しゃがむ・ドライヤー・牛乳)。
   お風呂上がりのまったり時間(evening_relax。部屋着でテレビ・お菓子・ゲーム・読書・うとうと。2人なら体を寄せ合う。
-  後半は下着で同じ場面と胸出し・舌出し・よだれ版、後ろから股の丸みが見える2場面)。
+  後半は下着で同じ場面と胸出し・舌出し・よだれ版、股の丸みが見える後ろからの2場面と仰向けの3場面)。
 
 描いてはいけないもの(乳首・乳輪・性器・cameltoe など)はネガティブで必ず打ち消す。ヌードは乳首・性器を描かない
 featureless の絵で、湯気・モザイクで隠さない(はだかの一日だけは乳首を描く)。成人キャラ専用(年齢を入れた 18 歳以上のキャラだけ。呼び出し側で確かめる)。
@@ -2164,7 +2164,7 @@ _EVENING_CLOTHED: tuple[DayScene, ...] = (
 # 下着でまったり(2798〜2879)。部屋着の10場面を、お風呂上がりの着替えと同じ下着(AFTER_WARDROBES の {after_bra})で描き直し、
 # それぞれに胸を出した版・舌を出した版・よだれを垂らした版が続く。胸はブラを胸の下にずらすが、2人で並ぶゲームと寝落ちは
 # ずらしても胸が隠れたままだった(2829・2831)ので、ブラを胸の上に持ち上げる(2836〜2839)。
-# 最後に、後ろから股の下の丸み(ショーツの膨らみ)が見える2場面(2876〜2879)。ユーザーの判断で特徴なしの股と同じ扱い(2026-12-06)。
+# 最後に、後ろから股の下の丸み(ショーツの膨らみ)が見える2場面(2876〜2879)と、仰向けの3場面(胸出し・舌・よだれ版つき)。ユーザーの判断で特徴なしの股と同じ扱い(2026-12-06)。
 # 寝そべる場面は手前に余分な脚が出た(2879)ので打ち消す。
 _EV_UW = _AF_BRA
 _EV_UW_NEG = _join(GRAVURE_CROTCH_NEGATIVE, "towel, steam, brand name, logo, text")
@@ -2178,8 +2178,12 @@ def _evening_underwear(d: DayScene) -> tuple[DayScene, ...]:
     """部屋着の場面を下着にした版と、その胸出し・舌出し・よだれ版。"""
     uw = replace(d, key=f"uw_{d.key}", label=f"{d.label}(下着)", part="下着でまったり", dressed=_EV_UW,
                  negative=d.negative.replace(_EV_NEG, _EV_UW_NEG))
-    bra = _EV_BRA_LIFT if d.key in _EV_LIFT_KEYS else _EV_BRA_DOWN
-    off = replace(uw, key=f"{uw.key}_off", label=f"{d.label}(下着・胸出し)", chest=True, action=_join(uw.action, bra),
+    return _ev_variants(uw, d.label, _EV_BRA_LIFT if d.key in _EV_LIFT_KEYS else _EV_BRA_DOWN)
+
+
+def _ev_variants(uw: DayScene, label: str, bra: str = _EV_BRA_DOWN) -> tuple[DayScene, ...]:
+    """下着の場面と、そのすぐ後ろに続ける胸出し・舌出し・よだれ版(舌・よだれはブラを着けたまま)。"""
+    off = replace(uw, key=f"{uw.key}_off", label=f"{label}(下着・胸出し)", chest=True, action=_join(uw.action, bra),
                   group=tuple(_join(g, bra) for g in uw.group), negative=_join(uw.negative, _EV_OFF_NEG),
                   line="ブラ、ずらしちゃお")
     return (uw, off,
@@ -2200,7 +2204,25 @@ EVENING_SCENES: tuple[DayScene, ...] = _EVENING_CLOTHED + tuple(
              f"1.4::lying on stomach on bed::, reading book, legs apart, knees bent, feet up, {_EV_BULGE}, "
              "looking back, relaxed smile", "ん? なに見てるの", dressed=_EV_UW, chest=False,
              negative=_join(_EV_UW_NEG, "from front, extra legs, extra feet")),
-)
+) + tuple(v for d in (
+    # 仰向けで股の下の丸み(2880〜2925)。脚を伸ばして開く(上から)・脚を上げて閉じる・脚を上げて開く(下から)。
+    # 脚を上げると黒いニーハイが出た(2884)ので打ち消す。乳首の形はキャラごとの character_nipple_shapes で変わる
+    # (あいり 半陥没 2912/2913/2908、りこ 勃起 2909〜2911。大きな乳輪は large_areolae の形)。
+    DayScene("uw_back_spread", "仰向けで脚を伸ばして開く", "下着でまったり", EVENING_BED, "full body, 1.4::from above::",
+             "1.5::lying on back on bed::, 1.5::legs spread::, legs straight, 1.5::panty bulge::, 1.3::crotch focus::, "
+             "arms above head, relaxed smile, blush, looking at viewer", "ふぅ、ごろーん", dressed=_EV_UW, chest=False,
+             negative=_join(_EV_UW_NEG, "extra legs, extra limbs")),
+    DayScene("uw_back_legs_up", "仰向けで脚を上げて閉じる", "下着でまったり", EVENING_BED, "1.4::from below::",
+             f"1.5::lying on back on bed::, 1.6::legs up::, 1.5::legs together::, knees together, feet in the air, barefoot, "
+             f"bare legs, {_EV_BULGE}, 1.3::ass visible::, holding book, smile, blush, looking at viewer",
+             "この体勢、楽なんだよね", dressed=_EV_UW, chest=False,
+             negative=_join(_EV_UW_NEG, "spread legs, thighhighs, stockings, pantyhose, socks, extra legs, extra limbs")),
+    DayScene("uw_back_legs_open", "仰向けで脚を上げて開く", "下着でまったり", EVENING_BED, "1.4::from below::",
+             "1.5::lying on back on bed::, 1.6::legs up::, 1.5::spread legs::, v legs, feet in the air, barefoot, bare legs, "
+             "1.5::panty bulge::, 1.3::crotch focus::, playful smile, blush, looking at viewer", "なーに、じろじろ見て",
+             dressed=_EV_UW, chest=False,
+             negative=_join(_EV_UW_NEG, "thighhighs, stockings, pantyhose, socks, extra legs, extra limbs")),
+) for v in _ev_variants(d, d.label))
 
 
 @dataclass(frozen=True)
