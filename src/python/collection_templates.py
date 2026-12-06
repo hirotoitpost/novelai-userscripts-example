@@ -1896,7 +1896,7 @@ AFTER_SKIN = "damp skin, water droplets, flushed skin"
 # 2人の場面で、抱きつき・胸の密着を打ち消す
 _AFTER_APART = "kiss, hug, groping, breasts pressed together, extra breasts, extra arms"
 
-# 着替え(2719〜2738)。下着・部屋着はキャラの順に AFTER_WARDROBES から入る。ショーツを整える動作と部屋着を着る動作は
+# 着替え(2719〜2740)。下着・部屋着はキャラの順に AFTER_WARDROBES から入る。ショーツを整える動作と部屋着を着る動作は
 # 服の形で変わる(紐ショーツは紐を結ぶ、Tシャツは頭からかぶる)ので、動作ごと置き場所に入れる。
 # ブラの場面は胸をカップに収めたまま(乳首は出さない)。前屈みは強く書かないと立ったままになり(2734)、
 # 胸の上に乳首のような点が出た(2733)ので extra nipples を打ち消す。ホックを留めるのは後ろ姿で振り返る。
@@ -2011,6 +2011,12 @@ _AFTER_SCENES: tuple[DayScene, ...] = (
              "1.6::breasts hanging into bra cups::, 1.5::putting on bra::, hands holding bra band under breasts, "
              "hair hanging down, gentle smile, blush, looking up at viewer", "よっ……と", outfit="damp skin, flushed skin",
              dressed=_AF_BRA, chest=False, negative="1.6::extra nipples::, standing straight, towel"),
+    # 手で胸を下から支えてカップに入れる(2739 / 2740)。片方はカップの中、もう片方は出ている(乳首を描く)
+    DayScene("bra_lift", "胸を支えてカップに入れる", "着替え", AFTER_STAGE, "upper body, from front",
+             "1.5::leaning forward::, 1.9::hand supporting breast from below::, 1.8::lifting bare breast into bra cup::, "
+             "1.6::other hand holding bra cup open::, gentle smile, blush, looking down", "よいしょ、っと",
+             outfit="damp skin, flushed skin", dressed=_join(_AF_BRA, "one breast in bra cup, one breast out"),
+             negative="1.6::extra nipples::, crossed arms, groping, towel"),
     DayScene("bra_fix", "カップを整える", "着替え", AFTER_STAGE, "cowboy shot, from front",
              "1.7::adjusting bra::, 1.5::lifting breast in bra cup from below::, other hand adjusting bra strap, "
              "gentle smile, blush, looking down", "ちゃんと収めて……", outfit="damp skin, flushed skin",
