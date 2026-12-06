@@ -432,7 +432,7 @@ def test_scene_books_build_with_nipples() -> None:
     counts = {k: len(build_collection(one, CollectionOptions(kind=k))["scenes"]) for k in SCENE_BOOKS}
     assert counts == {"nude_day": 24, "nude_onsen": 18, "nude_apron": 16, "nude_atelier": 16, "nude_seasons": 12, "nude_strip": 30, "nude_wash": 25,
                       "nude_gravure": 34, "nude_pool": 18, "nude_lounge": 26, "nude_bath": 57,
-                      "nude_afterbath": 65}
+                      "nude_afterbath": 71}
     apron = build_collection(one, CollectionOptions(kind="nude_apron", poses=["egg"]))["scenes"][0]
     # 裸エプロン: エプロンは打ち消さず、乳首は描く
     assert "naked apron" in apron["character_outfits"][1] and "pink nipples" in apron["character_outfits"][1]
@@ -691,8 +691,8 @@ def test_afterbath_dries_and_cares_with_tongue_and_drool_versions() -> None:
     options = CollectionOptions(kind="nude_afterbath", nipple_shape="puffy_inverted", character_nipple_shapes={2: "erect"})
     pick = lambda key, who=pair: build_collection(who, CollectionOptions(**{**options.__dict__, "poses": [key]}))["scenes"]  # noqa: E731
     scenes = build_collection(pair, options)["scenes"]
-    # 1人の場面 21 x 3 版 x 2人 + 後頭部だけの後ろ姿 2 x 2人(舌・よだれ版なし) + 2人の場面 2 x 3 版
-    assert len(scenes) == 21 * 3 * 2 + 2 * 2 + 2 * 3
+    # 1人の場面 23 x 3 版 x 2人 + 後頭部だけの後ろ姿 2 x 2人(舌・よだれ版なし) + 2人の場面 2 x 3 版
+    assert len(scenes) == 23 * 3 * 2 + 2 * 2 + 2 * 3
     # 着替え: 下着・部屋着はキャラの順に変わり、ショーツを整える動作も服に合わせる(紐ショーツは紐を結ぶ)
     fix = pick("panties_fix")
     assert "finger under panty leg hem" in fix[0]["character_outfits"][1] and "tying side-tie panties" in fix[1]["character_outfits"][2]
@@ -712,6 +712,10 @@ def test_afterbath_dries_and_cares_with_tongue_and_drool_versions() -> None:
     keys = {d.key for d in AFTER_SCENES}
     assert {"hem_fix_back", "bulge_back", "wedgie_fix_drool", "panties_on_back_tongue"} <= keys
     assert not {"hem_fix_back_tongue", "bulge_back_drool"} & keys
+    # 振り返る版には舌出し・よだれ版が付く
+    assert {"hem_fix_back_look_tongue", "bulge_back_look_drool"} <= keys
+    look = pick("hem_fix_back_look")[0]
+    assert "looking back over shoulder" in look["character_actions"][1] and "facing away" not in look["prompt_tags"]
     hem, wedgie = pick("hem_fix_back")[0], pick("wedgie_fix")[0]
     assert "white lace panties" in hem["character_outfits"][1] and "black lace panties" in pick("hem_fix_back")[1]["character_outfits"][2]
     assert "looking back" in hem["negative_prompt"] and "facing away" in hem["prompt_tags"]
