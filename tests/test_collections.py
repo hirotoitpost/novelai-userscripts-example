@@ -432,7 +432,7 @@ def test_scene_books_build_with_nipples() -> None:
     counts = {k: len(build_collection(one, CollectionOptions(kind=k))["scenes"]) for k in SCENE_BOOKS}
     assert counts == {"nude_day": 24, "nude_onsen": 18, "nude_apron": 16, "nude_atelier": 16, "nude_seasons": 12, "nude_strip": 30, "nude_wash": 25,
                       "nude_gravure": 34, "nude_pool": 18, "nude_lounge": 26, "nude_bath": 57,
-                      "nude_afterbath": 71}
+                      "nude_afterbath": 71, "evening_relax": 5}
     apron = build_collection(one, CollectionOptions(kind="nude_apron", poses=["egg"]))["scenes"][0]
     # 裸エプロン: エプロンは打ち消さず、乳首は描く
     assert "naked apron" in apron["character_outfits"][1] and "pink nipples" in apron["character_outfits"][1]
@@ -743,3 +743,25 @@ def test_afterbath_dries_and_cares_with_tongue_and_drool_versions() -> None:
     assert pick("duo_lotion", pair[:1]) == []
     milk = pick("milk_tongue")[0]
     assert "tongue out" in milk["character_actions"][1] and "drooling" not in milk["character_actions"][1]
+
+
+# ---- お風呂上がりのまったり時間(evening_relax) ----
+
+
+def test_evening_relax_has_solo_and_duo_scenes_in_roomwear() -> None:
+    pair = [{"id": 1, "name": "あいり"}, {"id": 2, "name": "りこ"}]
+    options = CollectionOptions(kind="evening_relax")
+    pick = lambda key, who=pair: build_collection(who, CollectionOptions(kind="evening_relax", poses=[key]))["scenes"]  # noqa: E731
+    scenes = build_collection(pair, options)["scenes"]
+    # 1人の場面 5 x 2人 + 2人の場面 5(全員で1コマ)
+    assert len(scenes) == 5 * 2 + 5
+    # 部屋着はキャラの順(1人目ピンクのパジャマ、2人目グレーのTシャツ)。胸は出さず、商品名も描かない
+    tv = pick("tv")
+    assert "pink pajamas" in tv[0]["character_outfits"][1] and "oversized grey t-shirt" in tv[1]["character_outfits"][2]
+    assert "1.3::nipples::" in tv[0]["negative_prompt"] and "logo" in tv[0]["negative_prompt"]
+    assert "{after" not in str(scenes)
+    # 2人の場面は1コマに2人(1人なら描かない)。寝落ちは2人とも目を閉じる
+    doze = pick("duo_doze")[0]
+    assert doze["character_ids"] == [1, 2] and "both girls asleep" in doze["prompt_tags"]
+    assert "open eyes" in doze["negative_prompt"] and "kiss" in doze["negative_prompt"]
+    assert pick("duo_read", pair[:1]) == []
