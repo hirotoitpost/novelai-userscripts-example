@@ -432,7 +432,7 @@ def test_scene_books_build_with_nipples() -> None:
     counts = {k: len(build_collection(one, CollectionOptions(kind=k))["scenes"]) for k in SCENE_BOOKS}
     assert counts == {"nude_day": 24, "nude_onsen": 18, "nude_apron": 16, "nude_atelier": 16, "nude_seasons": 12, "nude_strip": 30, "nude_wash": 25,
                       "nude_gravure": 34, "nude_pool": 18, "nude_lounge": 26, "nude_bath": 57,
-                      "nude_afterbath": 33}
+                      "nude_afterbath": 65}
     apron = build_collection(one, CollectionOptions(kind="nude_apron", poses=["egg"]))["scenes"][0]
     # 裸エプロン: エプロンは打ち消さず、乳首は描く
     assert "naked apron" in apron["character_outfits"][1] and "pink nipples" in apron["character_outfits"][1]
@@ -691,8 +691,35 @@ def test_afterbath_dries_and_cares_with_tongue_and_drool_versions() -> None:
     options = CollectionOptions(kind="nude_afterbath", nipple_shape="puffy_inverted", character_nipple_shapes={2: "erect"})
     pick = lambda key, who=pair: build_collection(who, CollectionOptions(**{**options.__dict__, "poses": [key]}))["scenes"]  # noqa: E731
     scenes = build_collection(pair, options)["scenes"]
-    # 1人の場面 11 x 3 版 x 2人 + 2人の場面 2 x 3 版
-    assert len(scenes) == 11 * 3 * 2 + 2 * 3
+    # 1人の場面 21 x 3 版 x 2人 + 後頭部だけの後ろ姿 2 x 2人(舌・よだれ版なし) + 2人の場面 2 x 3 版
+    assert len(scenes) == 21 * 3 * 2 + 2 * 2 + 2 * 3
+    # 着替え: 下着・部屋着はキャラの順に変わり、ショーツを整える動作も服に合わせる(紐ショーツは紐を結ぶ)
+    fix = pick("panties_fix")
+    assert "finger under panty leg hem" in fix[0]["character_outfits"][1] and "tying side-tie panties" in fix[1]["character_outfits"][2]
+    assert "1.3::nipples::" not in fix[0]["negative_prompt"] and "topless" in fix[0]["character_outfits"][1]
+    dress = pick("dress_up")
+    assert "pink pajama shirt" in dress[0]["character_outfits"][1] and "pulling shirt over head" in dress[1]["character_outfits"][2]
+    # ブラの場面は胸を出さない。前屈みは extra nipples を打ち消し、ホックは後ろ姿
+    bend, hook = pick("bra_bend")[0], pick("bra_hook")[0]
+    assert "white lace bra" in bend["character_outfits"][1] and "extra nipples" in bend["negative_prompt"]
+    assert "1.3::nipples::" in bend["negative_prompt"] and "from behind" in hook["prompt_tags"]
+    # 胸を支えてカップに入れる場面は乳首を描く
+    lift = pick("bra_lift")[0]
+    assert "hand supporting breast from below" in lift["character_actions"][1] and "1.3::nipples::" not in lift["negative_prompt"]
+    # 後頭部だけの後ろ姿には舌出し・よだれ版が無い。食い込みを直す場面は wedgie を打ち消さない
+    from python.collection_templates import AFTER_SCENES
+
+    keys = {d.key for d in AFTER_SCENES}
+    assert {"hem_fix_back", "bulge_back", "wedgie_fix_drool", "panties_on_back_tongue"} <= keys
+    assert not {"hem_fix_back_tongue", "bulge_back_drool"} & keys
+    hem, wedgie = pick("hem_fix_back")[0], pick("wedgie_fix")[0]
+    assert "white lace panties" in hem["character_outfits"][1] and "black lace panties" in pick("hem_fix_back")[1]["character_outfits"][2]
+    assert "looking back" in hem["negative_prompt"] and "facing away" in hem["prompt_tags"]
+    assert "wedgie" not in wedgie["negative_prompt"].split(", ") and "fixing wedgie" in wedgie["character_actions"][1]
+    assert "panty bulge between thighs" in pick("bulge_back")[0]["character_actions"][1]
+    assert "{after" not in str(build_collection(pair, options))
+    # ショーツをはく場面は全身で特徴なしの股
+    assert "featureless crotch" in pick("panties_on")[0]["character_outfits"][1]
     # しゃがむのは脚を閉じた版と、脚を開いて特徴なしの股の版
     closed, opened = pick("squat")[0], pick("squat_open")[0]
     assert "spread legs" in closed["negative_prompt"].split(", ") and "knees together" in closed["character_actions"][1]
