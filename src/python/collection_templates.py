@@ -1896,7 +1896,40 @@ AFTER_SKIN = "damp skin, water droplets, flushed skin"
 # 2人の場面で、抱きつき・胸の密着を打ち消す
 _AFTER_APART = "kiss, hug, groping, breasts pressed together, extra breasts, extra arms"
 
-AFTER_PARTS = ("湯船から上がる", "体を拭く", "スキンケア", "ひと休み")
+# 着替え(2719〜2738)。下着・部屋着はキャラの順に AFTER_WARDROBES から入る。ショーツを整える動作と部屋着を着る動作は
+# 服の形で変わる(紐ショーツは紐を結ぶ、Tシャツは頭からかぶる)ので、動作ごと置き場所に入れる。
+# ブラの場面は胸をカップに収めたまま(乳首は出さない)。前屈みは強く書かないと立ったままになり(2734)、
+# 胸の上に乳首のような点が出た(2733)ので extra nipples を打ち消す。ホックを留めるのは後ろ姿で振り返る。
+_AF_PANTIES, _AF_PANTY_FIX, _AF_BRA = "{after_panties}", "{after_panty_fix}", "{after_bra}"
+_AF_DRESS_UP, _AF_ROOMWEAR = "{after_dress_up}", "{after_roomwear}"
+AFTER_WARDROBES: tuple[dict[str, str], ...] = (
+    {_AF_PANTIES: "white lace panties",
+     _AF_PANTY_FIX: "white lace panties, 1.8::adjusting panties::, 1.6::finger under panty leg hem::, 1.4::pulling panty edge::",
+     _AF_BRA: "white lace bra, white lace panties",
+     _AF_DRESS_UP: "1.7::buttoning shirt::, 1.5::pink pajama shirt::, open pajama shirt, unbuttoned, white lace bra visible, "
+                   "white lace panties, no pants",
+     _AF_ROOMWEAR: "1.6::pink pajamas::, button-up pajama shirt, pajama pants, long sleeves, slippers"},
+    {_AF_PANTIES: "black lace panties",
+     _AF_PANTY_FIX: "1.5::black lace string panties::, side-tie bow, 1.8::tying side-tie panties::, 1.6::hands on hip strings::",
+     _AF_BRA: "black lace bra, black lace panties",
+     _AF_DRESS_UP: "1.7::pulling shirt over head::, 1.5::putting on shirt::, arms up, oversized grey t-shirt, shirt halfway down, "
+                   "black lace bra, black lace panties",
+     _AF_ROOMWEAR: "1.6::oversized grey t-shirt::, black dolphin shorts, short shorts, barefoot"},
+    {_AF_PANTIES: "lavender panties",
+     _AF_PANTY_FIX: "lavender panties, 1.8::adjusting panties::, 1.6::finger under panty leg hem::, 1.4::pulling panty edge::",
+     _AF_BRA: "lavender lace bra, lavender panties",
+     _AF_DRESS_UP: "1.7::buttoning shirt::, 1.5::pastel blue pajama shirt::, open pajama shirt, unbuttoned, lavender bra visible, "
+                   "lavender panties, no pants",
+     _AF_ROOMWEAR: "1.6::pastel blue pajamas::, button-up pajama shirt, pajama pants, long sleeves, slippers"},
+    {_AF_PANTIES: "red panties",
+     _AF_PANTY_FIX: "1.5::red string panties::, side-tie bow, 1.8::tying side-tie panties::, 1.6::hands on hip strings::",
+     _AF_BRA: "red lace bra, red panties",
+     _AF_DRESS_UP: "1.7::pulling shirt over head::, 1.5::putting on shirt::, arms up, oversized white t-shirt, shirt halfway down, "
+                   "red lace bra, red panties",
+     _AF_ROOMWEAR: "1.6::oversized white t-shirt::, grey dolphin shorts, short shorts, barefoot"},
+)
+
+AFTER_PARTS = ("湯船から上がる", "体を拭く", "スキンケア", "ひと休み", "着替え")
 _AFTER_SCENES: tuple[DayScene, ...] = (
     DayScene("step_out", "湯船から上がる", "湯船から上がる", "japanese bathroom, bathtub, light blue water, tiles",
              "full body, 1.5::from side::",
@@ -1964,6 +1997,34 @@ _AFTER_SCENES: tuple[DayScene, ...] = (
              "white towel around neck, eyes closed, happy, blush", "ぷはーっ!",
              outfit=_join(AFTER_SKIN, "1.5::smooth crotch::, barbie doll crotch"),
              negative="towel over breasts, spread legs, clothes, underwear", prop=True, whole=True),
+    # 着替え(2719〜2738)
+    DayScene("panties_on", "ショーツをはく", "着替え", AFTER_STAGE, "full body, from front",
+             "1.7::putting on panties::, 1.5::standing on one leg::, one knee raised, gentle smile, blush, looking at viewer",
+             "よいしょ", outfit="damp skin, flushed skin",
+             dressed=f"topless, pulling {_AF_PANTIES} up thighs, panties around thighs",
+             negative="bra, towel", whole=True),
+    DayScene("panties_fix", "ショーツを整える", "着替え", AFTER_STAGE, "cowboy shot, from front",
+             "gentle smile, blush, looking at viewer", "ずれてないかな", outfit="damp skin, flushed skin",
+             dressed=f"topless, {_AF_PANTY_FIX}", negative="bra, towel, panties aside, wedgie"),
+    DayScene("bra_bend", "前屈みでカップに収める", "着替え", AFTER_STAGE, "upper body, from front, from above",
+             "1.9::bent over::, 1.7::upper body leaning far forward::, 1.8::hanging breasts::, "
+             "1.6::breasts hanging into bra cups::, 1.5::putting on bra::, hands holding bra band under breasts, "
+             "hair hanging down, gentle smile, blush, looking up at viewer", "よっ……と", outfit="damp skin, flushed skin",
+             dressed=_AF_BRA, chest=False, negative="1.6::extra nipples::, standing straight, towel"),
+    DayScene("bra_fix", "カップを整える", "着替え", AFTER_STAGE, "cowboy shot, from front",
+             "1.7::adjusting bra::, 1.5::lifting breast in bra cup from below::, other hand adjusting bra strap, "
+             "gentle smile, blush, looking down", "ちゃんと収めて……", outfit="damp skin, flushed skin",
+             dressed=_AF_BRA, chest=False, negative="crossed arms, towel"),
+    DayScene("bra_hook", "ホックを留める(後ろ姿)", "着替え", AFTER_STAGE, "cowboy shot, 1.8::from behind::, 1.7::back view::",
+             "1.7::fastening bra hook::, 1.6::hands behind back::, bra clasp, back, shoulder blades, "
+             "1.4::looking back over shoulder::, smile, blush", "ホック、パチン", outfit="damp skin, flushed skin",
+             dressed=_AF_BRA, chest=False, negative="from front, facing viewer, thong, wedgie, towel"),
+    DayScene("dress_up", "部屋着を着る", "着替え", AFTER_STAGE, "cowboy shot, from front",
+             "smile, blush, looking at viewer", "パジャマ、パジャマ", outfit="flushed skin",
+             dressed=_AF_DRESS_UP, chest=False, negative="towel"),
+    DayScene("dressed", "着替え完了", "着替え", AFTER_STAGE, "full body, from front",
+             "standing, towel around neck, happy smile, blush, looking at viewer", "おまたせ!", outfit="flushed skin, damp hair",
+             dressed=_join(_AF_ROOMWEAR, "fully clothed"), chest=False, prop=True),
 )
 # 舌出し版・よだれ版を続ける。股・お尻の奥と絵の縁は描かない
 AFTER_SCENES: tuple[DayScene, ...] = tuple(
@@ -2007,8 +2068,9 @@ SCENE_BOOKS: dict[str, SceneBook] = {
                            "どの場面にも舌を出した版・よだれを垂らした版が続く。"
                            "性器・肛門は描かない(脚を閉じる)。湯気・泡で隠さない。性的な行為はなし。", BATH_WARDROBES),
     "nude_afterbath": SceneBook(AFTER_PARTS, AFTER_SCENES,
-                                "{names}がお風呂から上がり、脱衣所で髪と体を拭いて、全身のスキンケアをする。"
-                                "どの場面にも舌を出した版・よだれを垂らした版が続く。性器・肛門は描かない。性的な行為はなし。"),
+                                "{names}がお風呂から上がり、脱衣所で髪と体を拭いて、全身のスキンケアをして、下着と部屋着に着替える。"
+                                "どの場面にも舌を出した版・よだれを垂らした版が続く。性器・肛門は描かない。性的な行為はなし。",
+                                AFTER_WARDROBES),
 }
 
 
