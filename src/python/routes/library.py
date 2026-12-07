@@ -7,6 +7,7 @@
 
 from __future__ import annotations
 
+import contextvars
 import hashlib
 import os
 import threading
@@ -153,10 +154,26 @@ def _thumb_source(full: Path) -> Image.Image:
     return middle_frame(full) if is_video(full) else Image.open(full)
 
 
-def _video_images() -> list[GalleryImage]:
-    """outputs/videos の動画。横の .json に prompt・label・source_key・adult・created_at を書ける。"""
+# 動画・データセットの画像の大きさ(とデータセットの説明文)の作り置き。キーはパスと更新日時なので、作り直した
+# ファイルは読み直す。一覧の作り直しのたびに全部の動画を開いていると遅い(2026-12: 動画を開くだけで約0.5秒)
+_media_info_cache: dict[tuple[str, int, int], tuple[int | None, int | None, str]] = {}
+
+
+def _video_size(entry: Path, mtime_ns: int) -> tuple[int | None, int | None]:
     import cv2
 
+    key = (str(entry), mtime_ns, 0)
+    if key not in _media_info_cache:
+        cap = cv2.VideoCapture(str(entry))
+        width, height = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH)) or None, int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT)) or None
+        cap.release()
+        _media_info_cache[key] = (width, height, "")
+    width, height, _ = _media_info_cache[key]
+    return width, height
+
+
+def _video_images() -> list[GalleryImage]:
+    """outputs/videos の動画。横の .json に prompt・label・source_key・adult・created_at を書ける。"""
     from ..video_marks import is_video
 
     root = Path(os.fspath(_PROJECT_ROOT))
@@ -175,9 +192,8 @@ def _video_images() -> list[GalleryImage]:
                 meta = json.loads(sidecar.read_text(encoding="utf-8"))
             except (OSError, ValueError):
                 meta = {}
-        cap = cv2.VideoCapture(str(entry))
-        width, height = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH)) or None, int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT)) or None
-        cap.release()
+        mtime_ns = entry.stat().st_mtime_ns
+        width, height = _video_size(entry, mtime_ns)
         adult = bool(meta.get("adult")) or _tags_adult(str(meta.get("prompt") or ""))
         items.append(
             GalleryImage(
@@ -195,7 +211,7 @@ def _video_images() -> list[GalleryImage]:
                 adult_auto=adult,
                 loop=bool(meta.get("loop")),
                 audio_fade=meta.get("audio_fade"),
-                version=entry.stat().st_mtime_ns // 1_000_000,
+                version=mtime_ns // 1_000_000,
             )
         )
     return items
@@ -426,35 +442,48 @@ def _dataset_images() -> list[GalleryImage]:
     finally:
         conn.close()
     names = {_safe_name(c.get("trigger_word") or c["name"]): (c["name"], c["id"]) for c in characters}
-    if not _OUTPUTS.is_dir():
+    outputs = Path(os.fspath(_OUTPUTS))
+    if not outputs.is_dir():
         return []
+    project = Path(os.fspath(_PROJECT_ROOT))
 
     items: list[GalleryImage] = []
-    for root in _OUTPUTS.iterdir():
+    for root in os.scandir(outputs):
         if not root.is_dir() or root.name.startswith(".") or root.name in ("history", "manga"):
             continue
         for folder, (character_name, character_id) in names.items():
             for sub in _DATASET_SUBDIRS:
-                directory = root / folder / sub
-                if not directory.is_dir():
+                directory = os.path.join(root.path, folder, sub)
+                try:
+                    # scandir は Windows では更新日時も一緒に返すので、1枚ずつ stat しない
+                    entries = {e.name: e for e in os.scandir(directory) if e.is_file()}
+                except (FileNotFoundError, NotADirectoryError):
                     continue
-                for png in directory.glob("*.png"):
-                    caption = png.with_suffix(".txt")
-                    try:
-                        with Image.open(png) as img:  # ヘッダだけ読むので速い
-                            width, height = img.size
-                    except OSError:
+                for name, entry in entries.items():
+                    if not name.lower().endswith(".png"):
                         continue
-                    rel = png.relative_to(_PROJECT_ROOT).as_posix()
+                    caption = entries.get(name[:-4] + ".txt")
+                    mtime_ns = entry.stat().st_mtime_ns
+                    key = (entry.path, mtime_ns, caption.stat().st_mtime_ns if caption else 0)
+                    if key not in _media_info_cache:
+                        try:
+                            with Image.open(entry.path) as img:  # ヘッダだけ読むので速い
+                                width, height = img.size
+                        except OSError:
+                            continue
+                        text = Path(caption.path).read_text(encoding="utf-8").strip() if caption else ""
+                        _media_info_cache[key] = (width, height, text)
+                    width, height, text = _media_info_cache[key]
+                    inner = f"{root.name}/{folder}/{sub}/{name}"
                     items.append(
                         GalleryImage(
-                            key=f"dataset:{png.relative_to(_OUTPUTS).as_posix()}",
+                            key=f"dataset:{inner}",
                             source="dataset",
-                            path=rel,
-                            created_at=datetime.fromtimestamp(png.stat().st_mtime, timezone.utc).isoformat(),
+                            path=Path(entry.path).relative_to(project).as_posix(),
+                            created_at=datetime.fromtimestamp(entry.stat().st_mtime, timezone.utc).isoformat(),
                             width=width,
                             height=height,
-                            prompt=caption.read_text(encoding="utf-8").strip() if caption.is_file() else "",
+                            prompt=text,
                             label=f"{character_name} / {sub}",
                             character_id=character_id,
                         )
@@ -462,13 +491,19 @@ def _dataset_images() -> list[GalleryImage]:
     return items
 
 
-# ギャラリーの一覧(全画像)の作り置き。作るのに 2〜3 秒かかり(2026-11: 約6千枚。6割はデータセットのフォルダを
-# 読むところ)、ページを読むたびに作り直すと遅いので、DB とデータセットのフォルダが変わるまで使い回す。
+# ギャラリーの一覧(全画像)の作り置き。作るのに約2秒かかり(2026-12: 約1万枚)、ページを読むたびに作り直すと遅いので、
+# DB とデータセットのフォルダが変わるまで使い回す。
 # ブックマークと手で決めた成人向けの印は、毎回付け直す(切り替えのたびに作り直さないように)。
 # 手でファイルを消したときなど、印に出ない変化もあるので、作り置きは _GALLERY_MAX_AGE 秒で作り直す。
+# 一覧のページ(allow_stale=True)は、作り置きが古くなっても作り直しを待たせない: 裏で作り直し、
+# _GALLERY_STALE_WAIT 秒で終わらなければ古い一覧を返す(画像を生成するたびに DB が変わり、毎回待たされていた)。
+# キーで画像を探す処理(範囲の描き直し・動画にする など)は、できたばかりの画像を探すので、待って新しい一覧を使う。
 _GALLERY_MAX_AGE = 300.0
+_GALLERY_STALE_WAIT = 1.0
 _gallery_cache: dict[str, tuple[tuple[Any, ...], float, list[GalleryImage]]] = {}
 _gallery_lock = threading.Lock()
+_gallery_rebuilds: dict[str, threading.Thread] = {}
+_gallery_rebuilds_lock = threading.Lock()
 
 
 def _gallery_signature() -> tuple[Any, ...]:
@@ -500,18 +535,53 @@ def _gallery_signature() -> tuple[Any, ...]:
     return tuple(parts)
 
 
-def _cached_gallery_images() -> list[GalleryImage]:
-    """全画像の一覧の作り置き(ブックマークと手で決めた成人向けの印は付いていない)。中身は書き換えないこと。"""
-    key = os.fspath(_PROJECT_ROOT)
+def _gallery_cache_key() -> str:
+    return os.fspath(_PROJECT_ROOT)
+
+
+def _is_current(cached: tuple[tuple[Any, ...], float, list[GalleryImage]] | None) -> bool:
+    return bool(cached) and cached[0] == _gallery_signature() and time.monotonic() - cached[1] < _GALLERY_MAX_AGE
+
+
+def _rebuild_gallery_cache(key: str) -> list[GalleryImage]:
+    """作り置きを作り直す(作り直しは1つずつ。待っている間に別の呼び出しが作り直していれば、それを使う)。"""
     with _gallery_lock:
-        signature = _gallery_signature()
         cached = _gallery_cache.get(key)
-        if cached and cached[0] == signature and time.monotonic() - cached[1] < _GALLERY_MAX_AGE:
+        if cached and _is_current(cached):
             return cached[2]
         items = _build_gallery_images()
         # 作る途中で DB に書くことがある(初めて開いたときの設定の書き込みなど)ので、印は作ったあとに取り直す
         _gallery_cache[key] = (_gallery_signature(), time.monotonic(), items)
         return items
+
+
+def _rebuild_in_background(key: str) -> threading.Thread:
+    """裏で作り置きを作り直す(作り直し中なら、そのスレッドを返す)。今の利用者のまま作るよう、文脈を写して渡す。"""
+    with _gallery_rebuilds_lock:
+        thread = _gallery_rebuilds.get(key)
+        if thread is None or not thread.is_alive():
+            context = contextvars.copy_context()
+            thread = threading.Thread(
+                target=context.run, args=(_rebuild_gallery_cache, key), name="gallery-rebuild", daemon=True
+            )
+            _gallery_rebuilds[key] = thread
+            thread.start()
+        return thread
+
+
+def _cached_gallery_images(allow_stale: bool = False) -> list[GalleryImage]:
+    """
+    全画像の一覧の作り置き(ブックマークと手で決めた成人向けの印は付いていない)。中身は書き換えないこと。
+    allow_stale なら、古くなっていても作り直しを _GALLERY_STALE_WAIT 秒より長くは待たない(一覧のページ用)。
+    """
+    key = _gallery_cache_key()
+    cached = _gallery_cache.get(key)
+    if cached and _is_current(cached):
+        return cached[2]
+    if not allow_stale or cached is None:
+        return _rebuild_gallery_cache(key)
+    _rebuild_in_background(key).join(_GALLERY_STALE_WAIT)
+    return _gallery_cache[key][2]
 
 
 FILE_KEY_PREFIX = "file:"
@@ -585,8 +655,11 @@ def warm_gallery_cache() -> int:
     return warmed
 
 
-def _gallery_images() -> list[GalleryImage]:
-    """ギャラリーの全画像(ブックマーク・成人向けの印つき。呼ぶたびに新しい物を返すので、書き換えてよい)。"""
+def _gallery_images(allow_stale: bool = False) -> list[GalleryImage]:
+    """
+    ギャラリーの全画像(ブックマーク・成人向けの印つき。呼ぶたびに新しい物を返すので、書き換えてよい)。
+    allow_stale は一覧のページ用(_cached_gallery_images を参照)。
+    """
     conn = get_connection()
     try:
         marks = list_bookmarks(conn, "image")
@@ -594,7 +667,7 @@ def _gallery_images() -> list[GalleryImage]:
     finally:
         conn.close()
     items = []
-    for base in _cached_gallery_images():
+    for base in _cached_gallery_images(allow_stale):
         manual = adult_marks.get(base.key)
         items.append(base.model_copy(update={
             "bookmarked": base.key in marks,
@@ -602,6 +675,24 @@ def _gallery_images() -> list[GalleryImage]:
             "adult": manual if manual is not None else base.adult_auto,
         }))
     return items
+
+
+def _existing_files_checker():
+    """パス(プロジェクトからの相対)のファイルがあるかを、フォルダの一覧を読み置きして確かめる関数を返す。"""
+    root = Path(os.fspath(_PROJECT_ROOT))
+    listings: dict[str, set[str] | None] = {}
+
+    def exists(path: str) -> bool:
+        parent, _, name = path.replace("\\", "/").rpartition("/")
+        if parent not in listings:
+            try:
+                listings[parent] = {e.name for e in os.scandir(root / parent) if e.is_file()}
+            except (FileNotFoundError, NotADirectoryError):
+                listings[parent] = set()
+        # 見つからないときだけ、1枚で確かめ直す(大文字小文字の違い・「..」を含むパスなど)
+        return name in listings[parent] or (root / path).is_file()
+
+    return exists
 
 
 def _build_gallery_images() -> list[GalleryImage]:
@@ -613,6 +704,7 @@ def _build_gallery_images() -> list[GalleryImage]:
     finally:
         conn.close()
     _, story_adult = _story_adult()
+    _file_exists = _existing_files_checker()
 
     items: list[GalleryImage] = []
     for row in history:
@@ -673,8 +765,9 @@ def _build_gallery_images() -> list[GalleryImage]:
         )
         item.adult = item.adult_auto
     items.extend(_video_images())
-    # ファイルが消えているもの(手で消した等)は出さない
-    return [item for item in items if (_PROJECT_ROOT / item.path).is_file()]
+    # ファイルが消えているもの(手で消した等)は出さない。1枚ずつ確かめると約1万回のファイルの確認になるので、
+    # 画像のあるフォルダごとに中身を1回読んで確かめる
+    return [item for item in items if _file_exists(item.path)]
 
 
 @router.get("/character-datasets")
@@ -690,7 +783,7 @@ def get_character_dataset_counts() -> dict[str, int]:
 @router.get("/character-datasets/{character_id}", response_model=list[GalleryImage])
 def get_character_dataset(character_id: int) -> list[GalleryImage]:
     """そのキャラのキャラ別データセットの画像(新しい順。成人向けの印はギャラリーと同じ)。"""
-    items = [i for i in _gallery_images() if i.source == "dataset" and i.character_id == character_id]
+    items = [i for i in _gallery_images(allow_stale=True) if i.source == "dataset" and i.character_id == character_id]
     return sorted(items, key=lambda i: (i.created_at, i.key), reverse=True)
 
 
@@ -709,7 +802,7 @@ def list_images(
     source はカンマ区切りで複数指定できる(generate,panel,illustration)。q はプロンプト・物語名・
     コマの題を空白区切りの AND で探す(大文字小文字は区別しない)。
     """
-    items = _gallery_images()
+    items = _gallery_images(allow_stale=True)
     stories: dict[int, dict[str, Any]] = {}
     for item in sorted(items, key=lambda i: i.created_at, reverse=True):
         if item.story_id is not None and item.story_id not in stories:

@@ -150,3 +150,47 @@ def test_bulk_bookmark_sets_and_clears_many(gallery) -> None:
     assert marks == {keys[0]: False, keys[1]: True}
     # 空の選択は受け付けない
     assert client.put("/api/library/bookmarks/bulk", json={"kind": "image", "keys": [], "bookmarked": True}).status_code == 422
+
+
+def test_list_page_returns_the_old_list_while_rebuilding(gallery, monkeypatch: pytest.MonkeyPatch) -> None:
+    """一覧のページは、作り直しが _GALLERY_STALE_WAIT 秒で終わらなければ古い一覧を返し、裏で作り直す。"""
+    import threading
+
+    client, root, builds = gallery
+    _record(root, "a.png")
+    assert client.get("/api/library/images").json()["total"] == 1
+    release = threading.Event()
+    slow_build = library._build_gallery_images
+
+    def blocked() -> list:
+        release.wait(10)
+        return slow_build()
+
+    monkeypatch.setattr(library, "_build_gallery_images", blocked)
+    monkeypatch.setattr(library, "_GALLERY_STALE_WAIT", 0.05)
+    time.sleep(0.01)
+    _record(root, "b.png")
+    assert client.get("/api/library/images").json()["total"] == 1  # 古い一覧(待たされない)
+    release.set()
+    library._gallery_rebuilds[str(root)].join(10)
+    assert client.get("/api/library/images").json()["total"] == 2  # 裏で作り直した一覧
+
+
+def test_key_lookups_wait_for_the_new_list(gallery) -> None:
+    """キーで探す処理(できたばかりの画像を使う)は、古い一覧を使わない。"""
+    client, root, builds = gallery
+    _record(root, "a.png")
+    client.get("/api/library/images")
+    time.sleep(0.01)
+    _record(root, "b.png")
+    keys = {item.key for item in library._gallery_images()}
+    assert any(key.endswith("b.png") for key in keys)
+
+
+def test_missing_files_are_hidden(gallery) -> None:
+    client, root, builds = gallery
+    _record(root, "a.png")
+    _record(root, "b.png")
+    (root / "outputs" / "history" / "a.png").unlink()
+    items = client.get("/api/library/images").json()["items"]
+    assert [i["path"] for i in items] == ["outputs/history/b.png"]
