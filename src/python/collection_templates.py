@@ -21,7 +21,8 @@
   お風呂上がり(nude_afterbath。湯船から上がる → 体を拭く → 全身のスキンケア → しゃがむ・ドライヤー・牛乳)。
   お風呂上がりのまったり時間(evening_relax。部屋着でテレビ・お菓子・ゲーム・読書・うとうと。2人なら体を寄せ合う。
   後半は下着で同じ場面と胸出し・舌出し・よだれ版、股の丸みが見える後ろからの2場面と仰向けの3場面。
-  最後に顔・頭の入らないお尻のアップ 5 ポーズ。2人なら並んだ1コマも)。
+  最後に顔・頭の入らないお尻のアップ 5 ポーズ(2人なら並んだ1コマも)と、ショーツを下ろす・片足に掛ける・
+  脱ぐ版、脚を開いた featureless の版)。
 
 描いてはいけないもの(乳首・乳輪・性器・cameltoe など)はネガティブで必ず打ち消す。ヌードは乳首・性器を描かない
 featureless の絵で、湯気・モザイクで隠さない(はだかの一日だけは乳首を描く)。成人キャラ専用(年齢を入れた 18 歳以上のキャラだけ。呼び出し側で確かめる)。
@@ -2252,6 +2253,37 @@ EVENING_SCENES += tuple(
              negative=_EV_REAR_NEG, group_only=duo, group=(f"{pose}, {_EV_BULGE}",) if duo else (),
              layout=f"side by side, {together}" if duo else "")
     for duo in (False, True) for key, label, pose, together, line in _EV_REAR_POSES)
+
+# お尻のアップで、ショーツを下ろした版(3098〜3117)。性器・肛門は描かない: 脚を閉じるか、開くときは
+# featureless crotch(なめらかで丸いふくらみ)にして、性器・肛門・クリトリスを強く打ち消す。1人ずつだけ。
+_EV_BARE = "bare ass, 1.5::featureless crotch::"
+_EV_BARE_OPEN = "bare ass, no panties, 1.8::featureless crotch::, 1.5::smooth crotch::, 1.4::round crotch::"
+_EV_CLOSED = "1.6::legs together::, 1.4::thighs together::"
+_EV_BARE_NEG = _join(_EV_REAR_NEG, "1.9::clitoris::, 1.9::pussy juice::, spread pussy, pubic hair, mosaic censoring")
+_EV_PANTIES_OFF = {
+    "down": ("太ももまで下ろす", f"1.7::panties around thighs::, 1.5::{_AF_PANTIES} pulled down::, {_EV_BARE}"),
+    "oneleg": ("片足の太ももに掛ける", f"1.7::panties around one thigh::, 1.5::{_AF_PANTIES} hanging on one leg::, {_EV_BARE}"),
+    "off": ("脱いで傍に置く", f"1.6::panties removed::, 1.5::{_AF_PANTIES} on bed beside her::, no panties, {_EV_BARE}"),
+}
+_EV_BARE_CLOSED_POSES = (
+    ("stomach", "うつ伏せ", f"1.5::lying on stomach::, {_EV_CLOSED}, from above", "ちょっとだけ、ね"),
+    ("stand", "立って前屈み", f"1.4::standing::, 1.3::leaning forward slightly::, hands on bed, {_EV_CLOSED}", "えっと、次は……"),
+)
+_EV_BARE_OPEN_POSES = (
+    ("fours", "四つん這いで太ももを開く", "1.5::on all fours::, 1.5::thighs apart::"),
+    ("stomach", "うつ伏せで脚を開く", "1.5::lying on stomach::, 1.5::legs spread::, from above"),
+    ("kneel", "膝立ちで前屈み・太ももを開く", "1.5::kneeling, bent forward::, 1.5::thighs apart::"),
+    ("stand", "ベッドに手をついて脚を開く", "1.4::standing, bending over bed::, hands on bed, 1.5::legs apart::"),
+)
+EVENING_SCENES += tuple(
+    DayScene(f"bare_{state}_{key}", f"{label}のお尻({state_label})", "お尻のアップ", _EV_REAR_STAGE, _EV_REAR.prompt,
+             pose, line, dressed=dressed, chest=False, negative=_EV_BARE_NEG)
+    for state, (state_label, dressed) in _EV_PANTIES_OFF.items() for key, label, pose, line in _EV_BARE_CLOSED_POSES
+) + tuple(
+    DayScene(f"bare_open_{key}", f"{label}(何も履かない)", "お尻のアップ", _EV_REAR_STAGE, _EV_REAR.prompt, pose,
+             "……見すぎ", dressed=f"{_EV_BARE_OPEN}, 1.3::{_AF_PANTIES} on bed beside her::", chest=False,
+             negative=_EV_BARE_NEG)
+    for key, label, pose in _EV_BARE_OPEN_POSES)
 
 
 @dataclass(frozen=True)
