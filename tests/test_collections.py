@@ -432,7 +432,7 @@ def test_scene_books_build_with_nipples() -> None:
     counts = {k: len(build_collection(one, CollectionOptions(kind=k))["scenes"]) for k in SCENE_BOOKS}
     assert counts == {"nude_day": 24, "nude_onsen": 18, "nude_apron": 16, "nude_atelier": 16, "nude_seasons": 12, "nude_strip": 30, "nude_wash": 25,
                       "nude_gravure": 34, "nude_pool": 18, "nude_lounge": 26, "nude_bath": 57,
-                      "nude_afterbath": 71, "evening_relax": 44}
+                      "nude_afterbath": 71, "evening_relax": 54}
     apron = build_collection(one, CollectionOptions(kind="nude_apron", poses=["egg"]))["scenes"][0]
     # 裸エプロン: エプロンは打ち消さず、乳首は描く
     assert "naked apron" in apron["character_outfits"][1] and "pink nipples" in apron["character_outfits"][1]
@@ -803,8 +803,10 @@ def test_evening_relax_underwear_part_has_chest_tongue_drool_and_bulge() -> None
 
 def test_evening_relax_rear_closeup_part_is_headless() -> None:
     pair = [{"id": 1, "name": "あいり"}, {"id": 2, "name": "りこ"}]
-    rear = build_collection(pair, CollectionOptions(kind="evening_relax", themes=["お尻のアップ"]))["scenes"]
-    # 5ポーズ x 2人 + 並んだ1コマ 5
+    every = build_collection(pair, CollectionOptions(kind="evening_relax", themes=["お尻のアップ"]))["scenes"]
+    # ショーツの5ポーズ x 2人 + 並んだ1コマ 5 + 下ろした版(3状態 x 2ポーズ + 脚を開く4ポーズ) x 2人
+    assert len(every) == 5 * 2 + 5 + (3 * 2 + 4) * 2
+    rear = [s for s in every if "bare ass" not in str(s["character_outfits"])]
     assert len(rear) == 5 * 2 + 5
     from python.framing_presets import is_headless
 
@@ -819,4 +821,19 @@ def test_evening_relax_rear_closeup_part_is_headless() -> None:
     duo = [s for s in rear if len(s["character_ids"]) == 2]
     assert len(duo) == 5 and "lying on stomach side by side" in duo[0]["prompt_tags"]
     # 1人なら並んだコマは描かない
-    assert len(build_collection(pair[:1], CollectionOptions(kind="evening_relax", themes=["お尻のアップ"]))["scenes"]) == 5
+    assert len(build_collection(pair[:1], CollectionOptions(kind="evening_relax", themes=["お尻のアップ"]))["scenes"]) == 5 + 10
+    pick = lambda key: build_collection(pair, CollectionOptions(kind="evening_relax", poses=[key]))["scenes"]  # noqa: E731
+    # ショーツを片足に掛ける版: キャラの色のショーツ、脚を閉じ、股は featureless。性器・肛門は強く打ち消す
+    oneleg = pick("bare_oneleg_stand")
+    assert [s["character_ids"] for s in oneleg] == [[1], [2]]
+    assert "white lace panties hanging on one leg" in oneleg[0]["character_outfits"][1]
+    assert "black lace panties hanging on one leg" in oneleg[1]["character_outfits"][2]
+    assert "legs together" in oneleg[0]["character_actions"][1] and "featureless crotch" in oneleg[0]["character_outfits"][1]
+    assert is_headless(oneleg[0]["prompt_tags"])
+    for scene in oneleg:
+        assert all(t in scene["negative_prompt"] for t in ("2::pussy::", "1.8::anus::", "1.9::clitoris::", "pubic hair"))
+    # 脚を開く版: なめらかで丸い股、脱いだショーツは傍に
+    opened = pick("bare_open_kneel")[0]
+    assert "thighs apart" in opened["character_actions"][1]
+    assert "1.8::featureless crotch::" in opened["character_outfits"][1] and "round crotch" in opened["character_outfits"][1]
+    assert "white lace panties on bed beside her" in opened["character_outfits"][1]
