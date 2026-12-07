@@ -16,6 +16,7 @@ import {
 import { fileFetchUrl } from '../library'
 import { useStyleSets } from '../components/StyleSetPicker'
 import TitleStylePicker, { appendTags } from '../components/TitleStylePicker'
+import FramingPicker from '../components/FramingPicker'
 import { MODELS, SIZES, SAMPLERS, NOISE_SCHEDULES, UC_PRESETS } from '../imageOptions'
 import { insertTag } from '../tagInsert'
 import ImageCropDialog from '../components/ImageCropDialog'
@@ -811,6 +812,10 @@ export default function ImageGenerate() {
             <TitleStylePicker onApply={style => {
               setPrompt(appendTags(prompt, style.prompt_tags))
               if (style.negative) setNegPrompt(appendTags(negPrompt, style.negative))
+            }} />
+            <FramingPicker prompt={prompt} negative={negPrompt} onApply={(p, n) => {
+              setPrompt(p)
+              setNegPrompt(n)
             }} />
           </section>
 
