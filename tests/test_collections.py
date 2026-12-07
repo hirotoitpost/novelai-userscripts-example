@@ -432,7 +432,7 @@ def test_scene_books_build_with_nipples() -> None:
     counts = {k: len(build_collection(one, CollectionOptions(kind=k))["scenes"]) for k in SCENE_BOOKS}
     assert counts == {"nude_day": 24, "nude_onsen": 18, "nude_apron": 16, "nude_atelier": 16, "nude_seasons": 12, "nude_strip": 30, "nude_wash": 25,
                       "nude_gravure": 34, "nude_pool": 18, "nude_lounge": 26, "nude_bath": 57,
-                      "nude_afterbath": 71, "evening_relax": 39}
+                      "nude_afterbath": 71, "evening_relax": 44}
     apron = build_collection(one, CollectionOptions(kind="nude_apron", poses=["egg"]))["scenes"][0]
     # 裸エプロン: エプロンは打ち消さず、乳首は描く
     assert "naked apron" in apron["character_outfits"][1] and "pink nipples" in apron["character_outfits"][1]
@@ -799,3 +799,24 @@ def test_evening_relax_underwear_part_has_chest_tongue_drool_and_bulge() -> None
     assert "puffy areolae" in shaped[0]["character_outfits"][1] and "erect nipples" in shaped[1]["character_outfits"][2]
     assert "bra pulled down under breasts" in shaped[0]["character_actions"][1]
     assert [s["character_ids"] for s in pick("uw_back_spread_drool")] == [[1], [2]]
+
+
+def test_evening_relax_rear_closeup_part_is_headless() -> None:
+    pair = [{"id": 1, "name": "あいり"}, {"id": 2, "name": "りこ"}]
+    rear = build_collection(pair, CollectionOptions(kind="evening_relax", themes=["お尻のアップ"]))["scenes"]
+    # 5ポーズ x 2人 + 並んだ1コマ 5
+    assert len(rear) == 5 * 2 + 5
+    from python.framing_presets import is_headless
+
+    for scene in rear:
+        # 頭が入らない構図の印があり(コマの生成が顔・髪のタグを外す)、場所のタグにも髪は無い
+        assert is_headless(scene["prompt_tags"]) and "hair" not in scene["prompt_tags"]
+        assert "upper body" in scene["negative_prompt"] and "bra" in scene["negative_prompt"]
+    solo = [s for s in rear if len(s["character_ids"]) == 1]
+    # ショーツだけ(白・黒のレース)。股の丸みは描き、ブラは着けない
+    assert "white lace panties" in solo[0]["character_outfits"][1] and "bra" not in solo[0]["character_outfits"][1]
+    assert "panty bulge between thighs" in solo[0]["character_actions"][1]
+    duo = [s for s in rear if len(s["character_ids"]) == 2]
+    assert len(duo) == 5 and "lying on stomach side by side" in duo[0]["prompt_tags"]
+    # 1人なら並んだコマは描かない
+    assert len(build_collection(pair[:1], CollectionOptions(kind="evening_relax", themes=["お尻のアップ"]))["scenes"]) == 5

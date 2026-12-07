@@ -207,6 +207,7 @@ from ..character_sheet import (
 from ..lora_dataset import GenConfig, generate_one
 from .. import minor_guard
 from .. import ugoira
+from ..framing_presets import HEADLESS_NEGATIVE, drop_letterbox_tags, is_headless
 from ..script_lines import script_sfx
 from ..novelai_image_v5 import (
     DIALOGUE_RE,
@@ -1424,10 +1425,19 @@ def back_view_cast(scene_tags: str, members: list[dict[str, Any]]) -> list[dict[
     「face visible」などがキャラごとのプロンプトに入ると、ネガティブに looking back を入れても振り向いて顔を見せる。
     """
     from ..character_sheet import drop_face_tags
+    from ..framing_presets import drop_head_tags
 
     result = []
     for member in members:
-        if is_back_view(scene_tags, member.get("action_tags")):
+        if is_headless(scene_tags, member.get("action_tags")):
+            # 頭が入らない構図(お尻のアップなど)は、髪・頭まわりの小物・口の中まで外す。残っていると頭まで描く
+            member = {
+                **member,
+                **{key: drop_head_tags(member.get(key))
+                   for key in ("appearance_tags", "body_tags", "outfit_tags", "action_tags")},
+                "negative_tags": join_tags(member.get("negative_tags"), "head, face"),
+            }
+        elif is_back_view(scene_tags, member.get("action_tags")):
             member = {**member, "appearance_tags": drop_face_tags(member.get("appearance_tags"))}
         result.append(member)
     return result
@@ -1517,6 +1527,10 @@ async def _run_panels(
             scene_characters = minor_guard.all_ages_members(scene_characters)
             guard_negative = minor_guard.all_ages_negative()
         character_tags, character_negatives, count_tags = _cast_prompt(back_view_cast(scene_tags, scene_characters))
+        headless = is_headless(scene_tags)
+        if headless:
+            # 頭が入らない構図では、横長で上下に黒帯を描かせる画風のタグ(anime screenshot)を外す
+            scene_tags = drop_letterbox_tags(scene_tags)
         # 二人以上なら、キャラごとのネガティブはキャラの欄に分ける(全体にまとめると打ち消し合う)
         multiple = len(character_tags) > 1
         # シードの優先順: 設定で指定 > キャラシートの基準シード > シーンごとに変える
@@ -1543,6 +1557,8 @@ async def _run_panels(
             "" if multiple else characters_negative(scene_characters),
             # 出てはいけない物(まだもらっていない小物など)は、どのネガティブを使うときも足す
             absent or "",
+            # 頭が入らない構図(お尻のアップなど)は、頭・顔・黒帯を打ち消す(framing_presets.py)
+            HEADLESS_NEGATIVE if headless else "",
         )
         # 候補を描くときは、コマの絵は変えずに候補をシードをずらして何枚か描く
         as_candidate = req.candidates > 1 or req.as_candidate

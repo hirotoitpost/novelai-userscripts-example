@@ -28,7 +28,7 @@ from novelai import AsyncNovelAI
 from novelai.types import CharacterReference, GenerateImageParams, InpaintParams
 from PIL import Image
 
-from . import inpaint_regions, mcp_identity, title_styles
+from . import framing_presets, inpaint_regions, mcp_identity, title_styles
 from .db import user_files
 from .mcp_manga import register_manga_tools
 from .mcp_reference import character_reference, image_preset_settings, style_record, style_reference
@@ -208,6 +208,7 @@ async def generate_image_tool(
     use_style_set: bool = True,
     title_style: str | None = None,
     title_outfit: bool = True,
+    framing: str | None = None,
 ) -> list[TextContent | ImageContent]:
     """
     実際にNovelAIへ画像を生成させ、生成履歴に記録して画像を返す。
@@ -223,6 +224,9 @@ async def generate_image_tool(
     (False で使わない)。絵柄の参照は1枚ぶん Anlas が増える。
     title_style: 作品風テンプレートのキー(manga_title_styles)。作品タグ・立ち絵の雰囲気・衣装の例をプロンプトに、
     混ざりやすい物をネガティブに足す(Anlas は増えない)。title_outfit=False なら衣装の例は足さない。
+    framing: 構図のプリセット("rear_closeup" = お尻のアップ・顔と頭なし)。プロンプトから顔・髪・頭まわりの
+    小物のタグと anime screenshot(横長で黒帯が出る)を外し、寄せるタグと頭・顔の打ち消しを足す。
+    キャラ参照は付けたままでよい(顔は出ず、絵柄と下着が寄る)。
     preset_id: 画像生成のプリセット(画像生成ページで保存したもの。list_image_presets_tool)の値を使う
     (モデル・サイズ・ステップ・Scale・サンプラー・ノイズスケジュール・CFG Rescale・ネガティブ・シード)。
     model・size・steps・scale・sampler・noise_schedule・cfg_rescale・negative_prompt・seed を渡すと、それで上書き。
@@ -247,6 +251,8 @@ async def generate_image_tool(
     if style is not None:
         prompt = ", ".join(t for t in (prompt, style.style_tags) if t.strip())
         negative_prompt = ", ".join(t for t in (negative_prompt or "", style.negative_tags) if t.strip()) or None
+    # 構図は絵柄のタグを足したあとに当てはめる(絵柄セットの anime screenshot も外す)
+    prompt, negative_prompt = framing_presets.apply(prompt, negative_prompt, framing)
     client = _get_novelai_client()
     try:
         kwargs: dict[str, Any] = {

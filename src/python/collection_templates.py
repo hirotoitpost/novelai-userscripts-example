@@ -20,7 +20,8 @@
   脱いでお風呂(nude_bath。部屋着・下着を脱ぐ → 洗い場 → 湯船のいろいろな構図)・
   お風呂上がり(nude_afterbath。湯船から上がる → 体を拭く → 全身のスキンケア → しゃがむ・ドライヤー・牛乳)。
   お風呂上がりのまったり時間(evening_relax。部屋着でテレビ・お菓子・ゲーム・読書・うとうと。2人なら体を寄せ合う。
-  後半は下着で同じ場面と胸出し・舌出し・よだれ版、股の丸みが見える後ろからの2場面と仰向けの3場面)。
+  後半は下着で同じ場面と胸出し・舌出し・よだれ版、股の丸みが見える後ろからの2場面と仰向けの3場面。
+  最後に顔・頭の入らないお尻のアップ 5 ポーズ。2人なら並んだ1コマも)。
 
 描いてはいけないもの(乳首・乳輪・性器・cameltoe など)はネガティブで必ず打ち消す。ヌードは乳首・性器を描かない
 featureless の絵で、湯気・モザイクで隠さない(はだかの一日だけは乳首を描く)。成人キャラ専用(年齢を入れた 18 歳以上のキャラだけ。呼び出し側で確かめる)。
@@ -32,6 +33,7 @@ from dataclasses import dataclass, field, replace
 from typing import Any, Literal
 
 from . import content_guard
+from . import framing_presets
 from . import vocabulary as vocab
 
 Kind = Literal["lingerie", "swimsuit", "tease_lingerie", "tease_swimsuit", "nude", "nude2", "nude_day",
@@ -2111,7 +2113,7 @@ _EV_NEG = "cleavage, see-through, nude, towel, steam, brand name, logo, text"
 # 2人の場面: 寄りかかってよいが、キスはしない
 _EV_DUO_NEG = _join(_EV_NEG, "kiss, standing, extra arms")
 
-EVENING_PARTS = ("テレビ", "お菓子", "ゲーム", "読書", "うとうと", "下着でまったり")
+EVENING_PARTS = ("テレビ", "お菓子", "ゲーム", "読書", "うとうと", "下着でまったり", "お尻のアップ")
 _EVENING_CLOTHED: tuple[DayScene, ...] = (
     DayScene("tv", "クッションを抱えてテレビ", "テレビ", EVENING_STAGE, "cowboy shot, from front",
              "1.5::sitting on sofa::, 1.5::hugging cushion::, knees up, 1.4::watching tv::, tv light on face, gentle smile, "
@@ -2223,6 +2225,33 @@ EVENING_SCENES: tuple[DayScene, ...] = _EVENING_CLOTHED + tuple(
              dressed=_EV_UW, chest=False,
              negative=_join(_EV_UW_NEG, "thighhighs, stockings, pantyhose, socks, extra legs, extra limbs")),
 ) for v in _ev_variants(d, d.label))
+
+
+# お尻のアップ(顔・頭なし。3061〜3096)。寄せるタグだけでは頭まで描くので、コマの生成が場面のタグ
+# (out of frame など panel.headless_tags)を見て、キャラの容姿・服から顔・髪・頭まわりの小物のタグを外し、
+# 頭・顔・黒帯を打ち消す(framing_presets.py)。場所のタグにも髪(damp hair)を入れない。
+# 下はショーツだけ(ブラのタグがあると上半身まで入る)。2人以上なら、同じポーズで並んだ1コマも描く。
+_EV_REAR = framing_presets.require("rear_closeup")
+_EV_REAR_STAGE = "bedroom, on bed, white sheets, night, bedside lamp, warm lamp light"
+_EV_REAR_NEG = _join(_EV_UW_NEG, "shoulders, upper body, breasts, bra, shirt, thighhighs, socks, extra legs, extra limbs")
+_EV_REAR_POSES = (
+    ("stomach", "うつ伏せ", "1.5::lying on stomach::, legs apart, from above", "1.5::lying on stomach side by side::",
+     "ふぁ……ごろごろ"),
+    ("fours", "四つん這い", "1.5::on all fours::, thighs apart, 1.3::from behind and slightly above::",
+     "1.5::on all fours side by side::", "んしょ、んしょ"),
+    ("kneel", "膝立ちで前屈み", "1.5::kneeling, bent forward::, thighs apart", "1.5::kneeling side by side, bent forward::",
+     "枕の下に……あった"),
+    ("side", "横向きで腰を上げる", "1.5::lying on side::, knees bent, hip up, from side", "1.5::lying on side side by side::",
+     "ん〜、楽な姿勢……"),
+    ("stand", "ベッドに手をついて前屈み", "1.5::bending over bed::, standing, thighs apart",
+     "1.5::standing side by side, bending over bed::", "シーツ、直さなきゃ"),
+)
+EVENING_SCENES += tuple(
+    DayScene(f"uw_ass_{key}{'_duo' if duo else ''}", f"{label}のお尻{'(並んで)' if duo else ''}", "お尻のアップ",
+             _EV_REAR_STAGE, _EV_REAR.prompt, f"{pose}, {_EV_BULGE}", line, dressed=_AF_PANTIES, chest=False,
+             negative=_EV_REAR_NEG, group_only=duo, group=(f"{pose}, {_EV_BULGE}",) if duo else (),
+             layout=f"side by side, {together}" if duo else "")
+    for duo in (False, True) for key, label, pose, together, line in _EV_REAR_POSES)
 
 
 @dataclass(frozen=True)
