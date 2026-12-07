@@ -417,6 +417,8 @@ class GalleryResponse(BaseModel):
     total: int
     # 絞り込み用: 画像がある物語(新しい順)
     stories: list[dict[str, Any]]
+    # 作り直しが間に合わず、古い一覧から返したか(画面は少し待って取り直し、新しい一覧に差し替える)
+    stale: bool = False
 
 
 def _parse_size(size: str) -> tuple[int | None, int | None]:
@@ -803,6 +805,7 @@ def list_images(
     コマの題を空白区切りの AND で探す(大文字小文字は区別しない)。
     """
     items = _gallery_images(allow_stale=True)
+    stale = not _is_current(_gallery_cache.get(_gallery_cache_key()))
     stories: dict[int, dict[str, Any]] = {}
     for item in sorted(items, key=lambda i: i.created_at, reverse=True):
         if item.story_id is not None and item.story_id not in stories:
@@ -831,6 +834,7 @@ def list_images(
         "items": items[offset : offset + limit],
         "total": len(items),
         "stories": list(stories.values()),
+        "stale": stale,
     }
 
 
