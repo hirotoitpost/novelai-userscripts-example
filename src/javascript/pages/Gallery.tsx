@@ -73,7 +73,15 @@ interface GalleryResponse {
   items: GalleryImage[]
   total: number
   stories: { id: number; title: string | null }[]
+  /** サーバーの一覧の作り直しが間に合わず、古い一覧から返した(少し待って取り直す) */
+  stale?: boolean
 }
+
+/** 古い一覧が返ってきたときに取り直す間隔と回数(サーバーの作り直しは約0.5秒) */
+const STALE_RETRY_MS = 800
+const STALE_RETRY_MAX = 12
+/** 取り直すときに一度に読む枚数の上限(サーバーの limit の上限と同じ) */
+const REFRESH_LIMIT = 500
 
 const SOURCES: { id: Source; label: string }[] = [
   { id: 'generate', label: '画像生成' },
@@ -150,6 +158,11 @@ export default function Gallery() {
   const touchStart = useRef<number | null>(null)
   // 古い条件の応答が後から届いて一覧を上書きしないよう、条件ごとに番号を振る
   const requestId = useRef(0)
+  // 古い一覧が返ってきたときの取り直し(タイマーと回数)。取り直したときに、読み込んだ枚数と見ている画像を引き継ぐ
+  const staleTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const staleTries = useRef(0)
+  const itemsRef = useRef<GalleryImage[]>([])
+  const viewingKeyRef = useRef<string | null>(null)
 
   useEffect(() => {
     const timer = setTimeout(() => setDebouncedQuery(query.trim()), 300)
@@ -166,6 +179,46 @@ export default function Gallery() {
     return params.toString()
   }, [sources, storyId, onlyBookmarked, rating, sort, debouncedQuery])
 
+  /**
+   * サーバーが古い一覧を返したとき(画像を生成した直後など)、少し待って読み込んだ分を取り直し、新しい一覧に
+   * 差し替える(開き直さなくても、できたばかりの画像が出るように)。見ている画像はキーで追いかける。
+   */
+  const scheduleRefresh = useCallback(
+    (id: number) => {
+      if (staleTimer.current) clearTimeout(staleTimer.current)
+      if (staleTries.current >= STALE_RETRY_MAX) return
+      staleTries.current += 1
+      staleTimer.current = setTimeout(async () => {
+        staleTimer.current = null
+        if (id !== requestId.current) return
+        const count = Math.min(Math.max(itemsRef.current.length, PAGE_SIZE), REFRESH_LIMIT)
+        const params = new URLSearchParams(filterQuery)
+        params.set('limit', String(count))
+        try {
+          const data = await getJson<GalleryResponse>(`/api/library/images?${params.toString()}&offset=0`)
+          if (id !== requestId.current) return
+          if (data.stale) {
+            scheduleRefresh(id)
+            return
+          }
+          const fresh = new Set(data.items.map(i => i.key))
+          const next = [...data.items, ...itemsRef.current.slice(count).filter(i => !fresh.has(i.key))]
+          setItems(next)
+          setTotal(data.total)
+          setStories(data.stories)
+          const key = viewingKeyRef.current
+          if (key !== null) {
+            const index = next.findIndex(i => i.key === key)
+            setViewing(index >= 0 ? index : null)
+          }
+        } catch {
+          // 取り直しに失敗しても、今の一覧はそのまま使える
+        }
+      }, STALE_RETRY_MS)
+    },
+    [filterQuery],
+  )
+
   const load = useCallback(
     async (offset: number) => {
       const id = ++requestId.current
@@ -181,19 +234,25 @@ export default function Gallery() {
         })
         setTotal(data.total)
         setStories(data.stories)
+        if (data.stale) scheduleRefresh(id)
       } catch (e) {
         if (id === requestId.current) setError(e instanceof Error ? e.message : String(e))
       } finally {
         if (id === requestId.current) setLoading(false)
       }
     },
-    [filterQuery],
+    [filterQuery, scheduleRefresh],
   )
 
   useEffect(() => {
     setItems([])
+    staleTries.current = 0
     void load(0)
   }, [load])
+
+  useEffect(() => () => {
+    if (staleTimer.current) clearTimeout(staleTimer.current)
+  }, [])
 
   // 一覧の末尾に近づいたら続きを読む(画面の約2枚分手前から。次のページの縮小画像はサーバーが先に作っておく)
   const hasMore = items.length < total
@@ -216,6 +275,9 @@ export default function Gallery() {
 
   const current = viewing !== null ? items[viewing] ?? null : null
   const currentKey = current?.key ?? null
+  // 古い一覧の取り直し(scheduleRefresh)で使う、今の一覧と見ている画像
+  useEffect(() => { itemsRef.current = items }, [items])
+  useEffect(() => { viewingKeyRef.current = currentKey }, [currentKey])
 
   // 見ている画像に似ている画像(共通のタグ・登場人物、同じ物語、生成日時から計算)
   useEffect(() => {

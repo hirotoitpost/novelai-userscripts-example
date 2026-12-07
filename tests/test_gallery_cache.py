@@ -194,3 +194,28 @@ def test_missing_files_are_hidden(gallery) -> None:
     (root / "outputs" / "history" / "a.png").unlink()
     items = client.get("/api/library/images").json()["items"]
     assert [i["path"] for i in items] == ["outputs/history/b.png"]
+
+
+def test_list_page_says_when_it_returned_the_old_list(gallery, monkeypatch: pytest.MonkeyPatch) -> None:
+    """古い一覧を返したときは stale を付ける(画面が取り直して、新しい一覧に差し替える)。"""
+    import threading
+
+    client, root, builds = gallery
+    _record(root, "a.png")
+    assert client.get("/api/library/images").json()["stale"] is False
+    release = threading.Event()
+    slow_build = library._build_gallery_images
+
+    def blocked() -> list:
+        release.wait(10)
+        return slow_build()
+
+    monkeypatch.setattr(library, "_build_gallery_images", blocked)
+    monkeypatch.setattr(library, "_GALLERY_STALE_WAIT", 0.05)
+    time.sleep(0.01)
+    _record(root, "b.png")
+    assert client.get("/api/library/images").json()["stale"] is True
+    release.set()
+    library._gallery_rebuilds[str(root)].join(10)
+    body = client.get("/api/library/images").json()
+    assert body["stale"] is False and body["total"] == 2
