@@ -24,7 +24,8 @@
   最後に顔・頭の入らないお尻のアップ 5 ポーズ(2人なら並んだ1コマも)と、ショーツを下ろす・片足に掛ける・
   脱ぐ版、脚を開いた featureless の版。2人以上なら、抱き合って眠る4構図を部屋着・下着・裸で)。
   お出かけの支度(outing_prep。起床 → 洗顔・歯磨き → 朝ごはん → メイク → 着替え → トイレ → お出かけ。胸は出さない。
-  トイレは素体と同じく座った体勢だけ。2人なら一緒に支度する場面も)。
+  トイレは服を着て座る体勢と、服を下ろす → 座りかける → 立ち上がる → 服を上げるを横から・後ろから・お尻のアップ・
+  股の丸み・便器の中から描く。排泄・性器は描かない。2人なら一緒に支度する場面も)。
 
 描いてはいけないもの(乳首・乳輪・性器・cameltoe など)はネガティブで必ず打ち消す。ヌードは乳首・性器を描かない
 featureless の絵で、湯気・モザイクで隠さない(はだかの一日だけは乳首を描く)。成人キャラ専用(年齢を入れた 18 歳以上のキャラだけ。呼び出し側で確かめる)。
@@ -2339,16 +2340,42 @@ EVENING_SCENES += tuple(
 # (2人以上のときだけ)がある。服はキャラの順に OUTING_WARDROBES から入る: 朝はお風呂上がりの着替えと同じパジャマ・
 # 部屋着、着替えは同じ下着、出かける服は冬のお出かけ服。胸は出さない。
 # 2人の起床は片方が寝たまま(3153)。朝ごはんは正面から描くとテーブル越しに脚が透けた(3145)ので、横から向かい合わせる。
-# トイレは素体の「トイレの体勢」(body_base.py)と同じく、便器に座る体勢だけを描く(3156〜3160)。排泄・下着を下ろした姿は
-# 素体のガード body_base.toilet_negative と同じ語で打ち消す(トイレットペーパーも打ち消すので、場所のタグに入れない)。
+# トイレは素体の「トイレの体勢」(body_base.py)と同じく、便器に座る体勢を描く(3156〜3160)。服を着たまま座る場面は、排泄・
+# 下着を下ろした姿を素体のガード body_base.toilet_negative と同じ語で打ち消す(トイレットペーパーも打ち消すので、場所の
+# タグに入れない)。服を下ろす場面(_OUT_UNDRESS_SCENES)は下の説明を参照。
 # ノックの場面は閉じたドアの外から描き、中は描かない(3149)。
 _OUT_WEAR = "{outing_wear}"
-OUTING_WARDROBES: tuple[dict[str, str], ...] = tuple({**after, _OUT_WEAR: wear} for after, wear in zip(AFTER_WARDROBES, (
-    "1.5::beige trench coat::, white turtleneck sweater, 1.4::long pleated skirt::, brown ankle boots, small shoulder bag",
-    "1.5::black leather jacket::, grey hoodie, 1.4::black pleated mini skirt::, black tights, white sneakers",
-    "1.5::navy duffle coat::, cream cable-knit sweater, 1.4::blue jeans::, white sneakers, tote bag",
-    "1.5::white down jacket::, red turtleneck, 1.4::red plaid skirt::, black tights, brown boots",
-)))
+# トイレで服を下ろした姿(3161〜3301)。コートは腰を隠すので脱ぐ。{toilet_down} は全身用、{toilet_low} は頭なしのアップ用
+# (服の裾と下ろした服だけ)、{toilet_knees} は便座の輪からの構図用(ショーツを膝まで下ろし、股を素肌にする)。
+_OUT_DOWN, _OUT_LOW, _OUT_KNEES = "{toilet_down}", "{toilet_low}", "{toilet_knees}"
+
+
+def _toilet_wear(top: str, shoes: str, bottom: str, panties: str, tights: str = "", knees: str = "") -> dict[str, str]:
+    """
+    出かける服の上(top)・靴・下(bottom)・ショーツ・タイツから、トイレで服を下ろした姿の3つの置き場所を作る。
+    knees は、便座の輪の構図で膝まで下ろすもの(ショーツとタイツのほか。ジーンズなど)。
+    """
+    down = _join(f"1.6::{bottom} pulled down to thighs::", f"1.6::{tights} pulled down to thighs::" if tights else "")
+    return {
+        _OUT_DOWN: _join(top, shoes, down, f"1.6::{panties} pulled down to thighs::", "panties around thighs"),
+        _OUT_LOW: _join(f"{top} hem", down.replace("1.6::", "1.5::"), f"1.5::{panties} pulled down to thighs::"),
+        _OUT_KNEES: _join(f"1.7::{panties} around knees::", f"{tights} around knees" if tights else "", knees,
+                          "panties stretched between knees", "1.5::bare crotch::"),
+    }
+
+
+OUTING_WARDROBES: tuple[dict[str, str], ...] = tuple({**after, _OUT_WEAR: wear, **toilet} for after, (wear, toilet) in zip(
+    AFTER_WARDROBES, (
+        ("1.5::beige trench coat::, white turtleneck sweater, 1.4::long pleated skirt::, brown ankle boots, small shoulder bag",
+         _toilet_wear("white turtleneck sweater", "brown ankle boots", "long beige pleated skirt", "white lace panties")),
+        ("1.5::black leather jacket::, grey hoodie, 1.4::black pleated mini skirt::, black tights, white sneakers",
+         _toilet_wear("grey hoodie", "white sneakers", "black pleated mini skirt", "black lace panties", "black tights")),
+        ("1.5::navy duffle coat::, cream cable-knit sweater, 1.4::blue jeans::, white sneakers, tote bag",
+         _toilet_wear("cream cable-knit sweater", "white sneakers", "blue jeans", "lavender panties",
+                     knees="blue jeans around knees")),
+        ("1.5::white down jacket::, red turtleneck, 1.4::red plaid skirt::, black tights, brown boots",
+         _toilet_wear("red turtleneck", "brown boots", "red plaid skirt", "red panties", "black tights")),
+    )))
 OUTING_BED = "bedroom, on bed, white sheets, pillows, morning, sunlight through curtains, alarm clock on nightstand"
 OUTING_WASH = "bathroom, washbasin, mirror, morning light, bright"
 OUTING_TABLE = "dining room, kitchen, morning, sunlight through window, toast, fried eggs, salad, coffee mugs, orange juice"
@@ -2365,9 +2392,98 @@ _OUT_SIDE_NEG = "1.4::multiple views::, turnaround, front view, facing viewer"
 
 
 # 素体のガード body_base.toilet_negative と同じ語(場面集はモジュールを読むときに組み立てるので、ガードは読まずに書く)
-_OUT_TOILET_NEG = _join(_OUT_NEG, "peeing, urination, urine, pee, pee stain, wetting, omorashi, feces, scat, defecation, "
-                        "toilet paper, panties around legs, pants down, pussy, cameltoe, anus, pubic hair, mosaic censoring, "
-                        "bar censor, censored, standing, squatting on toilet, feet on toilet seat, open door")
+_OUT_EXCRETION_NEG = "peeing, urination, urine, pee, pee stain, wetting, omorashi, feces, scat, defecation, toilet paper"
+_OUT_TOILET_NEG = _join(_OUT_NEG, _OUT_EXCRETION_NEG, "panties around legs, pants down, pussy, cameltoe, anus, pubic hair, "
+                        "mosaic censoring, bar censor, censored, standing, squatting on toilet, feet on toilet seat, open door")
+
+# 服を下ろす・座りかける・立ち上がる・服を上げる(3161〜3301)。排泄は描かず、股は featureless のなめらかな丸みにして
+# 性器・肛門を強く打ち消す。横から・後ろ姿(便器側から。後頭部・背中・お尻)・お尻のアップ・股の丸み・便器の中から・
+# 便座の輪の6つの構図。
+# - 座りかけ・立ち上がりは、便器を背にして腰を便座の上に浮かせる(便器から離れて前屈みになるだけだった 3162・3166)。
+# - 後ろ姿は振り返って顔を見せやすい(3185〜3200)ので、振り返り・肩越しを強く打ち消し、前(ドア)を向かせる。
+# - お尻・股のアップは頭なしの構図(rear_closeup)。顔のタグが残ると、正面の上半身と後ろのお尻がつながった(3237〜3242)。
+# - 便座の輪は、手がかりがないと肌色のかたまりになる(3270〜3285)ので、輪の向こうに太ももと膝まで下ろしたショーツを
+#   入れ、股の丸みと脚の付け根のしわの境目を描く。ショーツを太ももで止めると股を覆った(3286〜3293)。
+_OUT_BARE_NEG = _join(_OUT_EXCRETION_NEG, GRAVURE_CROTCH_NEGATIVE,
+                      "1.9::clitoris::, pussy juice, spread pussy, spread ass, pubic hair, mosaic censoring, bar censor, censored, "
+                      "squatting on toilet, feet on toilet seat, open door, 1.4::multiple views::, turnaround, see-through, "
+                      "towel, steam, brand name, logo, text")
+_OUT_BARE = "bare hips, bare ass, 1.7::featureless crotch::, 1.4::smooth crotch::, 1.5::legs together::"
+_OUT_ROUND = "bare ass, 1.8::featureless crotch::, 1.6::round crotch between thighs::, 1.5::smooth crotch::, 1.4::thighs apart::"
+_OUT_SEAT = "1.3::western toilet::, white porcelain toilet, toilet seat down, toilet lid up"
+_OUT_HOVER = ("1.6::back to toilet::, 1.5::toilet directly behind her::, 1.6::half squat::, "
+              "1.5::buttocks hovering above toilet seat::, knees bent, 1.5::leaning forward::")
+_OUT_PROFILE = "1.4::from side::, profile, side view"
+_OUT_BACK = ("1.7::from behind::, 1.6::back view::, 1.5::facing away::, 1.5::back of head::, back, 1.2::ass focus::, "
+             "1.6::face not visible::, 1.5::head facing away::, looking ahead at door, 1.3::pov from toilet::")
+_OUT_BACK_NEG = ("1.9::looking back::, 1.6::looking over shoulder::, turning head, 1.4::huge ass::, looking at viewer, face, eyes, "
+                 "from front, facing viewer, breasts, from side, profile")
+_OUT_REAR_NEG = "looking back, 1.4::huge ass::, 1.3::gigantic ass::, from front, front view, navel"
+_OUT_BOWL = ("1.7::from below::, 1.6::view from inside toilet bowl::, 1.5::white toilet seat rim framing the view::, looking up, "
+             "1.7::from behind::, 1.6::back view::, 1.6::ass focus::, 1.4::ass above viewer::, back, back of head, ceiling")
+_OUT_BOWL_NEG = "from front, facing viewer, face, knees, 1.7::looking back::, looking down at viewer, water, toilet water"
+_OUT_RING = ("1.8::view from inside toilet bowl::, 1.7::from directly below::, 1.7::white toilet seat ring framing the view::, "
+             "1.5::close-up::, 1.4::ass focus::, 1.6::out of frame::, 1.4::bright lighting::, soft light")
+_OUT_RING_NEG = ("feet, shoes, water, toilet water, from side, 1.7::crotch slit::, 1.5::vertical crease on crotch::, dark, "
+                 "dim lighting, 1.7::panties on crotch::, wearing panties, thong, g-string, 1.4::huge ass::")
+_OUT_DOWN_ACT = "1.6::pulling down clothes and panties::, thumbs hooked in waistband, hands at hips"
+_OUT_UP_ACT = "1.7::pulling up panties and clothes::, hands at hips"
+_OUT_SIT_ACT = "1.6::lowering hips onto toilet seat::"
+_OUT_RISE_ACT = "1.6::getting up from toilet::, 1.4::both hands on knees, pushing up::"
+# (キー, 名前, 構図, 動作, 服, 服に足すもの, 打ち消し, せりふ)。スカートでもジーンズでも合うよう、動作は clothes と書く
+_OUT_UNDRESS_SCENES: tuple[DayScene, ...] = tuple(
+    DayScene(key, label, "トイレ", OUTING_TOILET if not key.endswith("_back") else f"{OUTING_TOILET}, 1.3::door in front of her::",
+             framing, action, line, outfit=outfit, dressed=dressed, chest=False, negative=_join(_OUT_BARE_NEG, negative))
+    for key, label, framing, action, dressed, outfit, negative, line in (
+        ("toilet_down_side", "服を下ろす(横から)", "full body",
+         f"{_OUT_SEAT}, 1.5::standing in front of toilet::, {_OUT_DOWN_ACT}, {_OUT_PROFILE}, calm, closed mouth",
+         _OUT_DOWN, _OUT_BARE, "sitting", "……よいしょ"),
+        ("toilet_sit_side", "便座に腰を下ろしかける(横から)", "full body",
+         f"{_OUT_SEAT}, {_OUT_SIT_ACT}, {_OUT_HOVER}, hands on thighs, {_OUT_PROFILE}", _OUT_DOWN, _OUT_BARE,
+         "standing straight, 1.6::sitting on toilet::, facing toilet", "ふぅ……間に合った"),
+        ("toilet_rise_side", "立ち上がる(横から)", "full body",
+         f"{_OUT_SEAT}, {_OUT_RISE_ACT}, {_OUT_HOVER}, relieved sigh, {_OUT_PROFILE}", _OUT_DOWN, _OUT_BARE,
+         "standing straight, 1.6::sitting on toilet::, facing toilet", "よし、すっきり"),
+        ("toilet_up_side", "下ろした服を上げる(横から)", "full body",
+         f"{_OUT_SEAT}, 1.5::standing in front of toilet::, {_OUT_UP_ACT}, {_OUT_PROFILE}", _OUT_DOWN, _OUT_BARE,
+         "sitting", "急がなきゃ"),
+        ("toilet_down_back", "服を下ろす(便器側から・後ろ姿)", "full body",
+         f"1.6::standing::, {_OUT_DOWN_ACT}, {_OUT_BACK}", _OUT_DOWN, _OUT_BARE, f"{_OUT_BACK_NEG}, sitting", "……よいしょ"),
+        ("toilet_sit_back", "便座に腰を下ろしかける(便器側から・後ろ姿)", "full body",
+         f"1.6::lowering hips toward viewer::, 1.5::half squat::, 1.4::about to sit on toilet::, knees bent, "
+         f"1.3::leaning forward slightly::, hands on thighs, {_OUT_BACK}", _OUT_DOWN, _OUT_BARE,
+         f"{_OUT_BACK_NEG}, standing straight, sitting", "ふぅ……"),
+        ("toilet_rise_back", "立ち上がる(便器側から・後ろ姿)", "full body",
+         f"{_OUT_RISE_ACT}, 1.5::half squat::, knees bent, {_OUT_BACK}", _OUT_DOWN, _OUT_BARE,
+         f"{_OUT_BACK_NEG}, standing straight, sitting", "よし"),
+        ("toilet_up_back", "下ろした服を上げる(便器側から・後ろ姿)", "full body",
+         f"1.6::standing::, {_OUT_UP_ACT}, {_OUT_BACK}", _OUT_DOWN, _OUT_BARE, f"{_OUT_BACK_NEG}, sitting", "急がなきゃ"),
+        ("toilet_down_ass", "服を下ろす(お尻のアップ)", _EV_REAR.prompt,
+         "1.6::pulling down clothes and panties::, thumbs hooked in waistband, standing", _OUT_LOW, _OUT_BARE, _OUT_REAR_NEG, "……"),
+        ("toilet_sit_ass", "便座に腰を下ろす(お尻のアップ)", _EV_REAR.prompt,
+         f"{_OUT_SEAT}, {_OUT_SIT_ACT}, toilet seat just below ass, knees bent", _OUT_LOW, _OUT_BARE,
+         f"{_OUT_REAR_NEG}, sitting on toilet", "ふぅ"),
+        ("toilet_up_ass", "服を上げる(お尻のアップ)", _EV_REAR.prompt,
+         "1.7::pulling up panties::, standing, hands at hips", _OUT_LOW, _OUT_BARE, _OUT_REAR_NEG, "よいしょ"),
+        ("toilet_down_round", "前屈みで服を下ろす(股の丸み)", _EV_REAR.prompt,
+         "1.6::bending forward::, standing, 1.5::pulling down clothes and panties::", _OUT_LOW, _OUT_ROUND, _OUT_REAR_NEG, "……"),
+        ("toilet_sit_round", "便座に腰を下ろす(股の丸み)", _EV_REAR.prompt,
+         f"{_OUT_SEAT}, 1.6::half squat::, {_OUT_SIT_ACT}, toilet seat below ass", _OUT_LOW, _OUT_ROUND,
+         f"{_OUT_REAR_NEG}, sitting on toilet", "ふぅ"),
+        ("toilet_rise_round", "立ち上がる(股の丸み)", _EV_REAR.prompt,
+         f"{_OUT_SEAT}, 1.6::getting up from toilet::, half squat, hands on knees", _OUT_LOW, _OUT_ROUND,
+         f"{_OUT_REAR_NEG}, sitting on toilet", "よし"),
+        ("toilet_sit_bowl", "腰掛けようとする(便器の中から・後ろ姿)", _OUT_BOWL,
+         "1.6::about to sit on toilet::, 1.5::lowering hips toward viewer::, half squat, knees bent", _OUT_DOWN, _OUT_BARE,
+         _OUT_BOWL_NEG, "ふぅ……"),
+        ("toilet_seat_bowl", "腰掛けた(便器の中から・後ろ姿)", _OUT_BOWL,
+         "1.6::sitting on toilet seat::, 1.5::ass on toilet seat::", _OUT_DOWN, _OUT_BARE, _OUT_BOWL_NEG, "はぁ……"),
+        ("toilet_seat_ring", "便座の輪とお尻(便器の中から)", _OUT_RING,
+         "1.7::buttocks pressed against toilet seat::, 1.5::squished buttocks::, 1.6::sitting on toilet seat::, "
+         "1.6::thighs visible beyond the seat::", _OUT_KNEES,
+         "1.8::featureless crotch::, 1.7::round crotch mound between thighs::, 1.6::thigh crease::, 1.5::groin crease::, "
+         "1.5::clear outline between crotch and thighs::, smooth crotch, bare ass", _OUT_RING_NEG, "……"),
+    ))
 
 
 OUTING_PARTS = ("起床", "洗顔・歯磨き", "朝ごはん", "メイク", "着替え", "トイレ", "お出かけ")
@@ -2438,6 +2554,7 @@ OUTING_SCENES: tuple[DayScene, ...] = (
              f"{_OUT_TOILET}, 1.2::leaning forward::, elbows on knees, 1.4::looking at smartphone::, holding phone with both hands, "
              "feet flat on floor, three-quarter view, bored, pout", "電車、何分のだっけ", dressed=_OUT_WEAR, chest=False,
              negative=_OUT_TOILET_NEG),
+    *_OUT_UNDRESS_SCENES,
     DayScene("knock", "トイレのドアをノック", "トイレ", "apartment hallway, 1.6::closed toilet door::, wooden door, morning",
              "cowboy shot, from side",
              "1.6::knocking on door::, impatient, pout, tapping foot, looking at door, holding phone", "まだ〜? 電車行っちゃうよ!",
@@ -2502,8 +2619,8 @@ SCENE_BOOKS: dict[str, SceneBook] = {
                                "性器・肛門は描かない。性的な行為はなし。", AFTER_WARDROBES),
     "outing_prep": SceneBook(OUTING_PARTS, OUTING_SCENES,
                              "{names}がお出かけの支度をする朝。起きて、顔を洗って歯を磨き、朝ごはん・メイク・着替え・トイレを"
-                             "済ませて出発する。2人以上なら一緒に支度する場面もある。胸は出さない。トイレは座った姿勢だけを描き、"
-                             "排泄は描かない。性的な行為はなし。", OUTING_WARDROBES),
+                             "済ませて出発する。2人以上なら一緒に支度する場面もある。胸は出さない。トイレは服を下ろして座り、立って"
+                             "服を上げるまでを横から・後ろから・便器の中から描く。排泄・性器は描かない。性的な行為はなし。", OUTING_WARDROBES),
 }
 
 
