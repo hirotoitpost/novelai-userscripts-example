@@ -21,6 +21,7 @@ import base64
 import io
 import os
 import re
+import ssl
 from pathlib import Path
 from typing import Any
 
@@ -37,8 +38,10 @@ _PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 _USER_ROOT = user_files()
 # manga_reference_candidates で描いた候補(キャラID → [{path, seed}])。manga_pick_reference_candidate で番号から選ぶ
 _reference_candidates: dict[int, list[dict[str, Any]]] = {}
-# バックエンドは既定で http、dev-ctl.ps1 -Https なら LAN 用の証明書(scripts/make_lan_cert.py)で https で動く
-_CA_FILE = _PROJECT_ROOT / "data" / "certs" / "ca.crt"
+# バックエンドは dev-ctl.ps1 の既定で https(-Http なら http)。証明書は宅内 CA(homeca)のルート
+# (data/certs/home-root-ca.pem)か、scripts/make_lan_cert.py の自前の認証局(ca.crt)で確かめる
+_CERT_DIR = _PROJECT_ROOT / "data" / "certs"
+_CA_FILES = (_CERT_DIR / "home-root-ca.pem", _CERT_DIR / "ca.crt")
 _SCHEME_FILE = _PROJECT_ROOT / "data" / "run" / "backend.scheme"
 
 
@@ -62,9 +65,20 @@ def _backend() -> str:
     return os.environ.get("MANGA_BACKEND_URL", _default_backend()).rstrip("/")
 
 
-def _verify() -> str | bool:
-    """https のバックエンドは、自前の認証局(ca.crt)で証明書を確かめる。"""
-    return str(_CA_FILE) if _CA_FILE.exists() else True
+def _verify() -> ssl.SSLContext | bool:
+    """
+    https のバックエンドの証明書を、LAN の認証局(homeca のルート、無ければ自前の ca.crt)で確かめる。
+    接続先は 127.0.0.1 だが、homeca の中間 CA は名前を lan / home.arpa / 192.168.0.0/24 に制限していて、
+    証明書に 127.0.0.1 を入れられない。そのため、自分の PC へつなぐときだけ名前の照合を外す(発行元は確かめる)。
+    """
+    ca_file = next((f for f in _CA_FILES if f.exists()), None)
+    if ca_file is None:
+        return True
+    ctx = ssl.create_default_context(cafile=str(ca_file))
+    host = httpx.URL(_backend()).host
+    if host in ("127.0.0.1", "localhost", "::1"):
+        ctx.check_hostname = False
+    return ctx
 
 
 async def _call(method: str, path: str, body: Any = None, timeout: float = 120) -> Any:

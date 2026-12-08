@@ -5,10 +5,11 @@
 #   .\scripts\dev-ctl.ps1 stop    [-Target backend|frontend|all]
 #   .\scripts\dev-ctl.ps1 restart [-Target backend|frontend|all]
 #   .\scripts\dev-ctl.ps1 status  [-Target backend|frontend|all]
-#   .\scripts\dev-ctl.ps1 restart -Https  # https で動かす(スマホへのインストール・通知を試すとき)
+#   .\scripts\dev-ctl.ps1 restart -Http   # http で動かす(証明書が無いとき・切り分けのとき)
 #
-# http / https: 開発中の既定は http。-Https を付けるか、環境変数 NAI_HTTPS=1 なら https で起動する
-#   (data/certs/server.* が要る。scripts/make_lan_cert.py で作る)。-Http は既定と同じ(明示したいとき用)。
+# http / https: 既定は https(data/certs/server.* が要る。宅内 CA homeca で devpc.lan / novelai.lan の証明書を発行して置く。
+#   無ければ scripts/make_lan_cert.py でも作れる)。lan-dns の Caddy(https://novelai.lan)が https で中継してくるため。
+#   -Http を付けるか、環境変数 NAI_HTTPS=0 なら http で起動する。-Https は既定と同じ(明示したいとき用)。
 #   どちらで起動したかはサーバーごとに data/run/<名前>.scheme に残し、
 #   status と MCP のツール(backend.scheme)が使う。
 #   フロント(Vite)とバックエンドは同じ方式でそろえること(片方だけ変えると中継や直接の呼び出しが合わない)。
@@ -43,10 +44,10 @@ param(
     [ValidateSet('backend', 'frontend', 'all')]
     [string]$Target = 'all',
 
-    # https で動かす(スマホへのインストール(PWA)・通知は https でしか使えない)。証明書が要る
+    # https で動かす(既定と同じ。明示したいとき用)。証明書が要る
     [switch]$Https,
 
-    # http で動かす(既定と同じ。-Https や NAI_HTTPS=1 より優先する)
+    # http で動かす(-Https や NAI_HTTPS より優先する)。Caddy(https://novelai.lan)からは届かなくなる
     [switch]$Http
 )
 
@@ -54,14 +55,14 @@ $WorkspaceRoot = if ($PSScriptRoot) { Split-Path -Parent $PSScriptRoot } else { 
 $RunDir = Join-Path $WorkspaceRoot 'data\run'
 New-Item -ItemType Directory -Path $RunDir -Force | Out-Null
 
-# 既定は http。-Https か環境変数 NAI_HTTPS=1 なら、LAN 用の証明書(scripts/make_lan_cert.py)を使って
-# バックエンドもフロントも https で開く(フロントの Vite には NAI_HTTPS で伝える)
+# 既定は https。LAN 用の証明書(data/certs/server.*)を使って、バックエンドもフロントも https で開く
+# (フロントの Vite には NAI_HTTPS で伝える)。-Http か環境変数 NAI_HTTPS=0 なら http
 $CertFile = Join-Path $WorkspaceRoot 'data\certs\server.crt'
 $KeyFile = Join-Path $WorkspaceRoot 'data\certs\server.key'
-$WantHttps = ($Https -or ($env:NAI_HTTPS -eq '1')) -and (-not $Http)
+$WantHttps = ($Https -or ($env:NAI_HTTPS -ne '0')) -and (-not $Http)
 $HasCert = (Test-Path $CertFile) -and (Test-Path $KeyFile)
 if ($WantHttps -and (-not $HasCert) -and ($Action -in @('start', 'restart'))) {
-    Write-Warning 'https の証明書がありません(scripts/make_lan_cert.py で作れます)。http で起動します。'
+    Write-Warning 'https の証明書(data/certs/server.crt / server.key)がありません。http で起動します(Caddy の https://novelai.lan からは届きません)。'
 }
 $UseHttps = $WantHttps -and $HasCert
 if ($UseHttps) { $env:NAI_HTTPS = '1' } else { Remove-Item Env:NAI_HTTPS -ErrorAction SilentlyContinue }

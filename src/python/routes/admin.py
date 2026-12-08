@@ -868,9 +868,8 @@ async def post_restart(req: RestartRequest) -> dict[str, Any]:
         "-Target",
         req.target,
     ]
-    # dev-ctl.ps1 の既定は http。https で動かすときだけ -Https を付ける
-    if not use_http:
-        args.append("-Https")
+    # dev-ctl.ps1 の既定は https。どちらも明示する(環境変数 NAI_HTTPS に左右されないように)
+    args.append("-Http" if use_http else "-Https")
     env = {k: v for k, v in os.environ.items() if k != "NAI_HTTPS"}
     # 窓を出さずに、このバックエンドが止まっても動き続けるプロセスにする。DETACHED_PROCESS(コンソール無し)だと
     # PowerShell は何もせずに終わる(実機で確認)ので、CREATE_NO_WINDOW を使う
