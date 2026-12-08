@@ -22,13 +22,35 @@
       "Bash(powershell -NoProfile -Command \"python 'D:\\\\ProjectPool2\\\\hirotoitpost\\\\GitHub\\\\novelai-userscripts-example\\\\tests\\\\_run_subscription_check.py'\")",
       "Bash(powershell -NoProfile -Command \"try { \\(Invoke-WebRequest -Uri 'http://localhost:8000/docs' -TimeoutSec 3\\).StatusCode } catch { 'NOT_RUNNING' }; try { \\(Invoke-WebRequest -Uri 'http://localhost:5173' -TimeoutSec 3\\).StatusCode } catch { 'NOT_RUNNING' }\")",
       "Bash(powershell -NoProfile -Command \"Start-Process powershell -ArgumentList '-NoProfile', '-Command', 'Set-Location ''D:\\\\ProjectPool2\\\\hirotoitpost\\\\GitHub\\\\novelai-userscripts-example''; uv run uvicorn python.server:app --app-dir src --host 127.0.0.1 --port 8000 --reload' -WindowStyle Normal\")",
-      "Bash(powershell -NoProfile -Command \"Start-Process powershell -ArgumentList '-NoProfile', '-Command', 'Set-Location ''D:\\\\ProjectPool2\\\\hirotoitpost\\\\GitHub\\\\novelai-userscripts-example''; npm run dev' -WindowStyle Normal\")"
+      "Bash(powershell -NoProfile -Command \"Start-Process powershell -ArgumentList '-NoProfile', '-Command', 'Set-Location ''D:\\\\ProjectPool2\\\\hirotoitpost\\\\GitHub\\\\novelai-userscripts-example''; npm run dev' -WindowStyle Normal\")",
+      "Bash(powershell.exe -NoProfile -File scripts/dev-ctl.ps1 *)",
+      "Bash(powershell.exe -NoProfile -File D:/ProjectPool2/hirotoitpost/GitHub/novelai-userscripts-example/scripts/dev-ctl.ps1 *)"
     ],
     "deny": [
+      "Edit(//d/ProjectPool2/hirotoitpost/GitHub/novelai-sdk/**)",
+      "Write(//d/ProjectPool2/hirotoitpost/GitHub/novelai-sdk/**)",
+      "NotebookEdit(//d/ProjectPool2/hirotoitpost/GitHub/novelai-sdk/**)",
+      "Edit(//d/ProjectPool2/hirotoitpost/GitHub/novelai-image-metadata/**)",
+      "Write(//d/ProjectPool2/hirotoitpost/GitHub/novelai-image-metadata/**)",
+      "NotebookEdit(//d/ProjectPool2/hirotoitpost/GitHub/novelai-image-metadata/**)",
+      "Edit(//d/ProjectPool2/hirotoitpost/GitHub/novelai-script-examples/**)",
+      "Write(//d/ProjectPool2/hirotoitpost/GitHub/novelai-script-examples/**)",
+      "NotebookEdit(//d/ProjectPool2/hirotoitpost/GitHub/novelai-script-examples/**)",
+      "Edit(//d/ProjectPool2/hirotoitpost/GitHub/novelai-tokenizer/**)",
+      "Write(//d/ProjectPool2/hirotoitpost/GitHub/novelai-tokenizer/**)",
+      "NotebookEdit(//d/ProjectPool2/hirotoitpost/GitHub/novelai-tokenizer/**)",
       "Bash(git -C ../novelai-sdk*)",
+      "Bash(git -C d:/ProjectPool2/hirotoitpost/GitHub/novelai-sdk*)",
+      "Bash(git -C D:/ProjectPool2/hirotoitpost/GitHub/novelai-sdk*)",
       "Bash(git -C ../novelai-image-metadata*)",
+      "Bash(git -C d:/ProjectPool2/hirotoitpost/GitHub/novelai-image-metadata*)",
+      "Bash(git -C D:/ProjectPool2/hirotoitpost/GitHub/novelai-image-metadata*)",
       "Bash(git -C ../novelai-script-examples*)",
-      "Bash(git -C ../novelai-tokenizer*)"
+      "Bash(git -C d:/ProjectPool2/hirotoitpost/GitHub/novelai-script-examples*)",
+      "Bash(git -C D:/ProjectPool2/hirotoitpost/GitHub/novelai-script-examples*)",
+      "Bash(git -C ../novelai-tokenizer*)",
+      "Bash(git -C d:/ProjectPool2/hirotoitpost/GitHub/novelai-tokenizer*)",
+      "Bash(git -C D:/ProjectPool2/hirotoitpost/GitHub/novelai-tokenizer*)"
     ]
   }
 }
