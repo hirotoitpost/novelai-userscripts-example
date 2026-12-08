@@ -126,8 +126,13 @@ The app can serve HTTPS on the LAN with a certificate from a local certificate a
 
 If the PC's IP changes, run `make_lan_cert.py` again (the CA stays the same, so the phone needs nothing new).
 
-The dev servers run over plain HTTP by default. Steps 4–5 need HTTPS: start with `scripts/dev-ctl.ps1 restart -Https`
-(or set `NAI_HTTPS=1` before starting Vite and uvicorn yourself). Switch the frontend and the backend together.
+`scripts/dev-ctl.ps1` starts both dev servers over HTTPS by default (it falls back to HTTP with a warning when
+`data/certs/server.*` are missing). Use `-Http` (or `NAI_HTTPS=0`) for plain HTTP; when you start Vite and uvicorn
+yourself, set `NAI_HTTPS=1` for HTTPS. Switch the frontend and the backend together.
+
+The certificate can also come from another local CA, such as a home CA that a reverse proxy (Caddy) already trusts.
+Put its root certificate in `data/certs/home-root-ca.pem`: the MCP tools then verify the backend with it, and
+`/api/lan-ca.crt` hands it out instead of `ca.crt`.
 
 Hot module replacement is off by default: with it on, Vite reloads the page whenever its connection to the dev
 server drops and comes back, which on a phone happens just by opening the file picker and loses whatever was

@@ -56,7 +56,7 @@ docker compose --profile app stop app           # 止める(開発に戻ると�
 | フォント | `C:/Windows/Fonts` | 読み取り専用で渡した Windows のフォント + Noto CJK + 取ってきたフォント |
 | 起動し直し | 管理ページのボタン | `docker compose --profile app restart app` |
 | 起動の記録・ログ | `data/run/` | `data/run/container/` |
-| https(スマホのインストール・通知) | `dev-ctl.ps1 -Https` | まだ無い(http だけ) |
+| https(スマホのインストール・通知) | `dev-ctl.ps1` の既定(`-Http` で http) | まだ無い(http だけ) |
 
 Windows のフォントを渡すのは、同じ PC の中で使うときだけにしてください(フォントのライセンスのため)。ほかのマシンへ
 移すときは、`WINDOWS_FONTS` を空のフォルダにします。その場合は Noto CJK と、アプリのフォント一覧から取ってきた
