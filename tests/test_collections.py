@@ -837,3 +837,30 @@ def test_evening_relax_rear_closeup_part_is_headless() -> None:
     assert "thighs apart" in opened["character_actions"][1]
     assert "1.8::featureless crotch::" in opened["character_outfits"][1] and "round crotch" in opened["character_outfits"][1]
     assert "white lace panties on bed beside her" in opened["character_outfits"][1]
+
+
+def test_evening_relax_sleeping_hug_part_is_duo_only_in_three_outfits() -> None:
+    pair = [{"id": 1, "name": "あいり"}, {"id": 2, "name": "りこ"}]
+    hugs = build_collection(pair, CollectionOptions(kind="evening_relax", themes=["抱き合って眠る"]))["scenes"]
+    # 4構図 x 部屋着・下着・裸、どれも2人で1コマ(横長)
+    assert len(hugs) == 4 * 3 and all(s["character_ids"] == [1, 2] for s in hugs)
+    assert all(s["panel_size"] == "landscape" for s in hugs)
+    # 1人なら描かない
+    assert build_collection(pair[:1], CollectionOptions(kind="evening_relax", poses=["hug_face"]))["scenes"] == []
+    pick = lambda key: build_collection(pair, CollectionOptions(kind="evening_relax", poses=[key]))["scenes"][0]  # noqa: E731
+    for key in ("hug_face", "hug_chest_uw", "hug_morning_nude"):
+        scene = pick(key)
+        # 2人とも寝顔: 目を閉じるタグを強く、開いた目・片目つぶりを打ち消す。キスはしない
+        assert "both eyes closed" in scene["prompt_tags"]
+        assert all("1.8::closed eyes::" in a for a in scene["character_actions"].values())
+        assert "1.6::open eyes::" in scene["negative_prompt"] and "one eye closed" in scene["negative_prompt"]
+        assert "kiss" in scene["negative_prompt"]
+    room = pick("hug_face")
+    assert "nude" in room["negative_prompt"] and "nipples" not in room["character_outfits"][1]
+    morning = pick("hug_morning_uw")
+    assert "morning sunlight through curtains" in morning["prompt_tags"] and "night" not in morning["prompt_tags"]
+    # 裸: 乳首を描き、股は featureless。性器・肛門は強く打ち消す
+    nude = pick("hug_tangle_nude")
+    assert "nude" in nude["character_outfits"][1] and "1.6::featureless crotch::" in nude["character_outfits"][2]
+    assert all(t in nude["negative_prompt"] for t in ("2::pussy::", "1.8::anus::", "1.8::clitoris::", "pubic hair"))
+    assert "legs intertwined" in nude["prompt_tags"]

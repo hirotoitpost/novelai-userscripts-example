@@ -22,7 +22,7 @@
   お風呂上がりのまったり時間(evening_relax。部屋着でテレビ・お菓子・ゲーム・読書・うとうと。2人なら体を寄せ合う。
   後半は下着で同じ場面と胸出し・舌出し・よだれ版、股の丸みが見える後ろからの2場面と仰向けの3場面。
   最後に顔・頭の入らないお尻のアップ 5 ポーズ(2人なら並んだ1コマも)と、ショーツを下ろす・片足に掛ける・
-  脱ぐ版、脚を開いた featureless の版)。
+  脱ぐ版、脚を開いた featureless の版。2人以上なら、抱き合って眠る4構図を部屋着・下着・裸で)。
 
 描いてはいけないもの(乳首・乳輪・性器・cameltoe など)はネガティブで必ず打ち消す。ヌードは乳首・性器を描かない
 featureless の絵で、湯気・モザイクで隠さない(はだかの一日だけは乳首を描く)。成人キャラ専用(年齢を入れた 18 歳以上のキャラだけ。呼び出し側で確かめる)。
@@ -2114,7 +2114,7 @@ _EV_NEG = "cleavage, see-through, nude, towel, steam, brand name, logo, text"
 # 2人の場面: 寄りかかってよいが、キスはしない
 _EV_DUO_NEG = _join(_EV_NEG, "kiss, standing, extra arms")
 
-EVENING_PARTS = ("テレビ", "お菓子", "ゲーム", "読書", "うとうと", "下着でまったり", "お尻のアップ")
+EVENING_PARTS = ("テレビ", "お菓子", "ゲーム", "読書", "うとうと", "下着でまったり", "お尻のアップ", "抱き合って眠る")
 _EVENING_CLOTHED: tuple[DayScene, ...] = (
     DayScene("tv", "クッションを抱えてテレビ", "テレビ", EVENING_STAGE, "cowboy shot, from front",
              "1.5::sitting on sofa::, 1.5::hugging cushion::, knees up, 1.4::watching tv::, tv light on face, gentle smile, "
@@ -2286,6 +2286,50 @@ EVENING_SCENES += tuple(
     for key, label, pose in _EV_BARE_OPEN_POSES)
 
 
+# 抱き合って眠る(3118〜3141。2人以上のときだけ)。向かい合って・胸に頭をのせて・脚を絡めて・朝日の中での4構図を、
+# 部屋着・下着・裸で描く。どれも寝顔: 片方の目が開きやすい(3122・3131〜3134・3136〜3140)ので、目を閉じるタグを強くし、
+# 開いた目・片目つぶり・半目を打ち消す。顔が大きく写る朝日の構図はそれでも目が開くことがあり、顔だけインペイントで直した(3141)。
+# 裸は乳首を描き(キャラごとの形)、股は featureless のなめらかな丸みにして、性器・肛門を強く打ち消す。キスや触り合いはしない。
+_EV_HUG_STAGE = "bedroom, on bed, white sheets, pillows, night, bedside lamp, warm lamp light, cozy"
+_EV_HUG_MORNING = "bedroom, on bed, white sheets, pillows, morning, 1.4::morning sunlight through curtains::, soft light rays, cozy"
+_EV_SLEEP = "1.8::sleeping::, 1.8::closed eyes::, peaceful sleeping face, relaxed mouth, blush"
+_EV_HUG_NEG = ("1.6::open eyes::, looking at viewer, one eye closed, half-closed eyes, grin, laughing, kiss, sex, yuri, groping, "
+               "grabbing breasts, hand between legs, sitting, standing, extra arms, extra legs")
+_EV_HUG_NUDE_NEG = ("2::pussy::, 1.8::anus::, 1.8::clitoris::, 1.6::cameltoe::, pubic hair, mosaic censoring, "
+                    "pajamas, shirt, shorts, bra, panties, lingerie, towel, steam")
+_EV_HUG_POSES = (
+    ("face", "向かい合って抱き合う", _EV_HUG_STAGE, "from above, upper body to thighs",
+     "1.7::hugging each other::, 1.6::lying on sides facing each other::, 1.4::foreheads touching::, arms around each other, "
+     "legs intertwined, sharing pillow, 1.3::blanket over waist::",
+     ("arm around sister's back", "arm around sister's waist, hand on sister's back"), "すー……すー……"),
+    ("chest", "胸に頭をのせて眠る", _EV_HUG_STAGE, "from above, full body",
+     "1.6::cuddling in bed::, 1.6::one girl lying on back, the other girl sleeping on her chest::, hugging, 1.3::blanket over legs::",
+     ("1.6::lying on back::, arm around sister, hand on sister's head",
+      "1.6::head resting on sister's chest::, lying on side, arm across sister's stomach, hugging"), "んぅ……あったか……"),
+    ("tangle", "脚を絡めて抱き合う", _EV_HUG_STAGE, "from above, full body",
+     "1.6::hugging each other while sleeping::, 1.5::legs intertwined::, 1.4::blanket kicked off::, messy sheets, sprawled",
+     ("lying on side, hugging sister, leg over sister's leg", "lying on side, hugging sister tightly, face buried in sister's neck"),
+     "むにゃ……"),
+    ("morning", "朝日の中で抱き合う", _EV_HUG_MORNING, "from side, upper body",
+     "1.6::hugging each other::, 1.6::lying on sides facing each other::, sleeping together, 1.3::blanket over shoulders::",
+     ("arm around sister's shoulders, cheek on sister's head", "face against sister's chest, arms around sister's waist"),
+     "……あと5分"),
+)
+_EV_HUG_WEARS = (
+    ("", "部屋着", _EV_WEAR, _EV_NEG),
+    ("_uw", "下着", _EV_UW, _EV_UW_NEG),
+    ("_nude", "裸", "", _EV_HUG_NUDE_NEG),
+)
+EVENING_SCENES += tuple(
+    DayScene(f"hug_{key}{suffix}", f"{label}({wear_label})", "抱き合って眠る", stage, framing, _EV_SLEEP, line,
+             dressed=dressed, chest=not dressed, whole=not dressed, prop=True, group_only=True,
+             outfit="" if dressed else "1.6::featureless crotch::, smooth crotch",
+             negative=_join(neg, _EV_HUG_NEG), layout=_join("1.8::both girls asleep::, 1.6::both eyes closed::", layout),
+             group=tuple(_join(_EV_SLEEP, act) for act in acts))
+    for suffix, wear_label, dressed, neg in _EV_HUG_WEARS
+    for key, label, stage, framing, layout, acts, line in _EV_HUG_POSES)
+
+
 @dataclass(frozen=True)
 class SceneBook:
     parts: tuple[str, ...]
@@ -2325,7 +2369,8 @@ SCENE_BOOKS: dict[str, SceneBook] = {
     "evening_relax": SceneBook(EVENING_PARTS, EVENING_SCENES,
                                "{names}がお風呂上がりに部屋着で、テレビ・お菓子・ゲーム・読書を楽しんで、うとうとするまでの夜。"
                                "2人以上なら体を寄せ合ってくつろぐ場面もある。後半は同じ場面を下着で描き、胸を出した版・"
-                               "舌を出した版・よだれを垂らした版が続く。性器・肛門は描かない。性的な行為はなし。", AFTER_WARDROBES),
+                               "舌を出した版・よだれを垂らした版が続く。最後に2人で抱き合って眠る場面(部屋着・下着・裸)。"
+                               "性器・肛門は描かない。性的な行為はなし。", AFTER_WARDROBES),
 }
 
 
