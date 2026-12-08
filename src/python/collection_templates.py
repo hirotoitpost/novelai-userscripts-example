@@ -23,6 +23,8 @@
   後半は下着で同じ場面と胸出し・舌出し・よだれ版、股の丸みが見える後ろからの2場面と仰向けの3場面。
   最後に顔・頭の入らないお尻のアップ 5 ポーズ(2人なら並んだ1コマも)と、ショーツを下ろす・片足に掛ける・
   脱ぐ版、脚を開いた featureless の版。2人以上なら、抱き合って眠る4構図を部屋着・下着・裸で)。
+  お出かけの支度(outing_prep。起床 → 洗顔・歯磨き → 朝ごはん → メイク → 着替え → トイレ → お出かけ。胸は出さない。
+  トイレは素体と同じく座った体勢だけ。2人なら一緒に支度する場面も)。
 
 描いてはいけないもの(乳首・乳輪・性器・cameltoe など)はネガティブで必ず打ち消す。ヌードは乳首・性器を描かない
 featureless の絵で、湯気・モザイクで隠さない(はだかの一日だけは乳首を描く)。成人キャラ専用(年齢を入れた 18 歳以上のキャラだけ。呼び出し側で確かめる)。
@@ -39,7 +41,7 @@ from . import vocabulary as vocab
 
 Kind = Literal["lingerie", "swimsuit", "tease_lingerie", "tease_swimsuit", "nude", "nude2", "nude_day",
                "nude_onsen", "nude_apron", "nude_atelier", "nude_seasons", "nude_strip", "nude_wash", "nude_gravure", "nude_pool",
-               "nude_lounge", "nude_bath", "nude_afterbath", "evening_relax"]
+               "nude_lounge", "nude_bath", "nude_afterbath", "evening_relax", "outing_prep"]
 
 KINDS: dict[str, str] = {
     "lingerie": "下着コレクション",
@@ -61,6 +63,7 @@ KINDS: dict[str, str] = {
     "nude_bath": "脱いでお風呂",
     "nude_afterbath": "お風呂上がり",
     "evening_relax": "お風呂上がりのまったり時間",
+    "outing_prep": "お出かけの支度",
 }
 
 # 場所(作画タグ)
@@ -2330,6 +2333,132 @@ EVENING_SCENES += tuple(
     for key, label, stage, framing, layout, acts, line in _EV_HUG_POSES)
 
 
+# ---- お出かけの支度(outing_prep。柚木あいり・りこ姉妹 2026-12-08 の 3142〜3160 から作った) ----
+#
+# 起床 → 洗顔・歯磨き → 朝ごはん → メイク → 着替え → トイレ → お出かけ。区切りごとに1人の場面と、2人で一緒の場面
+# (2人以上のときだけ)がある。服はキャラの順に OUTING_WARDROBES から入る: 朝はお風呂上がりの着替えと同じパジャマ・
+# 部屋着、着替えは同じ下着、出かける服は冬のお出かけ服。胸は出さない。
+# 2人の起床は片方が寝たまま(3153)。朝ごはんは正面から描くとテーブル越しに脚が透けた(3145)ので、横から向かい合わせる。
+# トイレは素体の「トイレの体勢」(body_base.py)と同じく、便器に座る体勢だけを描く(3156〜3160)。排泄・下着を下ろした姿は
+# 素体のガード body_base.toilet_negative と同じ語で打ち消す(トイレットペーパーも打ち消すので、場所のタグに入れない)。
+# ノックの場面は閉じたドアの外から描き、中は描かない(3149)。
+_OUT_WEAR = "{outing_wear}"
+OUTING_WARDROBES: tuple[dict[str, str], ...] = tuple({**after, _OUT_WEAR: wear} for after, wear in zip(AFTER_WARDROBES, (
+    "1.5::beige trench coat::, white turtleneck sweater, 1.4::long pleated skirt::, brown ankle boots, small shoulder bag",
+    "1.5::black leather jacket::, grey hoodie, 1.4::black pleated mini skirt::, black tights, white sneakers",
+    "1.5::navy duffle coat::, cream cable-knit sweater, 1.4::blue jeans::, white sneakers, tote bag",
+    "1.5::white down jacket::, red turtleneck, 1.4::red plaid skirt::, black tights, brown boots",
+)))
+OUTING_BED = "bedroom, on bed, white sheets, pillows, morning, sunlight through curtains, alarm clock on nightstand"
+OUTING_WASH = "bathroom, washbasin, mirror, morning light, bright"
+OUTING_TABLE = "dining room, kitchen, morning, sunlight through window, toast, fried eggs, salad, coffee mugs, orange juice"
+OUTING_VANITY = "bedroom, vanity table, mirror, cosmetics on table, morning light"
+OUTING_CLOSET = "bedroom, open closet, clothes on bed, full-length mirror, morning light"
+OUTING_TOILET = "small toilet room, restroom, beige wall, small window, morning light"
+OUTING_DOOR = "apartment entrance, genkan, shoe rack, front door, morning light"
+OUTING_STREET = "outdoors, residential street, sunny winter morning, blue sky, bare trees"
+_OUT_NEG = "cleavage, see-through, nude, towel, steam, brand name, logo, text"
+_OUT_DUO_NEG = _join(_OUT_NEG, "kiss, extra arms")
+_OUT_UW_NEG = _join(GRAVURE_CROTCH_NEGATIVE, "towel, steam, brand name, logo, text")
+_OUT_TOILET = "1.3::western toilet::, white porcelain toilet, toilet seat, toilet lid up, 1.3::sitting on toilet::"
+_OUT_SIDE_NEG = "1.4::multiple views::, turnaround, front view, facing viewer"
+
+
+# 素体のガード body_base.toilet_negative と同じ語(場面集はモジュールを読むときに組み立てるので、ガードは読まずに書く)
+_OUT_TOILET_NEG = _join(_OUT_NEG, "peeing, urination, urine, pee, pee stain, wetting, omorashi, feces, scat, defecation, "
+                        "toilet paper, panties around legs, pants down, pussy, cameltoe, anus, pubic hair, mosaic censoring, "
+                        "bar censor, censored, standing, squatting on toilet, feet on toilet seat, open door")
+
+
+OUTING_PARTS = ("起床", "洗顔・歯磨き", "朝ごはん", "メイク", "着替え", "トイレ", "お出かけ")
+OUTING_SCENES: tuple[DayScene, ...] = (
+    DayScene("wake", "伸びをして起きる", "起床", OUTING_BED, "full body, from above",
+             "1.5::sitting up in bed::, 1.5::stretching arms up::, yawning, eyes half-closed, messy hair", "ふぁ……朝かぁ",
+             dressed=_AF_ROOMWEAR, chest=False, negative=_join(_OUT_NEG, "standing")),
+    DayScene("duo_wake", "まだ寝ている", "起床", OUTING_BED, "full body, from above",
+             "morning", "ほら、起きて。出かけるんでしょ", dressed=_AF_ROOMWEAR, chest=False,
+             negative=_join(_OUT_DUO_NEG, "standing"), group_only=True, layout="1.4::on the same bed::",
+             group=("1.5::sitting up in bed::, 1.5::stretching arms up::, yawning, eyes half-closed, messy hair",
+                    "1.6::still sleeping::, 1.5::hugging pillow::, lying on stomach, 1.5::closed eyes::, messy hair")),
+    DayScene("wash", "顔を洗う", "洗顔・歯磨き", OUTING_WASH, "upper body, from side",
+             "1.5::washing face::, 1.4::splashing water on face::, hair tied back with headband, eyes closed, water droplets",
+             "冷たっ……目、覚めた", dressed=_AF_ROOMWEAR, chest=False, negative=_join(_OUT_NEG, "sitting")),
+    DayScene("teeth", "歯を磨く", "洗顔・歯磨き", OUTING_WASH, "upper body, from front",
+             "1.6::brushing teeth::, holding toothbrush, toothpaste foam on mouth, looking at mirror, sleepy",
+             "しゃこしゃこ……", dressed=_AF_ROOMWEAR, chest=False, negative=_join(_OUT_NEG, "sitting")),
+    DayScene("duo_wash", "タオルを持って順番待ち", "洗顔・歯磨き", OUTING_WASH, "upper body, from side",
+             "morning", "まだ〜? 次わたし", dressed=_AF_ROOMWEAR, chest=False, negative=_join(_OUT_DUO_NEG, "sitting"),
+             group_only=True, layout="standing at washbasin",
+             group=("1.5::washing face::, hair tied back with headband, eyes closed, water droplets",
+                    "1.5::waiting with towel::, holding white towel, sleepy, half-closed eyes, messy hair, yawning")),
+    DayScene("duo_teeth", "並んで歯磨き", "洗顔・歯磨き", OUTING_WASH, "upper body, from front",
+             "morning", "ふぉれ、ふぁたしのはふらし……", dressed=_AF_ROOMWEAR, chest=False,
+             negative=_join(_OUT_DUO_NEG, "sitting"), group_only=True, layout="1.4::standing side by side at mirror::, reflection",
+             group=("1.6::brushing teeth::, holding toothbrush, toothpaste foam on mouth, looking at mirror",
+                    "1.6::brushing teeth::, holding toothbrush, toothpaste foam on mouth, sleepy, half-closed eyes")),
+    DayScene("breakfast", "トーストをかじる", "朝ごはん", OUTING_TABLE, "upper body, from side",
+             "1.5::sitting at table::, 1.5::eating toast::, biting toast, happy", "いただきまーす",
+             dressed=_AF_ROOMWEAR, chest=False, negative=_join(_OUT_NEG, "standing, glass table, transparent table")),
+    DayScene("duo_breakfast", "向かい合って朝ごはん", "朝ごはん", OUTING_TABLE, "upper body, from side",
+             "morning", "今日どこから回る?", dressed=_AF_ROOMWEAR, chest=False,
+             negative=_join(_OUT_DUO_NEG, "standing, glass table, transparent table, legs under table"), group_only=True,
+             layout="1.4::sitting across from each other at dining table::",
+             group=("holding coffee mug, gentle smile", "1.5::eating toast::, biting toast, cheeks full, happy")),
+    DayScene("makeup", "口紅を引く", "メイク", OUTING_VANITY, "upper body, from side",
+             "1.6::applying lipstick::, holding lipstick, looking at mirror, focused", "よし、今日はこの色",
+             dressed=_AF_ROOMWEAR, chest=False, negative=_join(_OUT_NEG, "standing")),
+    DayScene("duo_makeup", "並んでメイク", "メイク", OUTING_VANITY, "upper body, from side",
+             "makeup", "ちょっと、鏡ひとり占めしないで", dressed=_AF_ROOMWEAR, chest=False,
+             negative=_join(_OUT_DUO_NEG, "standing"), group_only=True, layout="sitting side by side at vanity",
+             group=("1.6::applying lipstick::, holding lipstick, looking at mirror, focused",
+                    "1.6::applying mascara::, holding mascara wand, looking at mirror, open mouth, concentrating")),
+    DayScene("change", "服を当ててみる(下着)", "着替え", OUTING_CLOSET, "cowboy shot, from front",
+             "1.6::holding a sweater up against her body::, choosing clothes, thinking, looking at mirror", "どっちにしよ……",
+             dressed=_AF_BRA, chest=False, negative=_OUT_UW_NEG),
+    DayScene("duo_change", "並んで服選び(下着)", "着替え", OUTING_CLOSET, "cowboy shot, from front",
+             "choosing clothes", "そのスカート、わたしのじゃない?", dressed=_AF_BRA, chest=False,
+             negative=_join(_OUT_UW_NEG, "kiss, extra arms"), group_only=True,
+             group=("1.6::holding a sweater up against her body::, thinking, looking at mirror",
+                    "1.6::holding two skirts::, comparing outfits, pout, looking at sister")),
+    DayScene("dressed", "鏡の前でチェック", "着替え", OUTING_CLOSET, "full body, from front",
+             "1.5::standing in front of mirror::, adjusting collar, smile", "うん、いい感じ", dressed=_OUT_WEAR, chest=False,
+             negative=_OUT_NEG),
+    DayScene("duo_dressed", "並んで鏡の前", "着替え", OUTING_CLOSET, "full body, from front",
+             "standing in front of mirror", "どう? かわいい?", dressed=_OUT_WEAR, chest=False, negative=_OUT_DUO_NEG,
+             group_only=True, group=("adjusting coat collar, gentle smile", "peace sign, posing, grin")),
+    DayScene("toilet_front", "トイレ(洋式・正面)", "トイレ", OUTING_TOILET, "full body",
+             f"{_OUT_TOILET}, thighs horizontal, knees together, feet flat on floor, hands on knees, back straight, "
+             "front view, facing viewer, calm, closed mouth", "……出る前に、行っとこ", dressed=_OUT_WEAR, chest=False,
+             negative=_OUT_TOILET_NEG),
+    DayScene("toilet_side", "トイレ(洋式・側面)", "トイレ", OUTING_TOILET, "full body",
+             f"{_OUT_TOILET}, thighs horizontal, feet flat on floor, hands on knees, back straight, 1.3::from side::, profile, "
+             "side view, calm, closed mouth", "ふぅ", dressed=_OUT_WEAR, chest=False,
+             negative=_join(_OUT_TOILET_NEG, _OUT_SIDE_NEG)),
+    DayScene("toilet_phone", "トイレでスマホ", "トイレ", OUTING_TOILET, "full body",
+             f"{_OUT_TOILET}, 1.2::leaning forward::, elbows on knees, 1.4::looking at smartphone::, holding phone with both hands, "
+             "feet flat on floor, three-quarter view, bored, pout", "電車、何分のだっけ", dressed=_OUT_WEAR, chest=False,
+             negative=_OUT_TOILET_NEG),
+    DayScene("knock", "トイレのドアをノック", "トイレ", "apartment hallway, 1.6::closed toilet door::, wooden door, morning",
+             "cowboy shot, from side",
+             "1.6::knocking on door::, impatient, pout, tapping foot, looking at door, holding phone", "まだ〜? 電車行っちゃうよ!",
+             dressed=_OUT_WEAR, chest=False, negative=_join(_OUT_NEG, "open door, toilet, sitting")),
+    DayScene("shoes", "靴を履く", "お出かけ", OUTING_DOOR, "full body, from front",
+             "1.5::sitting on step putting on shoes::, tying shoelaces, hurrying", "あ、靴ひも……",
+             dressed=_OUT_WEAR, chest=False, negative=_OUT_NEG),
+    DayScene("duo_shoes", "玄関で待つ", "お出かけ", OUTING_DOOR, "full body, from front",
+             "leaving home", "先行っちゃうよー", dressed=_OUT_WEAR, chest=False, negative=_OUT_DUO_NEG, group_only=True,
+             group=("1.5::standing at door::, holding bag, checking phone, smile, looking at sister",
+                    "1.5::sitting on step putting on shoes::, tying shoelaces, hurrying, open mouth")),
+    DayScene("go", "いってきます", "お出かけ", OUTING_STREET, "full body, from front",
+             "1.5::walking::, waving, happy smile, looking at viewer", "いってきまーす!", dressed=_OUT_WEAR, chest=False,
+             negative=_join(_OUT_NEG, "sitting")),
+    DayScene("duo_go", "腕を組んでお出かけ", "お出かけ", OUTING_STREET, "full body, from front",
+             "walking", "お出かけ〜!", dressed=_OUT_WEAR, chest=False, negative=_join(_OUT_DUO_NEG, "sitting"),
+             group_only=True, layout="1.5::walking arm in arm::",
+             group=("gentle smile, looking at sister", "1.4::pointing ahead::, excited, grin, looking ahead")),
+)
+
+
 @dataclass(frozen=True)
 class SceneBook:
     parts: tuple[str, ...]
@@ -2371,6 +2500,10 @@ SCENE_BOOKS: dict[str, SceneBook] = {
                                "2人以上なら体を寄せ合ってくつろぐ場面もある。後半は同じ場面を下着で描き、胸を出した版・"
                                "舌を出した版・よだれを垂らした版が続く。最後に2人で抱き合って眠る場面(部屋着・下着・裸)。"
                                "性器・肛門は描かない。性的な行為はなし。", AFTER_WARDROBES),
+    "outing_prep": SceneBook(OUTING_PARTS, OUTING_SCENES,
+                             "{names}がお出かけの支度をする朝。起きて、顔を洗って歯を磨き、朝ごはん・メイク・着替え・トイレを"
+                             "済ませて出発する。2人以上なら一緒に支度する場面もある。胸は出さない。トイレは座った姿勢だけを描き、"
+                             "排泄は描かない。性的な行為はなし。", OUTING_WARDROBES),
 }
 
 

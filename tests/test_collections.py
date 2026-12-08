@@ -432,7 +432,7 @@ def test_scene_books_build_with_nipples() -> None:
     counts = {k: len(build_collection(one, CollectionOptions(kind=k))["scenes"]) for k in SCENE_BOOKS}
     assert counts == {"nude_day": 24, "nude_onsen": 18, "nude_apron": 16, "nude_atelier": 16, "nude_seasons": 12, "nude_strip": 30, "nude_wash": 25,
                       "nude_gravure": 34, "nude_pool": 18, "nude_lounge": 26, "nude_bath": 57,
-                      "nude_afterbath": 71, "evening_relax": 54}
+                      "nude_afterbath": 71, "evening_relax": 54, "outing_prep": 13}
     apron = build_collection(one, CollectionOptions(kind="nude_apron", poses=["egg"]))["scenes"][0]
     # 裸エプロン: エプロンは打ち消さず、乳首は描く
     assert "naked apron" in apron["character_outfits"][1] and "pink nipples" in apron["character_outfits"][1]
@@ -864,3 +864,38 @@ def test_evening_relax_sleeping_hug_part_is_duo_only_in_three_outfits() -> None:
     assert "nude" in nude["character_outfits"][1] and "1.6::featureless crotch::" in nude["character_outfits"][2]
     assert all(t in nude["negative_prompt"] for t in ("2::pussy::", "1.8::anus::", "1.8::clitoris::", "pubic hair"))
     assert "legs intertwined" in nude["prompt_tags"]
+
+
+
+# ---- お出かけの支度(outing_prep) ----
+
+
+def test_outing_prep_runs_from_waking_up_to_leaving() -> None:
+    pair = [{"id": 1, "name": "あいり"}, {"id": 2, "name": "りこ"}]
+    scenes = build_collection(pair, CollectionOptions(kind="outing_prep"))["scenes"]
+    # 1人の場面 13 x 2人 + 2人で1コマの場面 9
+    assert len(scenes) == 13 * 2 + 9
+    pick = lambda key: build_collection(pair, CollectionOptions(kind="outing_prep", poses=[key]))["scenes"]  # noqa: E731
+    # 朝はパジャマ・部屋着、服選びは下着、出かけるのはキャラの順のお出かけ服。胸は出さない
+    wake = pick("duo_wake")
+    assert len(wake) == 1 and wake[0]["character_ids"] == [1, 2] and wake[0]["panel_size"] == "landscape"
+    assert "pink pajamas" in wake[0]["character_outfits"][1] and "oversized grey t-shirt" in wake[0]["character_outfits"][2]
+    assert "still sleeping" in wake[0]["character_actions"][2]
+    change = pick("change")[0]
+    assert "white lace bra" in change["character_outfits"][1] and "nipples" in change["negative_prompt"]
+    go = pick("duo_go")[0]
+    assert "beige trench coat" in go["character_outfits"][1] and "black leather jacket" in go["character_outfits"][2]
+    assert "walking arm in arm" in go["prompt_tags"]
+    # 朝ごはんは横から向かい合わせ、テーブル越しの脚を打ち消す
+    assert "legs under table" in pick("duo_breakfast")[0]["negative_prompt"]
+    # トイレは座った体勢だけ。排泄・下着を下ろした姿は打ち消し、トイレットペーパーは場所に入れない
+    for key in ("toilet_front", "toilet_side", "toilet_phone"):
+        for scene in pick(key):
+            assert "sitting on toilet" in scene["character_actions"][scene["character_ids"][0]]
+            assert all(t in scene["negative_prompt"] for t in ("peeing", "urine", "feces", "panties around legs", "pants down"))
+            assert "toilet paper" not in scene["prompt_tags"]
+            assert "trench coat" in str(scene["character_outfits"]) or "leather jacket" in str(scene["character_outfits"])
+    knock = pick("knock")[0]
+    assert "closed toilet door" in knock["prompt_tags"] and "open door" in knock["negative_prompt"]
+    # 1人なら一緒の場面は描かない
+    assert len(build_collection(pair[:1], CollectionOptions(kind="outing_prep"))["scenes"]) == 13
