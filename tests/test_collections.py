@@ -432,7 +432,7 @@ def test_scene_books_build_with_nipples() -> None:
     counts = {k: len(build_collection(one, CollectionOptions(kind=k))["scenes"]) for k in SCENE_BOOKS}
     assert counts == {"nude_day": 24, "nude_onsen": 18, "nude_apron": 16, "nude_atelier": 16, "nude_seasons": 12, "nude_strip": 30, "nude_wash": 25,
                       "nude_gravure": 34, "nude_pool": 18, "nude_lounge": 26, "nude_bath": 57,
-                      "nude_afterbath": 71, "evening_relax": 54, "outing_prep": 13}
+                      "nude_afterbath": 71, "evening_relax": 54, "outing_prep": 38}
     apron = build_collection(one, CollectionOptions(kind="nude_apron", poses=["egg"]))["scenes"][0]
     # 裸エプロン: エプロンは打ち消さず、乳首は描く
     assert "naked apron" in apron["character_outfits"][1] and "pink nipples" in apron["character_outfits"][1]
@@ -873,8 +873,8 @@ def test_evening_relax_sleeping_hug_part_is_duo_only_in_three_outfits() -> None:
 def test_outing_prep_runs_from_waking_up_to_leaving() -> None:
     pair = [{"id": 1, "name": "あいり"}, {"id": 2, "name": "りこ"}]
     scenes = build_collection(pair, CollectionOptions(kind="outing_prep"))["scenes"]
-    # 1人の場面 13 x 2人 + 2人で1コマの場面 9
-    assert len(scenes) == 13 * 2 + 9
+    # 1人の場面 38 x 2人 + 2人で1コマの場面 9
+    assert len(scenes) == 38 * 2 + 9
     pick = lambda key: build_collection(pair, CollectionOptions(kind="outing_prep", poses=[key]))["scenes"]  # noqa: E731
     # 朝はパジャマ・部屋着、服選びは下着、出かけるのはキャラの順のお出かけ服。胸は出さない
     wake = pick("duo_wake")
@@ -898,4 +898,47 @@ def test_outing_prep_runs_from_waking_up_to_leaving() -> None:
     knock = pick("knock")[0]
     assert "closed toilet door" in knock["prompt_tags"] and "open door" in knock["negative_prompt"]
     # 1人なら一緒の場面は描かない
-    assert len(build_collection(pair[:1], CollectionOptions(kind="outing_prep"))["scenes"]) == 13
+    assert len(build_collection(pair[:1], CollectionOptions(kind="outing_prep"))["scenes"]) == 38
+
+
+def test_outing_prep_toilet_undress_scenes_keep_the_crotch_featureless() -> None:
+    four = [{"id": i, "name": f"c{i}"} for i in range(1, 5)]
+    toilet = [s for s in build_collection(four, CollectionOptions(kind="outing_prep", themes=["トイレ"]))["scenes"]]
+    undress = [s for s in toilet if "featureless crotch" in str(s["character_outfits"])]
+    # 横から4・後ろ姿4・お尻のアップ3・股の丸み3・便器の中から2・便座の輪1・座った正面と見下ろし(履いたまま以外)6 を4人分
+    assert len(undress) == 23 * 4
+    for scene in undress:
+        negative = scene["negative_prompt"]
+        # 排泄・性器・肛門は描かない
+        assert all(t in negative for t in ("peeing", "urine", "feces", "toilet paper", "1.9::vulva::", "1.8::anus::"))
+        assert "toilet paper" not in scene["prompt_tags"]
+        outfit = next(iter(scene["character_outfits"].values()))
+        # コートは脱いでいる
+        assert "coat" not in outfit and "jacket" not in outfit
+    pick = lambda key: build_collection(four, CollectionOptions(kind="outing_prep", poses=[key]))["scenes"]  # noqa: E731
+    # 服はキャラの順のお出かけ服を下ろした姿(スカート・タイツ・ジーンズ)
+    down = [next(iter(s["character_outfits"].values())) for s in pick("toilet_down_side")]
+    assert "long beige pleated skirt pulled down to thighs" in down[0] and "black tights pulled down to thighs" in down[1]
+    assert "blue jeans pulled down to thighs" in down[2] and "red panties pulled down to thighs" in down[3]
+    # 後ろ姿は振り返りを打ち消す。お尻・股のアップは頭なしの構図
+    assert "1.9::looking back::" in pick("toilet_up_back")[0]["negative_prompt"]
+    assert "out of frame" in pick("toilet_sit_round")[0]["prompt_tags"]
+    assert "round crotch between thighs" in str(pick("toilet_sit_round")[0]["character_outfits"])
+    # 便座の輪は、膝まで下ろしたショーツと太ももを入れ、股を覆うショーツを打ち消す
+    ring = pick("toilet_seat_ring")
+    assert "toilet seat ring" in ring[0]["prompt_tags"] and "out of frame" in ring[0]["prompt_tags"]
+    assert "white lace panties around knees" in str(ring[0]["character_outfits"])
+    assert "blue jeans around knees" in str(ring[2]["character_outfits"])
+    assert "panties on crotch" in ring[0]["negative_prompt"]
+    # 便座に座った正面・見下ろし。手は便座の脇、下の服は足首、ショーツは膝・足首・片足・履いたまま
+    hip = pick("toilet_hip_closed")
+    assert "hands resting on toilet seat beside hips" in hip[0]["character_actions"][1]
+    assert "camera at hip height" in hip[0]["character_actions"][1]
+    assert "white lace panties around knees" in hip[0]["character_outfits"][1]
+    assert "blue jeans around ankles" in hip[2]["character_outfits"][3]
+    assert "white lace panties around ankles" in pick("toilet_above_open")[0]["character_outfits"][1]
+    assert "from above" in pick("toilet_above_open")[0]["character_actions"][1]
+    assert "hanging on one leg" in pick("toilet_hip_oneleg")[0]["character_outfits"][1]
+    worn = pick("toilet_above_worn")[0]
+    assert "wearing white lace panties" in worn["character_outfits"][1] and "featureless crotch" not in worn["character_outfits"][1]
+    assert "1.8::cameltoe::" in worn["negative_prompt"] and "panties pulled down" in worn["negative_prompt"]
