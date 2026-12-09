@@ -432,7 +432,7 @@ def test_scene_books_build_with_nipples() -> None:
     counts = {k: len(build_collection(one, CollectionOptions(kind=k))["scenes"]) for k in SCENE_BOOKS}
     assert counts == {"nude_day": 24, "nude_onsen": 18, "nude_apron": 16, "nude_atelier": 16, "nude_seasons": 12, "nude_strip": 30, "nude_wash": 25,
                       "nude_gravure": 34, "nude_pool": 18, "nude_lounge": 26, "nude_bath": 57,
-                      "nude_afterbath": 71, "evening_relax": 54, "outing_prep": 38}
+                      "nude_afterbath": 71, "evening_relax": 54, "outing_prep": 56}
     apron = build_collection(one, CollectionOptions(kind="nude_apron", poses=["egg"]))["scenes"][0]
     # 裸エプロン: エプロンは打ち消さず、乳首は描く
     assert "naked apron" in apron["character_outfits"][1] and "pink nipples" in apron["character_outfits"][1]
@@ -873,8 +873,8 @@ def test_evening_relax_sleeping_hug_part_is_duo_only_in_three_outfits() -> None:
 def test_outing_prep_runs_from_waking_up_to_leaving() -> None:
     pair = [{"id": 1, "name": "あいり"}, {"id": 2, "name": "りこ"}]
     scenes = build_collection(pair, CollectionOptions(kind="outing_prep"))["scenes"]
-    # 1人の場面 38 x 2人 + 2人で1コマの場面 9
-    assert len(scenes) == 38 * 2 + 9
+    # 1人の場面 46 x 2人 + 2人で1コマの場面 19
+    assert len(scenes) == 46 * 2 + 19
     pick = lambda key: build_collection(pair, CollectionOptions(kind="outing_prep", poses=[key]))["scenes"]  # noqa: E731
     # 朝はパジャマ・部屋着、服選びは下着、出かけるのはキャラの順のお出かけ服。胸は出さない
     wake = pick("duo_wake")
@@ -898,7 +898,7 @@ def test_outing_prep_runs_from_waking_up_to_leaving() -> None:
     knock = pick("knock")[0]
     assert "closed toilet door" in knock["prompt_tags"] and "open door" in knock["negative_prompt"]
     # 1人なら一緒の場面は描かない
-    assert len(build_collection(pair[:1], CollectionOptions(kind="outing_prep"))["scenes"]) == 38
+    assert len(build_collection(pair[:1], CollectionOptions(kind="outing_prep"))["scenes"]) == 56
 
 
 def test_outing_prep_toilet_undress_scenes_keep_the_crotch_featureless() -> None:
@@ -942,3 +942,35 @@ def test_outing_prep_toilet_undress_scenes_keep_the_crotch_featureless() -> None
     worn = pick("toilet_above_worn")[0]
     assert "wearing white lace panties" in worn["character_outfits"][1] and "featureless crotch" not in worn["character_outfits"][1]
     assert "1.8::cameltoe::" in worn["negative_prompt"] and "panties pulled down" in worn["negative_prompt"]
+
+
+def test_outing_prep_walk_escalator_and_inside_skirt_scenes() -> None:
+    four = [{"id": i, "name": f"c{i}"} for i in range(1, 5)]
+    pair = four[:2]
+    pick = lambda key, chars=four: build_collection(chars, CollectionOptions(kind="outing_prep", poses=[key]))["scenes"]  # noqa: E731
+    # 散歩は2人以上なら全員で1コマ、お出かけ服のまま外。1人ならその人だけ
+    walk = pick("walk_avenue", pair)
+    assert len(walk) == 1 and walk[0]["character_ids"] == [1, 2] and "walking arm in arm" in walk[0]["character_actions"][1]
+    assert "beige trench coat" in walk[0]["character_outfits"][1] and "indoors" in walk[0]["negative_prompt"]
+    assert len(pick("walk_avenue", pair[:1])) == 1
+    # 靴を履く後ろ姿は2人目が前屈み、1人目は外で待つ。タイツ越しのショーツ
+    shoes = pick("walk_shoes_peek", pair)[0]
+    assert "bent over" in shoes["character_actions"][2] and "waiting" in shoes["character_actions"][1]
+    assert "black lace panties under black pantyhose" in shoes["character_outfits"][2]
+    assert "1.6::cameltoe::" in shoes["negative_prompt"] and "1.9::vulva::" in shoes["negative_prompt"]
+    # スカートの中は頭なしの構図で、キャラの順の服のスカートとショーツ。ジーンズの服はデニムのスカートにする
+    for key in ("skirt_center", "skirt_closed", "skirt_open", "skirt_rear", "skirt_hem"):
+        scenes = pick(key)
+        assert len(scenes) == 4
+        for scene in scenes:
+            assert "out of frame" in scene["prompt_tags"] and "view from inside skirt" in scene["prompt_tags"]
+            assert all(t in scene["negative_prompt"] for t in ("1.9::vulva::", "1.8::anus::", "see-through panties", "no panties"))
+        outfits = [next(iter(s["character_outfits"].values())) for s in scenes]
+        assert "long beige pleated skirt" in outfits[0] and "white lace panties" in outfits[0]
+        assert "black pantyhose" in outfits[1] and "blue denim long skirt" in outfits[2] and "jeans" not in outfits[2]
+        assert "red plaid skirt" in outfits[3]
+    # 服の名前の差し込みが残らない
+    text = str(build_collection(four, CollectionOptions(kind="outing_prep"))["scenes"])
+    assert not any(slot in text for slot in ("{upskirt_wear}", "{skirt_name}", "{panties_name}", "{legwear}"))
+    assert "photo inset" in pick("skirt_inset")[0]["prompt_tags"]
+    assert "panties visible" in pick("esc_talk", pair)[0]["character_actions"][2]

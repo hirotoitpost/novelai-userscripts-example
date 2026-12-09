@@ -23,9 +23,13 @@
   後半は下着で同じ場面と胸出し・舌出し・よだれ版、股の丸みが見える後ろからの2場面と仰向けの3場面。
   最後に顔・頭の入らないお尻のアップ 5 ポーズ(2人なら並んだ1コマも)と、ショーツを下ろす・片足に掛ける・
   脱ぐ版、脚を開いた featureless の版。2人以上なら、抱き合って眠る4構図を部屋着・下着・裸で)。
-  お出かけの支度(outing_prep。起床 → 洗顔・歯磨き → 朝ごはん → メイク → 着替え → トイレ → お出かけ。胸は出さない。
+  お出かけの支度(outing_prep。起床 → 洗顔・歯磨き → 朝ごはん → メイク → 着替え → トイレ → お出かけ → 散歩 →
+  エスカレーター → スカートの中。胸は出さない。
   トイレは服を着て座る体勢と、服を下ろす → 座りかける → 立ち上がる → 服を上げるを横から・後ろから・お尻のアップ・
-  股の丸み・便器の中から・便座に座ったところを腰の高さから正面と上から見下ろして描く。排泄・性器は描かない。2人なら一緒に支度する場面も)。
+  股の丸み・便器の中から・便座に座ったところを腰の高さから正面と上から見下ろして描く。散歩は外を歩く8場面と玄関で
+  靴を履く後ろ姿(タイツ越しのショーツ)、エスカレーターは下の段から見上げる・スカートの中・股の丸み、スカートの中は
+  頭なしでショーツを真ん中に・足を閉じる/開く・お尻側・裾の外がちらっと見える・全身の差し込み。排泄・性器は描かない。
+  2人なら一緒に支度する場面も)。
 
 描いてはいけないもの(乳首・乳輪・性器・cameltoe など)はネガティブで必ず打ち消す。ヌードは乳首・性器を描かない
 featureless の絵で、湯気・モザイクで隠さない(はだかの一日だけは乳首を描く)。成人キャラ専用(年齢を入れた 18 歳以上のキャラだけ。呼び出し側で確かめる)。
@@ -2380,7 +2384,7 @@ def _toilet_wear(top: str, shoes: str, bottom: str, panties: str, tights: str = 
 
 OUTING_WARDROBES: tuple[dict[str, str], ...] = tuple({**after, _OUT_WEAR: wear, **toilet} for after, (wear, toilet) in zip(
     AFTER_WARDROBES, (
-        ("1.5::beige trench coat::, white turtleneck sweater, 1.4::long pleated skirt::, brown ankle boots, small shoulder bag",
+        ("1.5::beige trench coat::, white turtleneck sweater, 1.4::long beige pleated skirt::, brown ankle boots, small shoulder bag",
          _toilet_wear("white turtleneck sweater", "brown ankle boots", "long beige pleated skirt", "white lace panties")),
         ("1.5::black leather jacket::, grey hoodie, 1.4::black pleated mini skirt::, black tights, white sneakers",
          _toilet_wear("grey hoodie", "white sneakers", "black pleated mini skirt", "black lace panties", "black tights")),
@@ -2390,6 +2394,23 @@ OUTING_WARDROBES: tuple[dict[str, str], ...] = tuple({**after, _OUT_WEAR: wear, 
         ("1.5::white down jacket::, red turtleneck, 1.4::red plaid skirt::, black tights, brown boots",
          _toilet_wear("red turtleneck", "brown boots", "red plaid skirt", "red panties", "black tights")),
     )))
+# 散歩・エスカレーター・スカートの中(3385〜3470)で、スカートの中が見える場面の服。ジーンズの服(3人目)はスカートの中を
+# 描けないので、この場面だけデニムのロングスカートにする。{skirt_name}・{panties_name} は動作のタグの中にも入れられるよう
+# 服の名前だけ、{legwear} はタイツ(なければ空)。
+_OUT_UPSKIRT_WEAR, _OUT_SKIRT, _OUT_PANTIES, _OUT_LEGWEAR = "{upskirt_wear}", "{skirt_name}", "{panties_name}", "{legwear}"
+_OUTING_UPSKIRT: tuple[dict[str, str], ...] = (
+    {_OUT_UPSKIRT_WEAR: "1.5::beige trench coat::, white turtleneck sweater, 1.5::long beige pleated skirt::, brown ankle boots, "
+                        "small shoulder bag",
+     _OUT_SKIRT: "long beige pleated skirt", _OUT_PANTIES: "white lace panties", _OUT_LEGWEAR: ""},
+    {_OUT_UPSKIRT_WEAR: "1.5::black leather jacket::, grey hoodie, 1.4::black pleated mini skirt::, white sneakers",
+     _OUT_SKIRT: "black pleated mini skirt", _OUT_PANTIES: "black lace panties under black pantyhose",
+     _OUT_LEGWEAR: "1.6::black pantyhose::"},
+    {_OUT_UPSKIRT_WEAR: "1.5::navy duffle coat::, cream cable-knit sweater, 1.5::blue denim long skirt::, white sneakers, tote bag",
+     _OUT_SKIRT: "blue denim long skirt", _OUT_PANTIES: "lavender panties", _OUT_LEGWEAR: ""},
+    {_OUT_UPSKIRT_WEAR: "1.5::white down jacket::, red turtleneck, 1.4::red plaid skirt::, brown boots",
+     _OUT_SKIRT: "red plaid skirt", _OUT_PANTIES: "red panties under black pantyhose", _OUT_LEGWEAR: "1.6::black pantyhose::"},
+)
+OUTING_WARDROBES = tuple({**w, **extra} for w, extra in zip(OUTING_WARDROBES, _OUTING_UPSKIRT))
 OUTING_BED = "bedroom, on bed, white sheets, pillows, morning, sunlight through curtains, alarm clock on nightstand"
 OUTING_WASH = "bathroom, washbasin, mirror, morning light, bright"
 OUTING_TABLE = "dining room, kitchen, morning, sunlight through window, toast, fried eggs, salad, coffee mugs, orange juice"
@@ -2537,7 +2558,7 @@ _OUT_UNDRESS_SCENES += tuple(
     for key, label, legs, dressed, crotch, negative, line in _OUT_SEATED)
 
 
-OUTING_PARTS = ("起床", "洗顔・歯磨き", "朝ごはん", "メイク", "着替え", "トイレ", "お出かけ")
+OUTING_PARTS = ("起床", "洗顔・歯磨き", "朝ごはん", "メイク", "着替え", "トイレ", "お出かけ", "散歩", "エスカレーター", "スカートの中")
 OUTING_SCENES: tuple[DayScene, ...] = (
     DayScene("wake", "伸びをして起きる", "起床", OUTING_BED, "full body, from above",
              "1.5::sitting up in bed::, 1.5::stretching arms up::, yawning, eyes half-closed, messy hair", "ふぁ……朝かぁ",
@@ -2626,6 +2647,114 @@ OUTING_SCENES: tuple[DayScene, ...] = (
              group=("gentle smile, looking at sister", "1.4::pointing ahead::, excited, grin, looking ahead")),
 )
 
+# 散歩(3385〜3398)。2人以上なら全員で1コマ(動作はキャラの順)、1人ならその人だけ。最後は玄関で靴を履くところを
+# 下から後ろ姿で(タイツ越しのショーツ。2人なら1人目が先に外で待つ)。
+_WALK_NEG = _join(_OUT_NEG, "indoors, kiss, holding hands with extra arm, sign text")
+_PEEK_NEG = _join(_OUT_NEG, GRAVURE_CROTCH_NEGATIVE, "see-through panties, no panties")
+_PEEK = f"{_OUT_UPSKIRT_WEAR}, 1.5::{_OUT_PANTIES}::, {_OUT_LEGWEAR}"
+_SHOES_PEEK = ("1.7::from behind::, 1.6::from below::, 1.5::low angle::, 1.6::bent over::, 1.6::putting on shoes::, hand on shoe, "
+               "1.5::skirt lifted by bending::, 1.5::pantyshot::, 1.4::ass focus::, 1.3::looking back over shoulder::, grin")
+OUTING_SCENES += tuple(
+    DayScene(key, label, "散歩", stage, framing, solo, line, dressed=_OUT_WEAR, chest=False, negative=_WALK_NEG,
+             group=group, layout=layout)
+    for key, label, stage, framing, solo, group, layout, line in (
+        ("walk_door", "鍵を閉めて出発", "apartment entrance, front door open, outside corridor, morning light", "full body, from front",
+         "1.5::locking door with key::, looking at door, gentle smile",
+         ("1.5::locking door with key::, looking at door, gentle smile",
+          "1.5::waiting outside::, hands in pockets, grin, looking at sister"), "", "よし、行こっか"),
+        ("walk_street", "住宅街を歩く", "outdoors, residential street, sunny winter morning, blue sky, bare trees, houses",
+         "full body, from front", "1.5::walking::, gentle smile, looking at viewer",
+         ("1.5::walking::, gentle smile, looking at sister", "1.5::walking::, grin, talking, looking at sister"), "", "いい天気〜"),
+        ("walk_avenue", "並木道を腕を組んで", "outdoors, tree-lined avenue, ginkgo trees, sunny winter day, blue sky",
+         "full body, from side", "1.5::walking::, happy smile, looking up at trees",
+         ("1.5::walking arm in arm::, happy smile", "1.5::walking arm in arm::, leaning on sister, grin"), "", "イチョウ、きれい"),
+        ("walk_park", "公園の池", "outdoors, park, pond, ducks, walking path, winter sunlight", "full body, from front",
+         "1.5::pointing at ducks::, excited, open mouth",
+         ("1.4::walking::, smile, looking at sister", "1.5::pointing at ducks::, excited, open mouth"), "", "見て、アヒル!"),
+        ("walk_shopping", "ウィンドウショッピング", "outdoors, shopping street, shop windows, winter decorations, daytime",
+         "cowboy shot, from side", "1.5::window shopping::, looking at shop window, hand on glass",
+         ("1.5::window shopping::, looking at shop window, hand on glass",
+          "1.5::window shopping::, pointing at shop window, excited"), "", "あのコート、かわいい"),
+        ("walk_crossing", "横断歩道", "outdoors, city crosswalk, zebra crossing, buildings, sunny day", "full body, from front",
+         "1.5::crossing the street::, walking, peace sign, smile",
+         ("1.5::crossing the street::, walking, gentle smile", "1.5::crossing the street::, skipping, peace sign"), "", "青だよ、急ご"),
+        ("walk_coffee", "持ち帰りのコーヒー", "outdoors, street, cafe storefront, sunny winter day", "cowboy shot, from front",
+         "1.5::holding takeout coffee cup::, sipping, smile",
+         ("1.5::holding takeout coffee cup::, sipping, smile",
+          "1.5::holding takeout coffee cup::, blowing on hot drink, steam from cup"), "", "あったか〜"),
+        ("walk_bench", "公園のベンチでひと休み", "outdoors, park bench, park, winter trees, afternoon sunlight", "full body, from front",
+         "1.5::sitting on bench::, holding coffee cup, relaxed smile",
+         ("1.5::sitting on bench::, holding coffee cup, relaxed smile",
+          "1.5::sitting on bench::, leaning head on sister's shoulder, eyes closed, content"), "", "ちょっと休憩"),
+    )) + (
+    DayScene("walk_shoes_peek", "玄関で靴を履く(下から後ろ姿)", "散歩",
+             "apartment entrance, genkan, shoe rack, 1.4::open front door::, bright morning light outside, entrance step",
+             "full body", _SHOES_PEEK, "ちょっと待ってー", dressed=_PEEK, chest=False, negative=_PEEK_NEG,
+             group=("1.5::standing outside the open door::, 1.4::in the background::, looking back at sister, waiting, "
+                    "gentle smile, small figure", _SHOES_PEEK),
+             layout="1.4::one girl waiting outside the open door in the background::"),
+)
+
+# エスカレーター(3399〜3408)。下の段から見上げる。2人以上なら話している全員を1コマ(2人目のスカートの中が見える)。
+# 1人ずつのスカートの中と、真下から股の丸み(ショーツは履いたまま)。
+_ESC = "shopping mall, 1.5::escalator::, escalator steps, handrail, bright mall lights, indoors"
+_ESC_UP = "1.7::from below::, 1.6::low angle::, 1.5::view from lower step::, looking up"
+_ESC_NEG = _join(_PEEK_NEG, "outdoors")
+OUTING_SCENES += (
+    DayScene("esc_talk", "下の段から見上げる", "エスカレーター", _ESC, f"full body, {_ESC_UP}, 1.4::from behind::",
+             "1.5::standing on escalator::, talking, grin, 1.6::upskirt::, 1.6::panties visible::", "それでね〜",
+             dressed=_PEEK, chest=False, negative=_ESC_NEG,
+             group=("1.5::standing on escalator::, hand on handrail, talking, gentle smile, looking at sister",
+                    "1.5::standing on escalator::, talking, grin, looking at sister, 1.6::upskirt::, "
+                    "1.6::panties visible::")),
+    DayScene("esc_upskirt", "スカートの中を見上げる", "エスカレーター", _ESC, _ESC_UP,
+             "1.5::standing on escalator::, 1.7::upskirt::, inside skirt, thighs, looking ahead, talking", "……ん?",
+             dressed=f"{_PEEK}, 1.7::view from under {_OUT_SKIRT}::, 1.6::{_OUT_PANTIES} visible::", chest=False,
+             negative=_ESC_NEG),
+    DayScene("esc_crotch", "股下の丸みを見上げる", "エスカレーター", _ESC,
+             "1.7::from directly below::, 1.6::crotch focus::, 1.5::close-up::, thighs",
+             "1.5::panties between thighs::, 1.6::upskirt::, standing on escalator", "……",
+             dressed=f"{_PEEK}, 1.6::round crotch of {_OUT_PANTIES}::", chest=False, negative=_ESC_NEG),
+)
+
+# スカートの中(3409〜3470)。頭なしの構図で、スカートの中の下半身だけ。真下から見上げて、ショーツを真ん中に大きく
+# (3443。股の丸みが2つに分かれて見えるのはこのままでよい)、足を閉じる・開く、お尻側、床近くから裾の外の景色が
+# ちらっと見える構図。最後はスカートの中のアップに全身を差し込んだ1枚(サンプルの photo inset の書き方。3449)。
+_SKIRT_IN = "1.8::view from inside skirt::, 1.7::from directly below::, 1.7::upskirt::, 1.6::out of frame::"
+_SKIRT_NEG = _join(GRAVURE_CROTCH_NEGATIVE, "see-through panties, nude, no panties, 1.7::shoes::, boots, feet, text, sign, "
+                                            "upper body, breasts")
+OUTING_SCENES += tuple(
+    DayScene(key, label, "スカートの中", "", framing, action, "", dressed=f"{_OUT_LEGWEAR}, {dressed}", chest=False,
+             negative=_join(_SKIRT_NEG, negative))
+    for key, label, framing, action, dressed, negative in (
+        ("skirt_center", "ショーツを真ん中に大きく", f"1.8::extreme close-up::, {_SKIRT_IN}",
+         "standing, fabric hanging down, soft light through skirt",
+         f"1.7::{_OUT_PANTIES} fill the center::, 1.6::round crotch of panties::, 1.6::huge thighs on both sides::, "
+         f"1.5::{_OUT_SKIRT} above and around::", ""),
+        ("skirt_closed", "足を閉じる", f"{_SKIRT_IN}, 1.5::lower body only::",
+         "1.6::legs together::, 1.5::thighs together::, standing, dim warm light through skirt fabric",
+         f"1.7::{_OUT_SKIRT} forming a dome around the view::, 1.6::pleats framing the view::, 1.6::{_OUT_PANTIES}::, "
+         "1.5::crotch of panties::, 1.5::thighs::", "1.5::legs apart::"),
+        ("skirt_open", "足を開く", f"{_SKIRT_IN}, 1.5::lower body only::",
+         "1.6::legs apart::, 1.5::thighs apart::, standing, feet apart, dim warm light through skirt fabric",
+         f"1.7::{_OUT_SKIRT} forming a dome around the view::, 1.6::pleats framing the view::, 1.6::{_OUT_PANTIES}::, "
+         "1.5::crotch of panties::, 1.5::thighs::", "1.5::legs together::"),
+        ("skirt_rear", "お尻側", f"{_SKIRT_IN}, 1.7::from behind::, 1.5::lower body only::",
+         "standing, fabric hanging down naturally, floor visible beyond hem",
+         f"1.6::{_OUT_SKIRT} draping down around the view::, 1.7::ass focus::, 1.6::buttocks::, 1.6::{_OUT_PANTIES}::, "
+         "1.5::back of thighs::", "from front, front view, navel, crotch focus, 1.4::huge ass::"),
+        ("skirt_hem", "裾の外の景色がちらっと見える", f"{_SKIRT_IN}, 1.4::medium shot::",
+         "standing, 1.3::legs slightly apart::, fabric hanging down",
+         f"1.8::{_OUT_PANTIES} crotch in the center of the image::, 1.7::round crotch of panties::, 1.5::inner thighs::, "
+         f"1.6::{_OUT_SKIRT} hem visible around the edges::, 1.5::glimpse of shopping mall outside the skirt hem::, "
+         "1.5::lower abdomen above the panties::, 1.5::thighs below the panties::", "from side, from behind, starburst"),
+    )) + (
+    DayScene("skirt_inset", "スカートの中と全身(差し込み)", "スカートの中", "simple background, white background",
+             "1.4::photo inset::, 1.4::reference inset::, 1.3::multiple views::, 1.4::close-up::, crotch, 1.4::from below::",
+             "1.4::upskirt::, 1.3::pantyshot::, thighs, standing, full body, holding phone, looking at phone", "",
+             dressed=f"{_PEEK}, lace", chest=False, negative=_SKIRT_NEG.replace(", upper body, breasts", "")),
+)
+
 
 @dataclass(frozen=True)
 class SceneBook:
@@ -2671,7 +2800,8 @@ SCENE_BOOKS: dict[str, SceneBook] = {
     "outing_prep": SceneBook(OUTING_PARTS, OUTING_SCENES,
                              "{names}がお出かけの支度をする朝。起きて、顔を洗って歯を磨き、朝ごはん・メイク・着替え・トイレを"
                              "済ませて出発する。2人以上なら一緒に支度する場面もある。胸は出さない。トイレは服を下ろして座り、立って"
-                             "服を上げるまでを横から・後ろから・便器の中から描く。排泄・性器は描かない。性的な行為はなし。", OUTING_WARDROBES),
+                             "服を上げるまでを横から・後ろから・便器の中から描く。そのあと外を散歩し、エスカレーターでは下の段から見上げ、"
+                             "スカートの中(ショーツ)も描く。排泄・性器は描かない。性的な行為はなし。", OUTING_WARDROBES),
 }
 
 
