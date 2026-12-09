@@ -30,6 +30,9 @@
   靴を履く後ろ姿(タイツ越しのショーツ)、エスカレーターは下の段から見上げる・スカートの中・股の丸み、スカートの中は
   頭なしでショーツを真ん中に・足を閉じる/開く・お尻側・裾の外がちらっと見える・全身の差し込み。排泄・性器は描かない。
   2人なら一緒に支度する場面も)。
+  魅力的なポーズ(charm_poses。いろいろな場所で服を着たポーズ 10 場面(2人以上なら全員で1コマ)と、ベッドで
+  ルームウェア・下着の胸を見せる・乳首をつまんで引っ張る・仰向けで脚を開く・脚を上げる・お尻を突き出す・うつ伏せを
+  足の方から・足を外してお尻を大きく・振り返らず脚を開く・腰を少し上げて股の丸み。股はショーツ越しの丸みだけ)。
 
 描いてはいけないもの(乳首・乳輪・性器・cameltoe など)はネガティブで必ず打ち消す。ヌードは乳首・性器を描かない
 featureless の絵で、湯気・モザイクで隠さない(はだかの一日だけは乳首を描く)。成人キャラ専用(年齢を入れた 18 歳以上のキャラだけ。呼び出し側で確かめる)。
@@ -46,7 +49,7 @@ from . import vocabulary as vocab
 
 Kind = Literal["lingerie", "swimsuit", "tease_lingerie", "tease_swimsuit", "nude", "nude2", "nude_day",
                "nude_onsen", "nude_apron", "nude_atelier", "nude_seasons", "nude_strip", "nude_wash", "nude_gravure", "nude_pool",
-               "nude_lounge", "nude_bath", "nude_afterbath", "evening_relax", "outing_prep"]
+               "nude_lounge", "nude_bath", "nude_afterbath", "evening_relax", "outing_prep", "charm_poses"]
 
 KINDS: dict[str, str] = {
     "lingerie": "下着コレクション",
@@ -69,6 +72,7 @@ KINDS: dict[str, str] = {
     "nude_afterbath": "お風呂上がり",
     "evening_relax": "お風呂上がりのまったり時間",
     "outing_prep": "お出かけの支度",
+    "charm_poses": "魅力的なポーズ",
 }
 
 # 場所(作画タグ)
@@ -2756,6 +2760,159 @@ OUTING_SCENES += tuple(
 )
 
 
+# ---- 魅力的なポーズ(charm_poses。柚木あいり・りこ姉妹 2026-12-10 の 3453〜 から作った) ----
+#
+# 前半はいろいろな場所(カフェ・ビーチ・桜・夜景・ソファ・紅葉・雨・プール・スタジオ・花火)で服を着たポーズ。
+# 2人以上なら全員で1コマ(動作はキャラの順)。服は場所ごとに2着あり、キャラの順に交互に着る({charm_<場所>})。
+# 後半はベッドで、ルームウェア・下着の胸を見せる → 乳首をつまむ → 仰向けで脚を開く・上げる → お尻を突き出す →
+# うつ伏せ。乳首はキャラごとの形で描き、股はショーツ越しの丸みだけ(性器・肛門・cameltoe は打ち消す)。
+# うまくいかなかったもの: 仰向けの脚の開きは強く書かないと膝立ちになり、脚を抱えると横から余分な手が出た
+# (lying on back・hands holding back of own thighs を強くし、extra hands・kneeling を打ち消す)。黒いショーツで脚を上げると
+# ボディスーツに見えた(bodysuit・leotard を打ち消す)。うつ伏せで膝から下を上げる構図は描けなかったので入れていない。
+_CHARM_PLACES = (
+    ("cafe", "カフェのテラスで頬杖", "outdoors, cafe terrace, autumn, warm afternoon light, bokeh", "cowboy shot, from front",
+     "1.5::sitting with legs crossed::, chin resting on hand, elbow on table, gentle smile, looking at viewer",
+     "1.5::leaning forward on table::, hands cupping cheeks, wink, playful grin, looking at viewer",
+     "cream knit sweater, brown long skirt", "off-shoulder white blouse, denim shorts", "いい天気だね"),
+    ("beach", "ビーチで", "outdoors, beach, ocean, blue sky, summer, sunlight, sparkling water", "full body, from front",
+     "1.5::hand on hat::, contrapposto, hip shift, gentle smile, wind blowing hair, looking at viewer",
+     "1.5::arms raised behind head::, stretching, grin, looking at viewer, one knee bent",
+     "white bikini, sun hat, white beach cover-up", "black bikini, side-tie bikini", "海だー!"),
+    ("sakura", "桜の下で振り返る", "outdoors, cherry blossoms, petals falling, spring, riverside, soft light",
+     "upper body, from side, looking back",
+     "1.5::looking back over shoulder::, tucking hair behind ear, soft smile",
+     "1.5::reaching up to a cherry branch::, on tiptoes, happy smile",
+     "light pink cardigan, white blouse, long skirt", "pastel blue spring dress", "きれい……"),
+    ("night", "夜景の屋上", "outdoors, city at night, neon lights, rooftop, city lights bokeh", "cowboy shot, from front",
+     "1.5::leaning against railing::, elbows on railing behind her, confident smile, looking at viewer",
+     "1.5::hand on hip::, peace sign near eye, wink, tongue out slightly",
+     "black off-shoulder evening dress, earrings", "red bodycon dress", "今夜は特別"),
+    ("sofa", "ソファでくつろぐ", "living room, sofa, cushions, warm lamp light, evening", "full body, from front",
+     "1.5::lying on sofa on side::, head propped on hand, relaxed smile, looking at viewer, legs together",
+     "1.5::sitting on armrest::, legs crossed, holding wine glass, smirk",
+     "oversized white shirt, bare legs", "grey oversized hoodie, short shorts", "おつかれさま"),
+    ("autumn", "紅葉の公園", "outdoors, park, autumn leaves, red maple, golden light", "full body, from front",
+     "1.5::throwing autumn leaves into the air::, laughing, eyes closed",
+     "1.5::twirling::, skirt flare, arms out, happy smile, looking at viewer",
+     "camel coat, white turtleneck, long plaid skirt, boots", "burgundy cardigan, black pleated skirt, black thighhighs, loafers",
+     "えいっ"),
+    ("rain", "雨の夜道で相合傘", "outdoors, rainy street, umbrella, wet pavement reflections, evening, streetlights",
+     "full body, from front",
+     "1.5::holding clear umbrella::, gentle smile, looking at viewer",
+     "1.5::hugging sister's arm::, leaning close, cheek on shoulder, content smile, looking at viewer",
+     "beige trench coat, long skirt", "navy raincoat, yellow rain boots, mini skirt", "濡れちゃうよ"),
+    ("pool", "プールサイド", "outdoors, poolside, sun loungers, palm trees, summer afternoon", "full body, from side",
+     "1.5::sitting on pool edge::, legs in water, leaning back on hands, face turned to viewer, smile",
+     "1.5::lying on sun lounger::, sunglasses on head, one knee up, peace sign",
+     "white one-piece swimsuit", "red bikini", "冷たくて気持ちいい"),
+    ("studio", "撮影スタジオ", "studio, white background, photo shoot, studio lighting", "full body, from front",
+     "1.5::fashion pose::, hand on waist, one leg forward, elegant, looking at viewer",
+     "1.5::arms crossed::, cool expression, looking at viewer",
+     "black blazer, white shirt, black pencil skirt, high heels", "white blazer, black crop top, white wide-leg pants, sneakers",
+     "こんな感じ?"),
+    ("fireworks", "花火と浴衣(振り返り)", "outdoors, summer festival, fireworks in night sky, paper lanterns",
+     "upper body, from behind, looking back",
+     "1.5::looking back over shoulder::, hair up, nape, gentle smile, holding uchiwa fan",
+     "1.5::looking back over shoulder::, holding candy apple, grin, wink",
+     "navy yukata with white flower pattern, obi", "pink yukata with goldfish pattern, obi", "花火、始まったよ"),
+)
+_CHARM_SWIM = ("beach", "pool")
+# 胸を見せるルームウェア(キャラの順)。パジャマは前を開き、Tシャツはめくり上げる
+_CHARM_SHOW = "{charm_show}"
+_CHARM_SHOWS = (
+    "1.6::pink pajama shirt unbuttoned::, open shirt, 1.6::opening pajama shirt with both hands::, pajama pants",
+    "1.6::oversized grey t-shirt lifted above breasts::, shirt lift, 1.6::lifting shirt with both hands::, black dolphin shorts",
+    "1.6::pastel blue pajama shirt unbuttoned::, open shirt, 1.6::opening pajama shirt with both hands::, pajama pants",
+    "1.6::oversized white t-shirt lifted above breasts::, shirt lift, 1.6::lifting shirt with both hands::, grey dolphin shorts",
+)
+CHARM_WARDROBES: tuple[dict[str, str], ...] = tuple(
+    {**after, _CHARM_SHOW: show, **{f"{{charm_{p[0]}}}": p[6 + i % 2] for p in _CHARM_PLACES}}
+    for i, (after, show) in enumerate(zip(AFTER_WARDROBES, _CHARM_SHOWS)))
+
+CHARM_PARTS = ("いろいろな場所", "胸を見せる", "仰向けで脚を開く", "お尻を突き出す", "うつ伏せ")
+CHARM_BED = "bedroom, on bed, white sheets, pillows, soft evening lamp light"
+_CH_NEG = "nipples, nude, see-through, kiss, extra arms, extra legs, text, logo"
+_CH_UW_NEG = _join(GRAVURE_CROTCH_NEGATIVE, "see-through panties, no panties, extra hands, extra legs, towel, steam, text, logo")
+_CH_BRA_DOWN = "1.5::bra pulled down under breasts::, 1.6::bare breasts::, nipples"
+_CH_LIE_NEG = _join(_CH_UW_NEG, "2::bodysuit::, leotard, one-piece swimsuit, kneeling, sitting")
+_CH_REAR_NEG = _join(_CH_UW_NEG, "from front")
+_CH_PRONE = "1.8::lying on stomach::, 1.7::from behind::, hugging pillow, thighs, panties"
+_CH_AWAY = ("1.7::back of head::, 1.6::facing away::, face down, head on pillow, hair spread over back, "
+            "1.7::spread legs::, 1.6::legs apart::, 1.6::feet out of frame::")
+_CH_AWAY_NEG = _join(_CH_REAR_NEG, "2::looking back::, 1.8::looking at viewer::, 1.7::face::, eyes, profile, turning head, "
+                                   "1.6::feet::, soles, toes, all fours, legs together")
+CHARM_SCENES: tuple[DayScene, ...] = tuple(
+    DayScene(key, label, "いろいろな場所", stage, framing, a, line, dressed=f"{{charm_{key}}}", chest=False,
+             negative=_join(_CH_NEG, GRAVURE_CROTCH_NEGATIVE) if key in _CHARM_SWIM else _CH_NEG, group=(a, r))
+    for key, label, stage, framing, a, r, _wa, _wr, line in _CHARM_PLACES
+) + (
+    DayScene("show", "ルームウェアで胸を見せる", "胸を見せる", CHARM_BED, "cowboy shot, from front",
+             "1.5::sitting on bed::, showing breasts, bare breasts, nipples, seductive smile, blush, looking at viewer",
+             "……見る?", dressed=_CHARM_SHOW, negative=_join(_CH_UW_NEG, _EV_OFF_NEG)),
+    DayScene("pinch", "乳首をつまんで引っ張る", "胸を見せる", CHARM_BED, "upper body, from front",
+             _join(SELF_PINCH, "1.7::pulling own nipples outward::, both hands on breasts, blush, half-closed eyes, open mouth, "
+                               "looking at viewer", _CH_BRA_DOWN), "んっ……", dressed=_AF_BRA,
+             negative=_join(_CH_UW_NEG, _EV_OFF_NEG)),
+    DayScene("pinch_tongue", "乳首をつまんで舌を出す", "胸を見せる", CHARM_BED, "upper body, from front",
+             _join(SELF_PINCH, "1.7::pulling own nipples outward::, both hands on breasts", _TONGUE, "teasing, blush, "
+                               "looking at viewer", _CH_BRA_DOWN), "べーっ", dressed=_AF_BRA,
+             negative=_join(_CH_UW_NEG, _EV_OFF_NEG)),
+    DayScene("duo_pinch", "並んで乳首をつまむ", "胸を見せる", CHARM_BED, "cowboy shot, from front",
+             _join(SELF_PINCH, _CH_BRA_DOWN), "ふふっ", dressed=_AF_BRA, negative=_join(_CH_UW_NEG, _EV_OFF_NEG, "groping"),
+             group_only=True, layout="1.5::sitting side by side on bed::",
+             group=(_join(SELF_PINCH, "pulling nipples, blush, half-closed eyes, looking at viewer", _CH_BRA_DOWN),
+                    _join(SELF_PINCH, "pulling nipples, tongue out, wink, looking at viewer", _CH_BRA_DOWN))),
+    DayScene("spread", "仰向けで脚を開く", "仰向けで脚を開く", CHARM_BED, "full body, 1.6::from above::",
+             _join("1.8::lying on back::, 1.6::spread legs::, 1.5::knees bent outward::, arms above head, hair spread on pillow, "
+                   "blush, looking at viewer", _CH_BRA_DOWN), "ごろーん", dressed=_AF_BRA, negative=_CH_LIE_NEG),
+    DayScene("legs_up_hold", "脚を上げて太ももを抱える", "仰向けで脚を開く", CHARM_BED, "full body, from front",
+             _join("1.6::lying on back::, 1.7::legs up::, 1.6::hands holding back of own thighs::, 1.5::crotch focus::, "
+                   f"{_EV_BULGE}, blush, looking at viewer", _CH_BRA_DOWN), "この格好、恥ずかしい……",
+             dressed=_AF_BRA, negative=_join(_CH_LIE_NEG, "disembodied hands")),
+    DayScene("legs_up_spread", "脚を上げて開く", "仰向けで脚を開く", CHARM_BED, "full body, from front",
+             _join("1.6::lying on back::, 1.7::legs up::, 1.6::spread legs in the air::, 1.5::crotch focus::, "
+                   f"{_EV_BULGE}, navel, grin, looking at viewer", _CH_BRA_DOWN), "ほら、見て",
+             dressed=_AF_BRA, negative=_CH_LIE_NEG),
+    DayScene("top_down", "顔を枕に埋めてお尻を上げる", "お尻を突き出す", CHARM_BED, "full body, from behind",
+             "1.7::top-down bottom-up::, 1.6::ass up::, face down on pillow, 1.5::ass focus::, looking back over shoulder, blush",
+             "ん〜……", dressed=_AF_BRA, chest=False, negative=_CH_REAR_NEG),
+    DayScene("fours", "四つん這いでお尻を突き出す", "お尻を突き出す", CHARM_BED, "full body, from behind",
+             "1.7::all fours::, 1.6::ass up::, arched back, 1.5::ass focus::, looking back over shoulder, smug grin",
+             "どう?", dressed=_AF_BRA, chest=False, negative=_CH_REAR_NEG),
+    DayScene("duo_fours", "並んで四つん這い", "お尻を突き出す", CHARM_BED, "full body, from behind",
+             "1.6::all fours::, ass up, 1.5::ass focus::, looking back over shoulder", "せーの", dressed=_AF_BRA, chest=False,
+             negative=_join(_CH_REAR_NEG, "kiss"), group_only=True, layout="1.5::side by side on bed::",
+             group=("1.6::all fours::, ass up, 1.5::ass focus::, looking back over shoulder, blush",
+                    "1.6::all fours::, ass up, 1.5::ass focus::, looking back over shoulder, grin")),
+) + tuple(
+    DayScene(key, label, "うつ伏せ", CHARM_BED, framing, action, line, dressed=_AF_BRA, chest=False,
+             negative=negative, group_only=duo, layout="1.5::lying side by side on stomach::" if duo else "",
+             group=(action,) if duo else ())
+    for key, label, framing, action, line, negative, duo in (
+        ("prone_feet", "うつ伏せを足の方から", "full body, 1.4::from below::, low angle",
+         _join(_CH_PRONE, "1.6::view from feet::, 1.5::foreshortening::, 1.6::ass focus::, soles of feet in foreground, "
+                          "legs together, looking back over shoulder, blush"),
+         "ん? なあに", _join(_CH_REAR_NEG, "all fours, kneeling, ass up, 1.4::from above::"), False),
+        ("prone_close", "うつ伏せのお尻を大きく(足は外す)", "from behind, low angle",
+         _join(_CH_PRONE, "1.7::ass focus::, 1.6::close-up on ass::, 1.5::feet out of frame::, back, "
+                          "looking back over shoulder, blush"),
+         "近いってば", _join(_CH_REAR_NEG, "1.6::feet::, 1.6::soles::, toes, all fours, kneeling, ass up"), False),
+        ("prone_away", "うつ伏せで脚を開く(後頭部だけ)", "from behind, low angle",
+         _join(_CH_PRONE, "1.7::ass focus::", _CH_AWAY), "", _join(_CH_AWAY_NEG, "kneeling, ass up"), False),
+        ("prone_hips", "腰を少し上げて股の丸み(後頭部だけ)", "from behind, low angle",
+         _join(_CH_PRONE, "1.6::hips slightly raised::, 1.6::ass slightly up::, 1.5::arched back::, 1.5::sticking out ass::, "
+                          "1.6::round crotch of panties visible between thighs::, chest on bed, 1.7::ass focus::", _CH_AWAY),
+         "", _join(_CH_AWAY_NEG, "1.4::all fours::, top-down bottom-up, knees under body"), False),
+        ("duo_prone_feet", "並んでうつ伏せ(足の方から)", "full body, from behind, 1.5::view from feet::, low angle",
+         "1.7::lying on stomach::, 1.5::ass focus::, panties, looking back over shoulder, smile",
+         "ごろごろ〜", _join(_CH_REAR_NEG, "kiss, all fours"), True),
+        ("duo_prone_close", "並んでうつ伏せのお尻(足は外す)", "from behind, low angle",
+         "1.8::lying on stomach::, 1.7::ass focus::, 1.6::close-up on ass::, 1.5::feet out of frame::, panties, "
+         "looking back over shoulder, smile",
+         "えへへ", _join(_CH_REAR_NEG, "kiss, 1.6::feet::, soles, toes, all fours"), True),
+    ))
+
+
 @dataclass(frozen=True)
 class SceneBook:
     parts: tuple[str, ...]
@@ -2802,6 +2959,10 @@ SCENE_BOOKS: dict[str, SceneBook] = {
                              "済ませて出発する。2人以上なら一緒に支度する場面もある。胸は出さない。トイレは服を下ろして座り、立って"
                              "服を上げるまでを横から・後ろから・便器の中から描く。そのあと外を散歩し、エスカレーターでは下の段から見上げ、"
                              "スカートの中(ショーツ)も描く。排泄・性器は描かない。性的な行為はなし。", OUTING_WARDROBES),
+    "charm_poses": SceneBook(CHARM_PARTS, CHARM_SCENES,
+                             "{names}がいろいろな場所で魅力的なポーズを見せる。前半は服を着た10か所(2人以上なら一緒に)、"
+                             "後半はベッドでルームウェア・下着の胸を見せ、乳首をつまみ、仰向けで脚を開き、お尻を突き出し、"
+                             "うつ伏せになる。股はショーツ越しの丸みだけで、性器・肛門は描かない。", CHARM_WARDROBES),
 }
 
 

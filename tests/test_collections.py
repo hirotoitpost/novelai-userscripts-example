@@ -432,7 +432,7 @@ def test_scene_books_build_with_nipples() -> None:
     counts = {k: len(build_collection(one, CollectionOptions(kind=k))["scenes"]) for k in SCENE_BOOKS}
     assert counts == {"nude_day": 24, "nude_onsen": 18, "nude_apron": 16, "nude_atelier": 16, "nude_seasons": 12, "nude_strip": 30, "nude_wash": 25,
                       "nude_gravure": 34, "nude_pool": 18, "nude_lounge": 26, "nude_bath": 57,
-                      "nude_afterbath": 71, "evening_relax": 54, "outing_prep": 56}
+                      "nude_afterbath": 71, "evening_relax": 54, "outing_prep": 56, "charm_poses": 22}
     apron = build_collection(one, CollectionOptions(kind="nude_apron", poses=["egg"]))["scenes"][0]
     # 裸エプロン: エプロンは打ち消さず、乳首は描く
     assert "naked apron" in apron["character_outfits"][1] and "pink nipples" in apron["character_outfits"][1]
@@ -974,3 +974,35 @@ def test_outing_prep_walk_escalator_and_inside_skirt_scenes() -> None:
     assert not any(slot in text for slot in ("{upskirt_wear}", "{skirt_name}", "{panties_name}", "{legwear}"))
     assert "photo inset" in pick("skirt_inset")[0]["prompt_tags"]
     assert "panties visible" in pick("esc_talk", pair)[0]["character_actions"][2]
+
+
+# ---- 魅力的なポーズ(charm_poses) ----
+
+
+def test_charm_poses_places_beds_and_prone_views() -> None:
+    four = [{"id": i, "name": f"c{i}"} for i in range(1, 5)]
+    pair = four[:2]
+    # 1人なら場所 10 + ベッド 12、2人なら場所は全員で1コマ 10 + ベッド 12 x 2 + 並んだ場面 4
+    assert len(build_collection(pair[:1], CollectionOptions(kind="charm_poses"))["scenes"]) == 22
+    assert len(build_collection(pair, CollectionOptions(kind="charm_poses"))["scenes"]) == 10 + 12 * 2 + 4
+    pick = lambda key, chars=four: build_collection(chars, CollectionOptions(kind="charm_poses", poses=[key]))["scenes"]  # noqa: E731
+    # 場所ごとの服はキャラの順に交互、胸は出さない
+    beach = pick("beach")[0]
+    assert beach["character_ids"] == [1, 2, 3, 4]
+    assert "white bikini" in beach["character_outfits"][1] and "black bikini" in beach["character_outfits"][2]
+    assert "white bikini" in beach["character_outfits"][3] and "1.9::vulva::" in beach["negative_prompt"]
+    assert "nipples" in pick("cafe")[0]["negative_prompt"]
+    # 胸を見せるのはキャラの順のルームウェア、乳首を描く
+    show = [next(iter(s["character_outfits"].values())) for s in pick("show")]
+    assert "pink pajama shirt unbuttoned" in show[0] and "grey t-shirt lifted" in show[1]
+    assert "pulling own nipples outward" in pick("pinch")[0]["character_actions"][1]
+    # 股はショーツ越しの丸みだけ。性器・肛門・ボディスーツは打ち消す
+    for key in ("spread", "legs_up_hold", "legs_up_spread", "prone_away", "prone_hips"):
+        for scene in pick(key):
+            assert all(t in scene["negative_prompt"] for t in ("1.9::vulva::", "1.8::anus::", "no panties"))
+    assert "2::bodysuit::" in pick("legs_up_spread")[0]["negative_prompt"]
+    # 振り返らない後ろ姿は、振り返り・顔を打ち消す
+    away = pick("prone_hips")[0]
+    assert "2::looking back::" in away["negative_prompt"] and "back of head" in str(away["character_actions"])
+    # 並んだ場面は2人以上のときだけ
+    assert pick("duo_prone_close", pair[:1]) == [] and len(pick("duo_prone_close", pair)) == 1
