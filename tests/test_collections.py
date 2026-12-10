@@ -432,7 +432,7 @@ def test_scene_books_build_with_nipples() -> None:
     counts = {k: len(build_collection(one, CollectionOptions(kind=k))["scenes"]) for k in SCENE_BOOKS}
     assert counts == {"nude_day": 24, "nude_onsen": 18, "nude_apron": 16, "nude_atelier": 16, "nude_seasons": 12, "nude_strip": 30, "nude_wash": 25,
                       "nude_gravure": 34, "nude_pool": 18, "nude_lounge": 26, "nude_bath": 57,
-                      "nude_afterbath": 71, "evening_relax": 54, "outing_prep": 56, "charm_poses": 22}
+                      "nude_afterbath": 71, "evening_relax": 54, "outing_prep": 56, "charm_poses": 22, "onsen_trip": 19}
     apron = build_collection(one, CollectionOptions(kind="nude_apron", poses=["egg"]))["scenes"][0]
     # 裸エプロン: エプロンは打ち消さず、乳首は描く
     assert "naked apron" in apron["character_outfits"][1] and "pink nipples" in apron["character_outfits"][1]
@@ -1006,3 +1006,35 @@ def test_charm_poses_places_beds_and_prone_views() -> None:
     assert "2::looking back::" in away["negative_prompt"] and "back of head" in str(away["character_actions"])
     # 並んだ場面は2人以上のときだけ
     assert pick("duo_prone_close", pair[:1]) == [] and len(pick("duo_prone_close", pair)) == 1
+
+
+# ---- 紅葉の温泉旅行(onsen_trip) ----
+
+
+def test_onsen_trip_runs_from_arrival_to_poses() -> None:
+    four = [{"id": i, "name": f"c{i}"} for i in range(1, 5)]
+    pair = four[:2]
+    # 1人なら旅 12 + ポーズ 7、2人なら旅は全員で1コマ 12 + ポーズ 7 x 2 + 並んだM字開脚 1
+    assert len(build_collection(pair[:1], CollectionOptions(kind="onsen_trip"))["scenes"]) == 19
+    assert len(build_collection(pair, CollectionOptions(kind="onsen_trip"))["scenes"]) == 12 + 7 * 2 + 1
+    pick = lambda key, chars=four: build_collection(chars, CollectionOptions(kind="onsen_trip", poses=[key]))["scenes"]  # noqa: E731
+    # 服はキャラの順(旅の私服・浴衣)。服の場面は乳首を打ち消す
+    arrive = pick("arrive")[0]
+    assert "beige knit cardigan" in arrive["character_outfits"][1] and "black denim jacket" in arrive["character_outfits"][2]
+    assert "nipples" in arrive["negative_prompt"]
+    assert "lavender yukata" in pick("room")[0]["character_outfits"][3]
+    # 裸は湯気・泡・タオルで隠さず、性器・肛門を打ち消す
+    soak = pick("soak")[0]
+    assert all(t in soak["negative_prompt"] for t in ("steam", "foam", "1.9::vulva::", "1.8::anus::"))
+    assert "completely nude" in soak["character_outfits"][1]
+    # 後ろ姿は振り返り・正面を打ち消す
+    walk = pick("walk")[0]
+    assert "facing away" in walk["prompt_tags"] and "2::from front::" in walk["negative_prompt"]
+    # 四つん這い・座りポーズは1人ずつで、股は featureless の丸み
+    for key in ("fours_pov", "fours_under", "fours_rear", "wariza_tongue", "mlegs_drool"):
+        scenes = pick(key)
+        assert len(scenes) == 4
+        assert all("1.8::featureless crotch::" in next(iter(s["character_outfits"].values())) for s in scenes)
+    assert "1.8::upside-down::" in pick("fours_rear")[0]["negative_prompt"]
+    assert "drooling" in str(pick("mlegs_drool")[0]["character_actions"])
+    assert pick("duo_mlegs", pair[:1]) == [] and len(pick("duo_mlegs", pair)) == 1
