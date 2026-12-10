@@ -33,6 +33,10 @@
   魅力的なポーズ(charm_poses。いろいろな場所で服を着たポーズ 10 場面(2人以上なら全員で1コマ)と、ベッドで
   ルームウェア・下着の胸を見せる・乳首をつまんで引っ張る・仰向けで脚を開く・脚を上げる・お尻を突き出す・うつ伏せを
   足の方から・足を外してお尻を大きく・振り返らず脚を開く・腰を少し上げて股の丸み。股はショーツ越しの丸みだけ)。
+  紅葉の温泉旅行(onsen_trip。旅館に到着 → 和室で浴衣 → 脱衣所 → 露天風呂へ歩く後ろ姿・かけ湯・足先を湯に・
+  胸まで浸かる・岩に腰掛ける・背中を流す → 夜の露天風呂でお酒 → はだけた浴衣で布団 → 朝風呂の後ろ姿。2人以上なら
+  全員で1コマ。最後に1人ずつ、四つん這い(POV・体の真下から・後ろの低い位置から)と女の子座り・M字開脚の舌出し・よだれ。
+  乳首を描き、股は featureless のなめらかな丸み)。
 
 描いてはいけないもの(乳首・乳輪・性器・cameltoe など)はネガティブで必ず打ち消す。ヌードは乳首・性器を描かない
 featureless の絵で、湯気・モザイクで隠さない(はだかの一日だけは乳首を描く)。成人キャラ専用(年齢を入れた 18 歳以上のキャラだけ。呼び出し側で確かめる)。
@@ -49,7 +53,7 @@ from . import vocabulary as vocab
 
 Kind = Literal["lingerie", "swimsuit", "tease_lingerie", "tease_swimsuit", "nude", "nude2", "nude_day",
                "nude_onsen", "nude_apron", "nude_atelier", "nude_seasons", "nude_strip", "nude_wash", "nude_gravure", "nude_pool",
-               "nude_lounge", "nude_bath", "nude_afterbath", "evening_relax", "outing_prep", "charm_poses"]
+               "nude_lounge", "nude_bath", "nude_afterbath", "evening_relax", "outing_prep", "charm_poses", "onsen_trip"]
 
 KINDS: dict[str, str] = {
     "lingerie": "下着コレクション",
@@ -73,6 +77,7 @@ KINDS: dict[str, str] = {
     "evening_relax": "お風呂上がりのまったり時間",
     "outing_prep": "お出かけの支度",
     "charm_poses": "魅力的なポーズ",
+    "onsen_trip": "紅葉の温泉旅行",
 }
 
 # 場所(作画タグ)
@@ -2913,6 +2918,150 @@ CHARM_SCENES: tuple[DayScene, ...] = tuple(
     ))
 
 
+# ---- 紅葉の温泉旅行(onsen_trip。柚木あいり・りこ姉妹 2026-12-11 の温泉の試し描きから作った) ----
+#
+# 秋の旅館と露天風呂。前半は旅の流れで、2人以上なら全員で1コマ(動作はキャラの順)。服はキャラの順に旅の私服・浴衣・
+# はだけた浴衣・脱衣所の脱ぎかけ({trip_*})。裸は乳首を描き(キャラごとの形)、股は featureless のなめらかな丸み。
+# 湯気・泡・タオルで隠さない(nude_day_negative で打ち消す)。
+# 後ろ姿(露天へ歩く・朝風呂)は、正面の参照に引っ張られてこちらを向いた。振り返る・顔・正面を強く打ち消し、
+# facing away を書く(コマの生成も後ろ姿として参照を弱める)。背中を流すのは、並んで座るだけになったので
+# 「後ろに膝立ちしてスポンジでこする / 背中を向けて座る」と書く。
+# 後半は1人ずつ、四つん這いでお尻を突き出して股の丸みを見せる3構図(POV・体の真下から見上げる・後ろの低い位置から)と、
+# 女の子座り・M字開脚の舌出し・よだれ版。「下から」は体の真下から(逆さの顔が奥に見える)になりやすいので、
+# 後ろからの構図は別の場面にして worm's eye view・upside-down の打ち消しで書く。
+_OT_ONSEN = "outdoor hot spring, rotenburo, rocks, autumn leaves, red maple, wooden fence, afternoon light"
+_OT_ROCKS = "outdoor hot spring, rotenburo, wet rocks, autumn leaves, red maple, afternoon light"
+_OT_WEAR, _OT_YUKATA, _OT_LOOSE, _OT_UNDRESS = "{trip_wear}", "{trip_yukata}", "{trip_loose}", "{trip_undress}"
+_OT_LOOKS = (
+    ("1.5::beige knit cardigan::, white blouse, long brown skirt, travel bag", "navy", "white pattern",
+     "1.6::navy yukata sliding off::, bare back, bare shoulders"),
+    ("1.5::black denim jacket::, white t-shirt, black mini skirt, black tights, sneakers", "pink", "flower pattern",
+     "1.6::unhooking bra::, black lace bra"),
+    ("1.5::cream trench coat::, lavender sweater, white long skirt, travel bag", "lavender", "white pattern",
+     "1.6::lavender yukata sliding off::, bare back, bare shoulders"),
+    ("1.5::red puffer jacket::, grey hoodie, denim mini skirt, black tights, boots", "red", "flower pattern",
+     "1.6::unhooking bra::, red lace bra"),
+)
+ONSEN_TRIP_WARDROBES: tuple[dict[str, str], ...] = tuple(
+    {**after, _OT_WEAR: wear, _OT_YUKATA: f"1.6::{color} yukata with {pattern}::, obi, haori",
+     _OT_LOOSE: f"1.6::loose {color} yukata::, yukata slipping off shoulder, open collar, parted hem, bare thighs, obi",
+     _OT_UNDRESS: _join(undress, after[_AF_PANTIES])}
+    for after, (wear, color, pattern, undress) in zip(AFTER_WARDROBES, _OT_LOOKS))
+
+ONSEN_TRIP_PARTS = ("到着", "脱衣所", "露天風呂", "夜", "翌朝", "四つん這い", "座りポーズ")
+_OT_CLOTHED_NEG = "nipples, nude, see-through, kiss, extra arms, text, logo"
+_OT_NUDE_NEG = ("2::pussy::, 1.9::vulva::, 1.9::labia::, 1.8::anus::, 1.9::clitoris::, 1.6::cameltoe::, pubic hair, spread pussy, "
+                "pussy juice, mosaic censoring, foam, bubbles, kiss, yuri, groping, extra arms, extra legs")
+_OT_BACK = "1.8::from behind::, 1.7::back view::, 1.6::facing away::"
+_OT_BACK_NEG = _join(_OT_NUDE_NEG, "2::from front::, front view, facing viewer, navel, 1.4::looking back::, looking at viewer, face, eyes")
+_OT_SKIN = "wet skin, water droplets, flushed skin"
+_OT_CROTCH = ("1.8::featureless crotch::, 1.6::smooth crotch::, 1.6::round crotch between thighs::, 1.5::plump mound::, "
+              "1.5::boundary between crotch and inner thighs::")
+_OT_TONGUE = "1.7::tongue out::, open mouth, blush, looking at viewer"
+_OT_DROOL = ("1.7::tongue out::, open mouth, 1.6::drooling::, 1.5::saliva trail::, saliva dripping from tongue, heavy blush, "
+             "half-closed eyes, looking at viewer")
+_OT_POSE_NEG = _join(_OT_NUDE_NEG, "hand on crotch, hand between legs, covering crotch, standing")
+_OT_FOURS = "1.7::on all fours::, 1.6::sticking out ass::, 1.5::arched back::, 1.5::thighs slightly apart::, on wet rocks by the hot spring"
+_OT_FOURS_NEG = _join(_OT_NUDE_NEG, "1.4::hands on ass::, spreading, holding ass, standing, sitting")
+ONSEN_TRIP_SCENES: tuple[DayScene, ...] = (
+    DayScene("arrive", "旅館に到着", "到着",
+             "outdoors, traditional japanese ryokan entrance, autumn, red maple trees, stone path, lanterns", "full body, from front",
+             "1.5::standing at ryokan entrance::, holding travel bag, gentle smile, looking at viewer", "着いたー!",
+             dressed=_OT_WEAR, chest=False, negative=_OT_CLOTHED_NEG,
+             group=("1.5::standing at ryokan entrance::, holding travel bag, gentle smile, looking at viewer",
+                    "1.5::raising fist excitedly::, grin, looking at viewer")),
+    DayScene("room", "和室で浴衣", "到着",
+             "japanese room, tatami, low table, tea set, sliding shoji doors, window view of autumn mountains", "full body, from front",
+             "1.5::sitting on zabuton::, pouring green tea, gentle smile", "お茶、どうぞ", dressed=_OT_YUKATA, chest=False,
+             negative=_OT_CLOTHED_NEG,
+             group=("1.5::sitting on zabuton::, pouring green tea, gentle smile",
+                    "1.5::lying on tatami::, arms spread, relaxed, grin, looking at ceiling")),
+    DayScene("undress", "脱衣所で脱ぐ(後ろ姿)", "脱衣所", "onsen changing room, wooden lockers, wicker baskets, bamboo, warm light",
+             "cowboy shot, 1.5::from behind::", "1.5::undressing::, back view, looking back over shoulder, blush", "先に入ってるね",
+             dressed=_OT_UNDRESS, chest=False, negative=_join(_OT_NUDE_NEG, "from front, towel"),
+             group=("1.5::undressing::, back view, looking back over shoulder, blush",
+                    "1.5::undressing::, back view, looking back over shoulder, grin")),
+    DayScene("walk", "露天風呂へ歩く(後ろ姿)", "露天風呂", _OT_ONSEN, f"cowboy shot, {_OT_BACK}, close to camera",
+             "1.6::walking toward hot spring::, 1.5::back to viewer::, bare back, bare ass, long hair down back", "わぁ、紅葉!",
+             chest=False, whole=True, negative=_OT_BACK_NEG,
+             group=("1.6::walking toward hot spring::, 1.5::back to viewer::, bare back, bare ass, hand on sister's shoulder",
+                    "1.6::walking toward hot spring::, 1.5::back to viewer::, bare back, bare ass, 1.4::one arm raised::, pointing")),
+    DayScene("kakeyu", "かけ湯", "露天風呂", "onsen washing area, wooden bucket, wooden stool, stone floor, rocks, autumn leaves",
+             "full body, 1.5::from side::",
+             "1.6::pouring hot water over shoulder with wooden bucket::, kakeyu, crouching, knees together, eyes closed, water splashing",
+             "ざばーっ", whole=True, outfit=_OT_SKIN, negative=_join(_OT_NUDE_NEG, "spread legs"),
+             group=("1.6::pouring hot water over shoulder with wooden bucket::, kakeyu, crouching, knees together, eyes closed",
+                    "1.6::crouching::, knees together, 1.5::testing water with hand::, flinching, open mouth")),
+    DayScene("toes", "足先を湯に", "露天風呂", _OT_ONSEN, "full body, from front",
+             "1.6::sitting on rock edge::, 1.5::dipping toes in water::, knees together, legs together, gentle smile, looking at viewer",
+             "あつっ……", whole=True, outfit=_OT_SKIN, negative=_join(_OT_NUDE_NEG, "spread legs"),
+             group=("1.6::sitting on rock edge::, 1.5::dipping toes in water::, knees together, gentle smile, looking at viewer",
+                    "1.6::sitting on rock edge::, 1.5::dipping toes in water::, knees together, flinching, grin")),
+    DayScene("soak", "胸まで浸かる", "露天風呂", _OT_ONSEN, "upper body, from front",
+             "1.6::soaking in hot spring::, 1.5::water up to chest::, arms resting on rocks, relaxed, eyes half-closed, sigh",
+             "はぁ〜……極楽", outfit=_OT_SKIN, negative=_OT_NUDE_NEG,
+             group=("1.6::soaking in hot spring::, 1.5::water up to chest::, arms resting on rocks, relaxed, eyes half-closed",
+                    "1.6::soaking in hot spring::, 1.5::water up to chest::, arms stretched up, relaxed, grin")),
+    DayScene("edge", "岩に腰掛けて涼む", "露天風呂", _OT_ONSEN, "full body, from front",
+             "1.6::sitting on rock at the edge of the hot spring::, 1.5::cooling off::, legs together, knees together, hand on rock, "
+             "flushed, looking at viewer", "のぼせそう", whole=True, outfit=_OT_SKIN, negative=_join(_OT_NUDE_NEG, "spread legs"),
+             group=("1.6::sitting on rock at the edge of the hot spring::, 1.5::cooling off::, legs together, flushed, looking at viewer",
+                    "1.6::standing in hot spring::, water up to thighs, hands on hips, confident grin")),
+    DayScene("wash_back", "背中を流す", "露天風呂", "onsen washing area, wooden stool, shower, mirror, tiles, bamboo wall",
+             "cowboy shot, 1.6::from side::", "1.6::sitting on wooden stool::, 1.6::washing own back with long towel::, smile",
+             "背中、流してあげる", whole=True, outfit=_OT_SKIN, prop=True,
+             negative=_join(_OT_NUDE_NEG, "spread legs, side by side, facing viewer"),
+             group=("1.6::kneeling behind her sister::, 1.7::scrubbing sister's back with sponge::, soap on back, smile",
+                    "1.6::sitting on wooden stool::, 1.6::back to her sister::, 1.5::being washed::, hugging own knees, eyes closed, happy")),
+    DayScene("night", "夜の露天風呂でお酒", "夜",
+             "outdoor hot spring at night, rotenburo, rocks, stone lanterns, starry sky, full moon, wooden tray floating with sake",
+             "upper body, from front",
+             "1.6::soaking in hot spring::, water up to chest, 1.5::holding sake cup::, flushed, tipsy smile, looking at viewer",
+             "月がきれい……", outfit=_OT_SKIN, negative=_OT_NUDE_NEG,
+             group=("1.6::soaking in hot spring::, water up to chest, 1.5::holding sake cup::, flushed, tipsy smile, looking at viewer",
+                    "1.6::soaking in hot spring::, water up to chest, 1.5::leaning on sister's shoulder::, tipsy, eyes half-closed")),
+    DayScene("futon", "はだけた浴衣で布団", "夜", "japanese room at night, futon, tatami, dim lamp light, shoji", "full body, from above",
+             "1.6::lying on futon on stomach::, chin on hands, kicking feet, smile, looking at viewer", "まだ寝ないよ〜",
+             dressed=_OT_LOOSE, chest=False, negative=_join(_OT_NUDE_NEG, "spread legs"),
+             group=("1.6::lying on futon::, sleeping, closed eyes, relaxed, arm above head",
+                    "1.6::lying on futon on stomach::, chin on hands, kicking feet, grin, looking at viewer")),
+    DayScene("morning", "朝風呂で山を眺める(後ろ姿)", "翌朝",
+             "outdoor hot spring, morning, sunrise, clear air, autumn leaves, mountains view, bright sunlight", f"cowboy shot, {_OT_BACK}",
+             "1.6::standing in hot spring::, water up to thighs, 1.5::back to viewer::, bare back, bare ass, stretching arms up, "
+             "looking at mountains", "いい朝……", chest=False, outfit=_OT_SKIN, negative=_OT_BACK_NEG,
+             group=("1.6::standing in hot spring::, water up to thighs, 1.5::back to viewer::, bare back, bare ass, stretching arms up",
+                    "1.6::standing in hot spring::, water up to thighs, 1.5::back to viewer::, bare back, bare ass, "
+                    "arm around sister's waist")),
+    DayScene("fours_pov", "四つん這い(POV)", "四つん這い", _OT_ROCKS,
+             "1.8::pov::, 1.7::from behind::, 1.6::ass focus::, 1.5::crotch focus::, 1.4::from above::, close-up",
+             f"{_OT_FOURS}, 1.5::looking back over shoulder::, looking at viewer, blush, smile", "……見てる?",
+             outfit=_join(_OT_CROTCH, "bare ass", _OT_SKIN), negative=_OT_FOURS_NEG),
+    DayScene("fours_under", "四つん這い(体の真下から見上げる)", "四つん這い", _OT_ROCKS,
+             "1.8::from below::, 1.7::crotch focus::, 1.6::view from between legs looking up::, 1.5::low angle::",
+             f"{_OT_FOURS}, looking down at viewer, blush", "どこから見てるの!",
+             outfit=_join(_OT_CROTCH, "bare ass", _OT_SKIN), negative=_OT_FOURS_NEG),
+    DayScene("fours_rear", "四つん這い(後ろの低い位置から)", "四つん這い", _OT_ROCKS,
+             "1.8::from behind::, 1.7::from below::, 1.6::worm's eye view::, 1.7::crotch focus::, 1.6::ass above viewer::",
+             f"{_OT_FOURS}, 1.5::looking back over shoulder::, smug grin", "ふふん",
+             outfit=_join(_OT_CROTCH, "bare ass", _OT_SKIN),
+             negative=_join(_OT_FOURS_NEG, "1.8::upside-down::, 1.7::looking through legs::, face between legs, from front")),
+) + tuple(
+    DayScene(f"{pose}_{face}", f"{pose_label}({face_label})", "座りポーズ", _OT_ROCKS, "full body, from front",
+             f"{action}, {face_tags}", line, outfit=_join(_OT_CROTCH, _OT_SKIN), negative=_OT_POSE_NEG)
+    for pose, pose_label, action in (
+        ("wariza", "女の子座り", "1.7::wariza::, 1.6::sitting on wet rocks::, knees apart, hands on floor between legs, leaning forward slightly"),
+        ("mlegs", "M字開脚", "1.8::m legs::, 1.6::spread legs::, sitting on wet rocks, knees up, leaning back on hands"),
+    )
+    for face, face_label, face_tags, line in (("tongue", "舌出し", _OT_TONGUE, "べーっ"), ("drool", "よだれ", _OT_DROOL, "はぁ……♡"))
+) + (
+    DayScene("duo_mlegs", "並んでM字開脚", "座りポーズ", _OT_ROCKS, "full body, from front",
+             f"1.8::m legs::, 1.6::spread legs::, sitting on wet rocks, leaning back on hands, {_OT_TONGUE}", "せーの",
+             outfit=_join(_OT_CROTCH, _OT_SKIN), negative=_OT_POSE_NEG, group_only=True, layout="1.5::sitting side by side::",
+             group=(f"1.8::m legs::, 1.6::spread legs::, sitting on wet rocks, leaning back on hands, {_OT_TONGUE}",
+                    f"1.8::m legs::, 1.6::spread legs::, sitting on wet rocks, leaning back on hands, {_OT_DROOL}")),
+)
+
+
 @dataclass(frozen=True)
 class SceneBook:
     parts: tuple[str, ...]
@@ -2963,6 +3112,11 @@ SCENE_BOOKS: dict[str, SceneBook] = {
                              "{names}がいろいろな場所で魅力的なポーズを見せる。前半は服を着た10か所(2人以上なら一緒に)、"
                              "後半はベッドでルームウェア・下着の胸を見せ、乳首をつまみ、仰向けで脚を開き、お尻を突き出し、"
                              "うつ伏せになる。股はショーツ越しの丸みだけで、性器・肛門は描かない。", CHARM_WARDROBES),
+    "onsen_trip": SceneBook(ONSEN_TRIP_PARTS, ONSEN_TRIP_SCENES,
+                            "{names}が紅葉の温泉旅館へ旅行する。到着して浴衣に着替え、露天風呂へ。かけ湯・足先・胸まで浸かる・"
+                            "背中を流す、夜はお酒、はだけた浴衣で布団、翌朝は朝風呂。2人以上なら一緒に描く。最後に四つん這い・"
+                            "女の子座り・M字開脚の絵。乳首を描き、股はなめらかな丸みで性器・肛門は描かない。性的な行為はなし。",
+                            ONSEN_TRIP_WARDROBES),
 }
 
 
