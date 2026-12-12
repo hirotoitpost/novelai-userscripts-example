@@ -146,6 +146,9 @@ def test_cutout_api_returns_a_transparent_png(tmp_path: Path, monkeypatch: pytes
     assert res.status_code == 200, res.text
     assert 95 <= res.json()["width"] <= 100
     assert client.post("/api/compose/cutout", json={"key": "history:999"}).status_code == 404
+    # 履歴 ID だけのキーも、ギャラリーのキーとパスに直す
+    item = client.get(f"/api/compose/item?key=history:{a}").json()
+    assert item["key"] == f"history:{a}:a.png" and item["path"] == "outputs/history/a.png"
 
 
 def test_render_saves_composite_and_harmonized(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

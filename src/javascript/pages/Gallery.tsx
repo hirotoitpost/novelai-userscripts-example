@@ -908,6 +908,11 @@ export default function Gallery() {
                 title="この絵の目・口・髪だけを描き直して、まばたき・口パクなどのうごイラを作ります">
                 うごイラを作る
               </button>
+              <button type="button" onClick={() => navigate(`/compose?add=${encodeURIComponent(current.key)}`)}
+                hidden={current.source === 'video'}
+                title="この絵の人物を切り抜いて、ほかの絵の人物・背景と並べて1枚にします(合成のページに人物として足します)">
+                合成に使う
+              </button>
               <button type="button" onClick={() => void sendToGenerate(current)} disabled={sending}
                 hidden={current.source === 'video'}
                 title="この画像のプロンプトや設定を画像生成ページに入れて、似た画像を作れるようにします(シード値と、生成に使った参照画像も入れます)">

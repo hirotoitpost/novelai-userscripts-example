@@ -388,6 +388,19 @@ export default function Home() {
 
           <div
             className="home-card home-card--available home-card--link"
+            onClick={() => navigate('/compose')}
+            role="button"
+            tabIndex={0}
+            onKeyDown={e => e.key === 'Enter' && navigate('/compose')}
+          >
+            <div className="home-card-icon">✂️</div>
+            <h2>切り抜きと合成</h2>
+            <p>ギャラリーの絵から人物だけを切り抜いて、背景の上にドラッグで並べます。NovelAI で描き直して光と輪郭をなじませることもできます。</p>
+            <span className="home-card-badge home-card-badge--open">開く →</span>
+          </div>
+
+          <div
+            className="home-card home-card--available home-card--link"
             onClick={() => navigate('/trash')}
             role="button"
             tabIndex={0}
