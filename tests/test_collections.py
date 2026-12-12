@@ -1047,9 +1047,9 @@ def test_onsen_trip_runs_from_arrival_to_poses() -> None:
 def test_milk_farm_runs_from_cleavage_to_changing() -> None:
     four = [{"id": i, "name": f"c{i}"} for i in range(1, 5)]
     pair = four[:2]
-    # 1人なら 56 場面。2人なら牛の乳搾り・後片付け2つ・着替え終わりは全員で1コマ
+    # 1人なら 56 場面。2人なら牛の乳搾り・後片付け2つ・着替え終わりは全員で1コマ。並んだ乳搾り9場面は2人以上だけ
     assert len(build_collection(pair[:1], CollectionOptions(kind="milk_farm"))["scenes"]) == 56
-    assert len(build_collection(pair, CollectionOptions(kind="milk_farm"))["scenes"]) == 52 * 2 + 4
+    assert len(build_collection(pair, CollectionOptions(kind="milk_farm"))["scenes"]) == 52 * 2 + 4 + 9
     pick = lambda key, chars=four: build_collection(chars, CollectionOptions(kind="milk_farm", poses=[key]))["scenes"]  # noqa: E731
     # 前屈みは服を着て、乳首を打ち消す。服はキャラの順
     deep = pick("bend_deep")
@@ -1075,6 +1075,15 @@ def test_milk_farm_runs_from_cleavage_to_changing() -> None:
     assert "1.8::looking back::" in pick("bale_pov", pair[:1])[0]["negative_prompt"]
     # 着替え: ショーツ・トップス・私服はキャラの順
     assert "black lace panties" in pick("panties_on", pair)[1]["character_outfits"][2]
+    # 並んだ乳搾り: 2人で1コマ(横長)。膝をつく搾乳器は牛舎を先頭に書き、白背景・四つん這いを打ち消す
+    duo = pick("duo_kneel_front_above", pair)
+    assert len(duo) == 1 and duo[0]["panel_size"] == "landscape"
+    assert duo[0]["prompt_tags"].startswith("1.7::inside a wooden barn::") and "1.6::kneeling side by side::" in duo[0]["prompt_tags"]
+    assert "1.6::white background::" in duo[0]["negative_prompt"] and "peace sign" in duo[0]["character_actions"][2]
+    assert "1.8::looking back::" in pick("duo_kneel_back_below_away", pair)[0]["negative_prompt"]
+    assert "milk spraying from nipple" in pick("duo_self", pair)[0]["character_actions"][2]
+    # 1人なら並んだ場面は飛ばす
+    assert pick("duo_self", pair[:1]) == []
     dressed = pick("dressed", pair)
     assert len(dressed) == 1 and "black leather jacket" in dressed[0]["character_outfits"][2]
 
