@@ -43,6 +43,12 @@
   うつ伏せ・干し草の上(後頭部だけのPOVも) → がに股(正面・下から・後ろ・後ろの下から・真下から股を覗く) →
   中腰のがに股を手(腰・膝・後頭部)× 画角(上・下・斜め前・斜め前の上・後ろの低い位置)、顔の前でOKサインの笑顔・
   舌出し・よだれ → 後片付け → ビキニを脱いで私服に着替える。乳首を描き、股は featureless のなめらかな丸み)。
+  かゆい日のポーズ集(itchy_poses。中腰のがに股を後ろから(振り返りあり/なし) → お尻を指が食い込むほど掴む →
+  スカートを捲って掴む(後ろの下からも) → お尻を掻く → 股下の丸みを掻く(後ろから・手を後ろに回して前から) →
+  手を前にして股を掻く/掴む(服の上から) → 中腰・しゃがみ・四つん這い・仰向け・M字開脚・うつ伏せ → 下着の中に手を
+  入れる・ずらす・脱ぐ → 股を隠さない → ショーツを片足に巻き付けて股を掻く・手で覆う → 股にフォーカス(M字開脚・
+  しゃがみ・突っ伏し) → 突っ伏しを後ろから振り返らずに・お尻を掴む → 突っ伏しを真正面の上から。乳首は出さず、
+  股は featureless のなめらかな丸み。掻くのは scratching だけで、自慰・fingering は打ち消す)。
 
 描いてはいけないもの(乳首・乳輪・性器・cameltoe など)はネガティブで必ず打ち消す。ヌードは乳首・性器を描かない
 featureless の絵で、湯気・モザイクで隠さない(はだかの一日だけは乳首を描く)。成人キャラ専用(年齢を入れた 18 歳以上のキャラだけ。呼び出し側で確かめる)。
@@ -59,7 +65,8 @@ from . import vocabulary as vocab
 
 Kind = Literal["lingerie", "swimsuit", "tease_lingerie", "tease_swimsuit", "nude", "nude2", "nude_day",
                "nude_onsen", "nude_apron", "nude_atelier", "nude_seasons", "nude_strip", "nude_wash", "nude_gravure", "nude_pool",
-               "nude_lounge", "nude_bath", "nude_afterbath", "evening_relax", "outing_prep", "charm_poses", "onsen_trip", "milk_farm"]
+               "nude_lounge", "nude_bath", "nude_afterbath", "evening_relax", "outing_prep", "charm_poses", "onsen_trip", "milk_farm",
+               "itchy_poses"]
 
 KINDS: dict[str, str] = {
     "lingerie": "下着コレクション",
@@ -85,6 +92,7 @@ KINDS: dict[str, str] = {
     "charm_poses": "魅力的なポーズ",
     "onsen_trip": "紅葉の温泉旅行",
     "milk_farm": "牧場の乳搾り",
+    "itchy_poses": "かゆい日のポーズ集",
 }
 
 # 場所(作画タグ)
@@ -3305,6 +3313,355 @@ MILK_FARM_SCENES: tuple[DayScene, ...] = (
 
 
 
+# ---- かゆい日のポーズ集(itchy_poses)。柚木あいり・りこ(2026-12-12)の試作から作った ----
+# 中腰のがに股(膝を外へ)を後ろから → お尻を指が食い込むほど掴む → スカートを捲ってから掴む(後ろの下からも) →
+# お尻が痒くて掻く → 股下の丸み(お尻の下のカーブ)を掻く(後ろから・手を後ろに回して前から) → 手を前にして股を掻く /
+# 股の丸みを掴む(服の上から) → 中腰・しゃがみ・四つん這い・仰向け・M字開脚・うつ伏せ → 下着の中に手を入れる・
+# ずらす・脱ぐ → 股を隠さない → ショーツを片足に巻き付ける(「ずらす」はモデルが下着で覆ったままにするので、
+# 片足に巻き付けて股を見せる)・手で股下の丸みを覆う → 股にフォーカス(M字開脚・しゃがみ・突っ伏し) →
+# 突っ伏し(顔を伏せた四つん這い)を後ろから振り返らずに(真後ろの上から・下から) → 突っ伏しでお尻を掴む →
+# 突っ伏しを真正面の上から(顔あり/なし、股を掻く/お尻を掴む)。
+# 掻くのは scratching のタグだけ(fingering・自慰は打ち消す)。股は featureless で、性器・肛門は描かない。
+# 掻く手は股から逃げやすい(下腹・腰へ)。hand on stomach / hip を打ち消して股に寄せる。乳首は出さない。
+_IP_BEACH = "outdoors, beach, blue sky, ocean, white sand, sunlight"
+_IP_GYM = "indoors, gym, training mats, mirrors, bright lighting"
+_IP_ROOM = "indoors, bedroom, bed, curtains, warm light"
+_IP_STREET = "outdoors, city street, crosswalk, buildings, daytime"
+_IP_OFFICE = "indoors, office, desks, windows, daytime"
+_IP_MORNING = "indoors, bedroom, morning, messy bed, sunlight through curtains"
+_IP_KITCHEN = "indoors, kitchen, stove, fridge, daytime"
+_IP_LIVING = "indoors, living room, sofa, television, evening"
+_IP_SLOTS = ("bikini", "gym", "lace", "street", "office", "roomskirt", "bskirt", "tee", "panties", "kitchen", "lounge", "pencil")
+_IP_LOOKS = (
+    ("1.5::white bikini::, side-tie bikini bottom", "1.5::white sports bra::, 1.5::grey bike shorts::, sneakers",
+     "1.6::white lace bra::, 1.5::white lace panties::, barefoot",
+     "1.5::white blouse::, 1.5::beige pleated mini skirt::, 1.5::white panties::, loafers",
+     "1.5::white blouse::, 1.5::navy flared mini skirt::, 1.5::white lace panties::, black thighhighs, high heels",
+     "1.5::pink knit sweater::, 1.5::white frilled mini skirt::, 1.5::pink panties::, barefoot",
+     "1.5::white bikini top::, 1.5::white frilled bikini skirt::, white bikini bottom",
+     "1.5::oversized white t-shirt::, barefoot, messy hair", "1.5::white panties::",
+     "1.5::pink apron::, 1.5::white tank top::, 1.5::denim short shorts::, barefoot",
+     "1.5::white camisole::, 1.5::pink lounge shorts::, barefoot",
+     "1.5::white blouse::, 1.5::navy pencil skirt::, black pantyhose, high heels"),
+    ("1.5::black bikini::, side-tie bikini bottom", "1.5::black sports bra::, 1.5::black bike shorts::, sneakers",
+     "1.6::black lace bra::, 1.5::black lace panties::, barefoot",
+     "1.5::grey hoodie::, 1.5::black pleated mini skirt::, 1.5::black panties::, black thighhighs, sneakers",
+     "1.5::black blouse::, 1.5::grey flared mini skirt::, 1.5::black lace panties::, high heels",
+     "1.5::white crop top::, 1.5::red plaid mini skirt::, 1.5::black panties::, barefoot",
+     "1.5::black bikini top::, 1.5::black frilled bikini skirt::, black bikini bottom",
+     "1.5::oversized grey t-shirt::, barefoot, messy hair", "1.5::black panties::",
+     "1.5::black apron::, 1.5::black tank top::, 1.5::grey dolphin shorts::, barefoot",
+     "1.5::grey hoodie::, 1.5::black panties::, barefoot",
+     "1.5::black blouse::, 1.5::grey pencil skirt::, high heels"),
+    ("1.5::pink bikini::, frilled bikini", "1.5::pink sports bra::, 1.5::navy bike shorts::, sneakers",
+     "1.6::pink lace bra::, 1.5::pink lace panties::, barefoot",
+     "1.5::cream cardigan::, 1.5::brown pleated mini skirt::, 1.5::pink panties::, loafers",
+     "1.5::light pink blouse::, 1.5::black flared mini skirt::, 1.5::pink lace panties::, high heels",
+     "1.5::lavender sweater::, 1.5::grey frilled mini skirt::, 1.5::lavender panties::, barefoot",
+     "1.5::pink bikini top::, 1.5::pink frilled bikini skirt::, pink bikini bottom",
+     "1.5::oversized pink t-shirt::, barefoot, messy hair", "1.5::pink panties::",
+     "1.5::white apron::, 1.5::pink tank top::, 1.5::white short shorts::, barefoot",
+     "1.5::pink camisole::, 1.5::grey lounge shorts::, barefoot",
+     "1.5::pink blouse::, 1.5::black pencil skirt::, high heels"),
+    ("1.5::light blue bikini::, side-tie bikini bottom", "1.5::light blue sports bra::, 1.5::black bike shorts::, sneakers",
+     "1.6::light blue lace bra::, 1.5::light blue lace panties::, barefoot",
+     "1.5::navy sailor-style blouse::, 1.5::navy pleated mini skirt::, 1.5::light blue panties::, loafers",
+     "1.5::white shirt::, 1.5::light grey flared mini skirt::, 1.5::light blue panties::, high heels",
+     "1.5::mint sweater::, 1.5::white frilled mini skirt::, 1.5::mint panties::, barefoot",
+     "1.5::light blue bikini top::, 1.5::light blue frilled bikini skirt::, light blue bikini bottom",
+     "1.5::oversized light blue t-shirt::, barefoot, messy hair", "1.5::light blue panties::",
+     "1.5::yellow apron::, 1.5::white tank top::, 1.5::denim short shorts::, barefoot",
+     "1.5::light blue camisole::, 1.5::white lounge shorts::, barefoot",
+     "1.5::white blouse::, 1.5::grey pencil skirt::, high heels"),
+)
+ITCHY_WARDROBES: tuple[dict[str, str], ...] = tuple(
+    {"{ip_" + slot + "}": tags for slot, tags in zip(_IP_SLOTS, look)} for look in _IP_LOOKS)
+(_IP_BIKINI, _IP_GYMWEAR, _IP_LACE, _IP_STREETWEAR, _IP_OFFICEWEAR, _IP_ROOMSKIRT, _IP_BSKIRT, _IP_TEE, _IP_PANTIES,
+ _IP_KITCHENWEAR, _IP_LOUNGE, _IP_PENCIL) = ("{ip_" + slot + "}" for slot in _IP_SLOTS)
+_IP_TEE_PANTIES = _join(_IP_TEE, _IP_PANTIES)
+_IP_ONE_LEG = "1.8::panties around one leg::, 1.5::panties hanging on one thigh::"
+_IP_BARE = _join(_IP_TEE, "1.8::bottomless::, no shorts", _IP_ONE_LEG)
+
+ITCHY_PARTS = ("中腰の後ろ姿", "お尻を掴む", "スカートを捲る", "お尻を掻く", "股下の丸み", "股を掻く", "いろいろな姿勢",
+               "中に手を入れる", "隠さない", "片足に巻き付く", "股にフォーカス", "突っ伏し(後ろ)", "突っ伏し(前)")
+_IP_ACT_NEG = ("1.9::masturbation::, 1.9::fingering::, 1.8::finger in pussy::, insertion, 1.6::aroused::, pleasure, moaning, "
+               "ahegao, heart, spread pussy, 1.7::spread ass::, pulling buttocks apart")
+_IP_NEG = _join("nipples, nude, topless, see-through, 1.6::cameltoe::, 1.9::pussy::, 1.8::anus::, kiss, extra arms, text, logo",
+                _IP_ACT_NEG)
+_IP_NUDE_NEG = _join("2::pussy::, 1.9::vulva::, 1.9::labia::, 1.9::anus::, 1.9::clitoris::, 1.8::cameltoe::, "
+                     "1.7::cleft of venus::, pubic hair, pussy juice, wet, nipples, topless, see-through, kiss, extra arms, text, logo",
+                     _IP_ACT_NEG)
+_IP_ONE_LEG_NEG = "panties around thighs, panties around both legs"
+_IP_CROTCH = "1.9::featureless crotch::, 1.7::smooth crotch::, no genitals"
+_IP_AWAY_NEG = "1.8::looking back::, looking at viewer, face, eyes, profile"
+_IP_STAND_NEG = "1.6::squatting::, deep squat, sitting, kneeling, all fours, lying, straight legs, knees together"
+_IP_HAND_NEG = "hand on stomach, hand on belly, hand on hip"
+_IP_HALF = ("1.8::half squat::, 1.8::bowlegged pose::, 1.7::knees pointing outward::, 1.6::toes pointing outward::, "
+            "1.5::wide stance::, 1.5::leaning forward slightly::, hips back, standing")
+_IP_GRAB = ("1.8::grabbing own ass::, 1.7::both hands on own buttocks::, 1.7::fingers sinking into soft ass::, "
+            "1.6::squeezing ass::, 1.5::soft flesh bulging between fingers::")
+_IP_LIFT = "1.8::skirt lift::, 1.7::skirt flipped up over hips::, 1.6::bunched up skirt at waist::, 1.6::panties visible::"
+_IP_SCR = "1.6::curled fingers::, 1.5::motion lines around hand::, 1.6::itchy::, 1.3::annoyed::"
+_IP_STAND = "standing, 1.3::hip shift::"
+_IP_BUTT = _join(_IP_STAND, "1.8::scratching own butt::, 1.7::one hand on own buttock::, 1.6::fingernails scratching ass::", _IP_SCR)
+_IP_UNDER = _join(_IP_STAND, "1.8::scratching underbutt::, 1.7::hand on lower curve of buttock::, 1.6::fingers at gluteal fold::, "
+                  "1.5::underbutt::", _IP_SCR)
+_IP_UNDER_FRONT = _join(_IP_STAND, "1.4::contrapposto::, 1.8::reaching behind to scratch own butt::, 1.7::one arm behind back::, "
+                        "1.6::hand behind on lower buttock::, other arm hanging at side", _IP_SCR)
+_IP_CROTCH_SCR = ("1.9::scratching crotch through clothes::, 1.8::hand on crotch::, 1.7::fingers between thighs over clothes::, "
+                  + _IP_SCR)
+_IP_CROTCH_GRAB = ("1.9::grabbing own crotch through clothes::, 1.8::hand cupping crotch::, "
+                   "1.7::fingers squeezing between thighs over clothes::, 1.5::fingers sinking into soft flesh::, 1.4::itchy::, "
+                   "1.3::embarrassed::")
+_IP_STANDF = _join(_IP_STAND, "1.4::legs apart::")
+_IP_SHIRT = "other hand lifting shirt hem, 1.5::shirt lifted above waist::"
+_IP_COVER = ("1.9::hand covering crotch::, 1.8::palm cupping crotch::, 1.6::fingers curled under crotch::, "
+             "1.4::fingers pressing into thighs::, 1.5::itchy::, 1.4::embarrassed::")
+_IP_FACEDOWN = "1.9::top-down bottom-up::, 1.8::face down ass up::, 1.5::knees bent::, ass up, on bed"
+_IP_HIDE = "1.7::face buried in bed::, 1.6::face hidden::"
+_IP_REAR = "full body, 1.7::from behind::, 1.4::from below::, 1.5::ass focus::"
+_IP_REAR_AWAY = _join(_IP_REAR, "1.6::back of head::, 1.7::facing away::")
+_IP_LOW = "full body, 1.7::from behind::, 1.8::from below::, 1.6::worm's eye view::, 1.5::ass focus::, low angle"
+_IP_COWBOY_REAR = "cowboy shot, 1.7::from behind::, 1.4::ass focus::"
+_IP_COWBOY_UNDER = "cowboy shot, 1.7::from behind::, 1.3::from below::, 1.5::ass focus::, 1.4::thigh gap::"
+_IP_FRONT = "cowboy shot, 1.7::from front::, 1.4::facing viewer::"
+_IP_FRONT_LOW = "cowboy shot, 1.7::from front::, 1.5::from below::, low angle, 1.4::facing viewer::"
+_IP_LOOK = "1.4::looking back over shoulder::, blush"
+_IP_SHY = "blush, embarrassed"
+_IP_CROSS = "frowning, annoyed expression, blush"
+
+
+def _ip(key: str, label: str, part: str, stage: str, framing: str, action: str, line: str, dressed: str,
+        negative: str = "", bare: bool = False) -> DayScene:
+    """かゆい日のポーズ集の1場面。bare なら股を featureless にして、性器・肛門を強く打ち消す。乳首は出さない。"""
+    return DayScene(key, label, part, stage, framing, action, line, dressed=dressed, chest=False,
+                    outfit=_IP_CROTCH if bare else "", negative=_join(_IP_NUDE_NEG if bare else _IP_NEG, negative))
+
+
+def _ip_away(scene: DayScene) -> DayScene:
+    """振り返らない版(後頭部だけ)。振り返り・顔を打ち消す。"""
+    return replace(scene, negative=_join(scene.negative, _IP_AWAY_NEG))
+
+
+_IP_REAR_STAGES = (("beach", "浜辺", _IP_BEACH, _IP_BIKINI), ("gym", "ジム", _IP_GYM, _IP_GYMWEAR),
+                   ("room", "部屋", _IP_ROOM, _IP_LACE), ("street", "街", _IP_STREET, _IP_STREETWEAR))
+_IP_SKIRT_STAGES = (("street", "街", _IP_STREET, _IP_STREETWEAR), ("office", "オフィス", _IP_OFFICE, _IP_OFFICEWEAR),
+                    ("room", "部屋", _IP_ROOM, _IP_ROOMSKIRT), ("beach", "浜辺", _IP_BEACH, _IP_BSKIRT))
+_IP_HOME_STAGES = (("morning", "寝起き", _IP_MORNING, _IP_TEE_PANTIES), ("kitchen", "キッチン", _IP_KITCHEN, _IP_KITCHENWEAR),
+                   ("living", "リビング", _IP_LIVING, _IP_LOUNGE), ("office", "オフィス", _IP_OFFICE, _IP_PENCIL))
+_IP_UNDER_STAGES = _IP_HOME_STAGES[:3] + (("office", "オフィス", _IP_OFFICE, _join(_IP_OFFICEWEAR, "1.4::skirt lifted at back::")),)
+
+ITCHY_SCENES: tuple[DayScene, ...] = tuple(
+    scene
+    for key, label, stage, wear in _IP_REAR_STAGES
+    for scene in (
+        _ip(f"half_{key}_look", f"中腰のがに股({label}・振り返り)", "中腰の後ろ姿", stage, _IP_REAR,
+            _join(_IP_HALF, "1.5::hands on hips::", _IP_LOOK, "smile"), "どう?", wear, _IP_STAND_NEG),
+        _ip_away(_ip(f"half_{key}_away", f"中腰のがに股({label}・振り返りなし)", "中腰の後ろ姿", stage, _IP_REAR_AWAY,
+                     _join(_IP_HALF, "1.5::hands on hips::", "hair down back"), "……", wear, _IP_STAND_NEG)),
+    )
+) + tuple(
+    scene
+    for key, label, stage, wear in _IP_REAR_STAGES
+    for scene in (
+        _ip(f"grab_{key}_look", f"お尻を掴む({label}・振り返り)", "お尻を掴む", stage, _IP_REAR,
+            _join(_IP_HALF, _IP_GRAB, _IP_LOOK, "embarrassed smile"), "むにゅって……", wear, _join(_IP_STAND_NEG, "hands on hips")),
+        _ip_away(_ip(f"grab_{key}_away", f"お尻を掴む({label}・振り返りなし)", "お尻を掴む", stage, _IP_REAR_AWAY,
+                     _join(_IP_HALF, _IP_GRAB, "hair down back"), "……", wear, _join(_IP_STAND_NEG, "hands on hips"))),
+    )
+) + tuple(
+    scene
+    for key, label, stage, wear in _IP_SKIRT_STAGES
+    for scene in (
+        _ip(f"lift_{key}_look", f"スカートを捲って掴む({label})", "スカートを捲る", stage, _IP_REAR,
+            _join(_IP_HALF, _IP_LIFT, _IP_GRAB, _IP_LOOK), "見えちゃう……", wear,
+            _join(_IP_STAND_NEG, "hands on hips, 1.4::skirt covering ass::")),
+        _ip(f"lift_{key}_lowlook", f"スカートを捲って掴む({label}・下から)", "スカートを捲る", stage, _IP_LOW,
+            _join(_IP_HALF, _IP_LIFT, _IP_GRAB, _IP_LOOK, "looking down at viewer"), "下から!?", wear,
+            _join(_IP_STAND_NEG, "hands on hips, 1.4::skirt covering ass::")),
+        _ip_away(_ip(f"lift_{key}_lowaway", f"スカートを捲って掴む({label}・下から振り返りなし)", "スカートを捲る", stage,
+                     _join(_IP_LOW, "1.6::back of head::, 1.7::facing away::"), _join(_IP_HALF, _IP_LIFT, _IP_GRAB, "hair down back"),
+                     "……", wear, _join(_IP_STAND_NEG, "hands on hips, 1.4::skirt covering ass::"))),
+    )
+) + tuple(
+    scene
+    for key, label, stage, wear in _IP_HOME_STAGES
+    for scene in (
+        _ip(f"butt_{key}_look", f"お尻を掻く({label}・見られて)", "お尻を掻く", stage, _IP_COWBOY_REAR,
+            _join(_IP_BUTT, _IP_CROSS, _IP_LOOK, "1.3::caught off guard::"), "……見た?", wear,
+            "from front, both hands on ass, squatting, bent over, 1.6::hands on hips::, hand on lower back, smile"),
+        _ip_away(_ip(f"butt_{key}_away", f"お尻を掻く({label}・気づかずに)", "お尻を掻く", stage,
+                     _join(_IP_COWBOY_REAR, "1.6::back of head::, 1.7::facing away::"), _join(_IP_BUTT, "hair down back"),
+                     "かゆ……", wear, "from front, both hands on ass, squatting, bent over, 1.6::hands on hips::, hand on lower back")),
+    )
+) + tuple(
+    scene
+    for key, label, stage, wear in _IP_UNDER_STAGES
+    for scene in (
+        _ip(f"under_{key}_look", f"股下の丸みを掻く({label}・見られて)", "股下の丸み", stage, _IP_COWBOY_UNDER,
+            _join(_IP_UNDER, _IP_CROSS, _IP_LOOK), "そこ、かゆいの", wear,
+            "from front, both hands on ass, squatting, bent over, hand between legs, touching crotch, 1.6::hands on hips::"),
+        _ip_away(_ip(f"under_{key}_away", f"股下の丸みを掻く({label}・気づかずに)", "股下の丸み", stage,
+                     _join(_IP_COWBOY_UNDER, "1.6::back of head::, 1.7::facing away::"), _join(_IP_UNDER, "hair down back"),
+                     "うぅ……", wear, "from front, both hands on ass, squatting, bent over, hand between legs, touching crotch")),
+    )
+) + tuple(
+    _ip(f"under_front_{key}_{view}", f"股下の丸みを掻く({label}・前から{vlabel})", "股下の丸み", stage, framing,
+        _join(_IP_UNDER_FRONT, _IP_CROSS, look), line, wear, "1.8::from behind::, back view, ass focus, hand between legs, both hands behind back")
+    for key, label, stage, wear in (_IP_HOME_STAGES[0], _IP_HOME_STAGES[2])
+    for view, vlabel, framing, look, line in (("front", "", _IP_FRONT, "1.4::looking at viewer::", "見ないでよ"),
+                                              ("low", "・下から", _IP_FRONT_LOW, "1.4::looking to the side::", "……"))
+) + tuple(
+    _ip(f"crotch_{act}_{key}_{view}", f"股を{alabel}({label}・{vlabel})", "股を掻く", stage, framing,
+        _join(_IP_STANDF, "other arm hanging at side", tags, _IP_CROSS if act == "scratch" else _IP_SHY, look), line, wear,
+        _join("1.8::from behind::, back view, 1.7::hand behind back::, scratching butt, hand in panties, hand under clothes, "
+              "skirt lift, 1.6::hands on hips::, smile", _IP_HAND_NEG))
+    for act, alabel, tags in (("scratch", "掻く", _IP_CROTCH_SCR), ("grab", "掴む", _IP_CROTCH_GRAB))
+    for key, label, stage, wear in (_IP_HOME_STAGES[2], ("office", "オフィス", _IP_OFFICE, _IP_OFFICEWEAR))
+    for view, vlabel, framing, look, line in (("front", "正面", _IP_FRONT, "1.4::looking at viewer::", "もう、かゆい!"),
+                                              ("low", "下から", _IP_FRONT_LOW, "1.4::looking to the side::", "……"))
+) + tuple(
+    _ip(f"pose_{key}_{act}", f"{label}で股を{alabel}", "いろいろな姿勢", stage, framing,
+        _join(pose, tags, _IP_CROSS if act == "scratch" else _IP_SHY, look), line, wear, _join(negative, _IP_HAND_NEG))
+    for key, label, stage, wear, pose, negative, views in (
+        ("halfsquat", "中腰", _IP_LIVING, _IP_LOUNGE,
+         "1.8::half squat::, 1.7::bowlegged pose::, 1.6::knees pointing outward::, hips back, other hand on knee",
+         "sitting, lying, all fours, deep squat, kneeling",
+         ("full body, 1.7::from front::, facing viewer", "full body, 1.6::from side::, 1.4::from below::, three-quarter view")),
+        ("squat", "しゃがみ", _IP_KITCHEN, _IP_KITCHENWEAR,
+         "1.8::squatting::, 1.6::knees apart::, heels raised, other hand on knee", "sitting, lying, all fours, standing, kneeling",
+         ("full body, 1.7::from front::, 1.5::from below::, facing viewer", "full body, 1.7::from above::, 1.4::from front::")),
+        ("allfours", "四つん這い", _IP_MORNING, _IP_TEE_PANTIES,
+         "1.8::all fours::, on bed, 1.6::one hand reaching between legs::, other hand on bed, knees apart",
+         "standing, sitting, lying on back, squatting",
+         ("full body, 1.6::from behind::, 1.4::from below::", "full body, 1.7::from side::, profile")),
+        ("supine", "仰向け", _IP_LIVING, _IP_LOUNGE, "1.8::lying on back::, on sofa, 1.5::knees up::, legs slightly apart, other arm above head",
+         "standing, sitting, all fours, squatting, lying on stomach",
+         ("full body, 1.7::from above::", "full body, 1.7::from side::, lying")),
+        ("mlegs", "M字開脚", _IP_MORNING, _IP_TEE_PANTIES, "1.8::m legs::, 1.6::sitting on bed::, leaning back on one hand, knees apart",
+         "standing, all fours, lying on stomach, squatting",
+         ("full body, 1.7::from front::, facing viewer", "full body, 1.6::from above::, 1.4::from front::")),
+        ("prone", "うつ伏せ", _IP_MORNING, _IP_TEE_PANTIES,
+         "1.8::lying on stomach::, on bed, 1.6::one arm reaching under body to crotch::, legs apart, other arm under chin",
+         "standing, sitting, all fours, lying on back, squatting",
+         ("full body, 1.7::from side::", "full body, 1.6::from behind::, 1.4::from above::")),
+    )
+    for (act, alabel, tags), framing, look, line in zip(
+        (("scratch", "掻く", _IP_CROTCH_SCR), ("grab", "掴む", _IP_CROTCH_GRAB)), views,
+        ("looking at viewer", "looking back over shoulder" if key in ("allfours", "prone") else "looking at viewer"),
+        ("かゆいってば", "……見ないで"))
+) + tuple(
+    _ip(f"{kind}_{state}", f"{klabel}({slabel})", "中に手を入れる", _IP_MORNING, framing,
+        _join(base, front_text if kind == "in_front" else back_text, _IP_CROSS, look), line, wear, negative, bare=state != "inside")
+    for kind, klabel, framing, base, look, negative in (
+        ("in_butt", "お尻を掻く", _IP_COWBOY_REAR, _IP_BUTT, _IP_LOOK, "from front, both hands on ass, squatting, bent over"),
+        ("in_under", "股下の丸みを掻く", _IP_COWBOY_UNDER, _IP_UNDER, _IP_LOOK,
+         "from front, both hands on ass, squatting, bent over, hand between legs"),
+        ("in_front", "前から股を掻く", _IP_FRONT, _join(_IP_STANDF, "1.8::scratching crotch::, 1.8::one hand at crotch::", _IP_SCR),
+         "1.4::looking at viewer::", "from behind, back view, hand behind back"),
+    )
+    for state, slabel, wear, back_text, front_text, line in (
+        ("inside", "下着の中に手を入れて", _IP_TEE_PANTIES,
+         "1.8::hand inside panties::, 1.6::hand under waistband::, scratching under panties",
+         "1.8::hand inside panties::, 1.6::hand under waistband::, 1.5::bulge of hand under fabric::, scratching under panties",
+         "直接のほうが……"),
+        ("aside", "下着をずらして", _IP_TEE_PANTIES,
+         "1.8::panties pulled aside::, 1.6::panties shifted to one side::, 1.5::one buttock exposed::, bare buttock",
+         "1.8::panties pulled aside::, 1.6::hand covering crotch::", "ちょっとだけ"),
+        ("off", "脱いで", _join(_IP_TEE, "1.8::bottomless::, 1.5::panties around thighs::"),
+         "1.7::bare ass::", "1.8::hand covering crotch::", "もう脱いじゃえ"),
+    )
+) + tuple(
+    _ip(f"uncover_{key}_{view}", f"脱いで股を隠さない({label}・{vlabel})", "隠さない", stage, framing,
+        _join(_IP_STANDF, "1.8::scratching inner thigh near crotch::, 1.7::hand on upper inner thigh::", _IP_SCR, _IP_SHIRT, _IP_CROSS,
+              look), line, _join(_IP_TEE, "1.8::bottomless::, 1.5::panties around thighs::"),
+        "1.8::hand covering crotch::, 1.7::shirt covering crotch::, hand on crotch, from behind, back view, hand in panties", bare=True)
+    for key, label, stage in (("morning", "寝起き", _IP_MORNING), ("living", "リビング", _IP_LIVING))
+    for view, vlabel, framing, look, line in (("front", "正面", _IP_FRONT, "1.4::looking at viewer::", "……かゆいだけだから"),
+                                              ("low", "下から", _IP_FRONT_LOW, "1.4::looking down at viewer::", "見上げないで"))
+) + tuple(
+    _ip(f"leg_{act}_{view}", f"ショーツを片足に({alabel}・{vlabel})", "片足に巻き付く", _IP_MORNING, framing,
+        _join(_IP_STANDF, _IP_SHIRT, tags, look), line, _IP_BARE,
+        _join("from behind, back view, hand in panties", _IP_HAND_NEG, _IP_ONE_LEG_NEG, negative), bare=True)
+    for act, alabel, tags, negative in (
+        ("view", "股を見せて太ももを掻く", _join("1.6::hand scratching upper inner thigh::", _IP_SCR, _IP_CROSS),
+         "1.6::hand covering crotch::, shirt covering crotch"),
+        ("scratch", "股を掻く", _join("1.9::scratching crotch::, 1.8::fingertips on crotch::", _IP_SCR, _IP_CROSS),
+         "1.6::hand covering crotch::, shirt covering crotch"),
+        ("cover", "手で股下の丸みを覆う", _join(_IP_COVER, _IP_SHY), ""),
+    )
+    for view, vlabel, framing, look, line in (("front", "正面", _IP_FRONT, "1.4::looking at viewer::", "うぅ……"),
+                                              ("low", "下から", _IP_FRONT_LOW, "1.4::looking down at viewer::", "ちょっと!"))
+) + tuple(
+    _ip(f"focus_{key}_{state}_{view}", f"股にフォーカス({label}・{slabel}・{vlabel})", "股にフォーカス", _IP_MORNING,
+        _join("full body", framing), _join(pose, body, "1.4::shirt lifted::", look), line,
+        _IP_BARE if state == "cover" else _IP_TEE_PANTIES,
+        "bottomless, panties pulled down, hand in panties" if state == "panties" else _IP_ONE_LEG_NEG, bare=state == "cover")
+    for key, label, pose, views in (
+        ("mlegs", "M字開脚", "1.8::m legs::, 1.6::sitting on bed::, leaning back on one hand, knees apart, spread legs",
+         (("front", "正面", "1.7::crotch focus::, 1.6::from front::, 1.4::between legs::", "looking at viewer"),
+          ("above", "上から", "1.6::crotch focus::, 1.6::from above::, 1.3::from front::", "looking up at viewer"))),
+        ("squat", "しゃがみ", "1.8::squatting::, 1.6::knees apart::, on floor, heels raised",
+         (("front", "正面", "1.7::crotch focus::, 1.6::from front::, 1.4::between legs::", "looking at viewer"),
+          ("below", "下から", "1.7::crotch focus::, 1.6::from below::, 1.4::from front::", "looking down at viewer"))),
+        ("facedown", "突っ伏し", _IP_FACEDOWN,
+         (("behind", "後ろから", "1.7::crotch focus::, 1.6::from behind::, 1.4::ass focus::", "looking back over shoulder"),
+          ("side", "横から", "1.5::crotch focus::, 1.7::from side::, profile", ""))),
+    )
+    for state, slabel, body in (("panties", "下着", "1.5::panties::, 1.4::itchy::, annoyed, blush"),
+                                ("cover", "手で覆う", _join(_IP_COVER, "blush")))
+    for view, vlabel, framing, look in views
+    for line in ("……ここ?",)
+) + tuple(
+    _ip_away(_ip(f"fd_away_{state}_{view}", f"突っ伏し・振り返りなし({slabel}・{vlabel})", "突っ伏し(後ろ)", _IP_MORNING,
+                 _join("full body", framing), _join(_IP_FACEDOWN, _IP_HIDE, body, "1.4::shirt lifted::"), "……",
+                 _IP_BARE if state == "cover" else _IP_TEE_PANTIES,
+                 "bottomless, panties pulled down, hand in panties" if state == "panties" else _IP_ONE_LEG_NEG, bare=state == "cover"))
+    for state, slabel, body in (("panties", "下着", "1.5::panties::, 1.4::itchy::"), ("cover", "手で覆う", _IP_COVER))
+    for view, vlabel, framing in (
+        ("behind", "後ろから", "1.7::crotch focus::, 1.6::from behind::, 1.4::ass focus::, 1.7::facing away::, 1.5::back of head::"),
+        ("side", "横から", "1.5::crotch focus::, 1.7::from side::, ass up, 1.6::face hidden in sheets::"),
+        ("above", "真後ろの上から", "1.7::crotch focus::, 1.7::from behind::, 1.7::from above::, 1.4::ass focus::, 1.7::facing away::"),
+        ("below", "真後ろの下から", "1.7::crotch focus::, 1.7::from behind::, 1.7::from below::, 1.4::ass focus::, 1.7::facing away::, "
+         "low angle, 1.8::straight-on from behind::, 1.6::symmetrical::"),
+    )
+) + tuple(
+    _ip_away(_ip(f"fd_grab_{state}_{view}", f"突っ伏しでお尻を掴む({slabel}・{vlabel})", "突っ伏し(後ろ)", _IP_MORNING,
+                 _join("full body", framing),
+                 _join(_IP_FACEDOWN, _IP_HIDE, "1.6::arms behind back::", _IP_GRAB.replace("1.8::grabbing", "1.9::grabbing"),
+                       "1.5::panties::" if state == "panties" else "1.7::featureless ass::", "1.4::shirt lifted::"),
+                 "……", _IP_BARE if state == "bare" else _IP_TEE_PANTIES,
+                 _join("hand between legs, hand on crotch", "bottomless, panties pulled down" if state == "panties" else _IP_ONE_LEG_NEG),
+                 bare=state == "bare"))
+    for state, slabel in (("panties", "下着"), ("bare", "片足に巻き付けて"))
+    for view, vlabel, framing in (
+        ("behind", "真後ろ", "1.6::from behind::, 1.6::ass focus::, 1.7::facing away::, 1.8::straight-on from behind::"),
+        ("above", "真後ろの上から", "1.7::from behind::, 1.7::from above::, 1.6::ass focus::, 1.7::facing away::"),
+        ("below", "真後ろの下から", "1.8::from behind::, 1.7::from below::, low angle, 1.6::ass focus::, 1.7::facing away::"),
+        ("side", "横から", "1.7::from side::, 1.5::ass focus::, 1.6::face hidden in sheets::"),
+    )
+) + tuple(
+    (lambda s: _ip_away(s) if face == "noface" else s)(
+        _ip(f"fd_front_{act}_{face}_{state}", f"突っ伏しを真正面の上から({alabel}・{flabel}・{slabel})", "突っ伏し(前)", _IP_MORNING,
+            "full body, 1.8::straight-on from front::, 1.8::from above::, 1.6::symmetrical::, centered, head in foreground, "
+            "ass up behind head" + (", 1.5::top of head facing viewer::" if face == "noface" else ""),
+            _join(_IP_FACEDOWN, "1.6::ass up in background::", tags,
+                  _IP_HIDE if face == "noface" else "1.6::cheek on bed::, 1.6::looking at viewer::, blush",
+                  "1.8::bottomless::, no shorts" if state == "bare" else "1.5::panties::", "1.4::shirt lifted::"),
+            line, _IP_BARE if state == "bare" else _IP_TEE_PANTIES,
+            _join("1.8::from behind::, back view, ass focus, 1.7::from side::, three-quarter view",
+                  _IP_ONE_LEG_NEG if state == "bare" else ""), bare=state == "bare"))
+    for act, alabel, tags, line in (
+        ("scratch", "股を掻く", "1.8::one arm reaching under body between legs::, 1.8::scratching crotch::, 1.5::motion lines::, "
+         "1.6::itchy::, 1.4::annoyed::", "んん……かゆい"),
+        ("grab", "お尻を掴む", "1.6::arms behind back::, 1.9::grabbing own ass::, 1.8::both hands on own buttocks::, "
+         "1.7::fingers sinking into soft ass::", "えへへ"),
+    )
+    for face, flabel in (("face", "顔あり"), ("noface", "顔なし"))
+    for state, slabel in (("panties", "下着"), ("bare", "片足に巻き付けて"))
+)
+
+
 @dataclass(frozen=True)
 class SceneBook:
     parts: tuple[str, ...]
@@ -3365,6 +3722,11 @@ SCENE_BOOKS: dict[str, SceneBook] = {
                            "尻尾を付けたビキニ、ボトムを脱いだM字開脚・四つん這い・うつ伏せ、がに股と中腰の構え(OKサイン・舌出し・"
                            "よだれ)。最後に後片付けをして、ビキニを脱いで私服に着替える。乳首を描き、股はなめらかな丸みで"
                            "性器・肛門は描かない。性的な行為はなし。", MILK_FARM_WARDROBES),
+    "itchy_poses": SceneBook(ITCHY_PARTS, ITCHY_SCENES,
+                             "{names}がお尻や股が痒くて、中腰のがに股で後ろから・スカートを捲って・いろいろな姿勢で、"
+                             "掻いたり掴んだりする。下着の中に手を入れる・脱ぐ・ショーツを片足に巻き付ける・手で覆う・"
+                             "股にフォーカス・突っ伏し(顔を伏せた四つん這い)まで。乳首は出さず、股はなめらかな丸みで"
+                             "性器・肛門は描かない。性的な行為はなし。", ITCHY_WARDROBES),
 }
 
 
