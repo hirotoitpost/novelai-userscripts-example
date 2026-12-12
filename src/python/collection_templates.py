@@ -38,7 +38,8 @@
   全員で1コマ。最後に1人ずつ、四つん這い(POV・体の真下から・後ろの低い位置から)と女の子座り・M字開脚の舌出し・よだれ。
   乳首を描き、股は featureless のなめらかな丸み)。
   牧場の乳搾り(milk_farm。服を着て前屈み(谷間・垂れた胸の間からおへそ・四つん這い・深いお辞儀。乳首は出さない) →
-  牛の乳搾り(2人以上なら全員で1コマ) → 牛柄ビキニのトップをずらして自分の乳搾り → 搾乳器で四つん這い(膝をつく /
+  牛の乳搾り(2人以上なら全員で1コマ) → 牛柄ビキニのトップをずらして自分の乳搾り(2人以上なら並んで) →
+  2人以上なら並んで膝をついて搾乳器(前・斜め前の上/下、後ろの上/下の振り返りあり/なし) → 搾乳器で四つん這い(膝をつく /
   膝を伸ばして横・斜め前・お尻側・POV・真下から) → 尻尾付きビキニ・M字開脚 → ボトムを脱いでM字開脚・四つん這い・
   うつ伏せ・干し草の上(後頭部だけのPOVも) → がに股(正面・下から・後ろ・後ろの下から・真下から股を覗く) →
   中腰のがに股を手(腰・膝・後頭部)× 画角(上・下・斜め前・斜め前の上・後ろの低い位置)、顔の前でOKサインの笑顔・
@@ -3139,6 +3140,13 @@ _MF_DEEP_NEG = ("2::nipples::, 1.8::areolae::, nipple slip, nipple peek, nude, t
                 "extra arms, text, logo, from below, breasts together")
 
 
+_MF_DUO_BARN = "1.7::inside a wooden barn::, 1.6::hay bales and wooden stalls behind them::, warm sunlight through slats"
+_MF_KNEEL = ("1.6::kneeling::, 1.7::milking machine::, 1.7::suction cups attached to nipples::, tubes running to milk cans, "
+             "1.6::lactation::, milk flowing through clear tubes")
+_MF_DUO_NEG = _join(_MF_NUDE_NEG, "3girls, cow, animal, standing, all fours, 1.6::white background::, simple background, "
+                    "thighhighs, cow print legwear, elbow gloves")
+
+
 def _mf_bare(key: str, label: str, part: str, framing: str, action: str, line: str, negative: str = _MF_BARE_NEG,
              stage: str = _MF_BARN) -> DayScene:
     """ボトムを脱いだ牛柄ビキニの1人の場面(股は featureless)"""
@@ -3187,6 +3195,38 @@ MILK_FARM_SCENES: tuple[DayScene, ...] = (
          "legs straight behind her, hips raised in background", "looking up at viewer", "いっぱい出たよ", "from behind, from side"),
         ("below", "正面の真下から", "1.8::from below::, 1.7::from front::, 1.6::worm's eye view::, hanging breasts above viewer, "
          "legs straight in background", "looking down at viewer", "下から!?", "from behind, from side"),
+    )
+) + (
+    # 2人以上なら並んで(1人なら飛ばす)。2人の四つん這いは白背景・横を向かない絵になりやすいので、膝をつく姿勢で
+    # 牛舎を場所の先頭に書く。立って自分の乳搾りと、膝をついた搾乳器を8つの画角で
+    DayScene("duo_self", "並んで自分の乳搾り", "乳搾り", "barn, hay, wooden wall, warm sunlight", "cowboy shot, from front",
+             "", "いっしょに搾ろ", dressed=_MF_BIKINI, negative=_join(_MF_NUDE_NEG, "all fours, kneeling"),
+             group=("1.7::milking own breast::, 1.6::squeezing own breast::, 1.6::lactation::, milk dripping into glass bottle, "
+                    f"holding glass milk bottle under breast, {_MF_FACE}, looking at viewer",
+                    "1.7::milking own breast::, 1.6::squeezing own breast::, 1.6::lactation::, milk spraying from nipple, "
+                    "holding glass milk bottle, grin, looking at viewer"),
+             layout="1.6::standing side by side::", group_only=True),
+) + tuple(
+    DayScene(f"duo_kneel_{view}", f"並んで膝をついて搾乳器({label})", "搾乳器", _MF_DUO_BARN, framing, "", line,
+             dressed=_MF_BIKINI, negative=_join(_MF_DUO_NEG, _MF_AWAY_NEG if away else (_MF_BACK_NEG if back else "")),
+             group=(f"{_MF_KNEEL}, {'' if back else 'hands on thighs, '}{'' if away else 'heavy blush, gentle smile, '}{look}",
+                    f"{_MF_KNEEL}, {'' if back else 'peace sign, '}{'' if away else 'grin, '}{look}"),
+             layout="1.6::kneeling side by side::", group_only=True)
+    for view, label, framing, look, back, away, line in (
+        ("front_above", "前の上から", "cowboy shot, from front, 1.6::from above::", "looking up at viewer", False, False, "いっぱい出るね"),
+        ("front_below", "前の下から", "cowboy shot, from front, 1.6::from below::", "looking down at viewer", False, False, "見上げないで"),
+        ("diag_above", "斜め前の上から", "cowboy shot, 1.6::three-quarter view::, 1.5::from side::, 1.6::from above::",
+         "looking up at viewer", False, False, "えへへ"),
+        ("diag_below", "斜め前の下から", "cowboy shot, 1.6::three-quarter view::, 1.5::from side::, 1.6::from below::",
+         "looking at viewer", False, False, "まだかな"),
+        ("back_above_look", "後ろの上から(振り返り)", "full body, 1.8::from behind::, 1.6::from above::, 1.5::ass focus::",
+         "looking back over shoulder", True, False, "後ろから?"),
+        ("back_above_away", "後ろの上から(振り返りなし)",
+         "full body, 1.8::from behind::, 1.6::from above::, 1.5::ass focus::, 1.6::back of head::", "1.6::facing away::", True, True, "……"),
+        ("back_below_look", "後ろの下から(振り返り)", "full body, 1.8::from behind::, 1.6::from below::, 1.5::ass focus::",
+         "looking back over shoulder", True, False, "下から見てる?"),
+        ("back_below_away", "後ろの下から(振り返りなし)",
+         "full body, 1.8::from behind::, 1.6::from below::, 1.5::ass focus::, 1.6::back of head::", "1.6::facing away::", True, True, "……"),
     )
 ) + (
     DayScene("tail_rear", "ビキニに尻尾(後ろから)", "牛しっぽ", _MF_BARN, "full body, 1.8::from behind::, 1.5::ass focus::",
@@ -3361,7 +3401,7 @@ SCENE_BOOKS: dict[str, SceneBook] = {
                             "女の子座り・M字開脚の絵。乳首を描き、股はなめらかな丸みで性器・肛門は描かない。性的な行為はなし。",
                             ONSEN_TRIP_WARDROBES),
     "milk_farm": SceneBook(MILK_FARM_PARTS, MILK_FARM_SCENES,
-                           "{names}が牧場で乳搾り。服を着て前屈みの胸元から始まり、牛の乳搾り、牛柄ビキニで自分の乳搾りと搾乳器、"
+                           "{names}が牧場で乳搾り。服を着て前屈みの胸元から始まり、牛の乳搾り、牛柄ビキニで自分の乳搾りと搾乳器(2人以上なら並んで)、"
                            "尻尾を付けたビキニ、ボトムを脱いだM字開脚・四つん這い・うつ伏せ、がに股と中腰の構え(OKサイン・舌出し・"
                            "よだれ)。最後に後片付けをして、ビキニを脱いで私服に着替える。乳首を描き、股はなめらかな丸みで"
                            "性器・肛門は描かない。性的な行為はなし。", MILK_FARM_WARDROBES),
