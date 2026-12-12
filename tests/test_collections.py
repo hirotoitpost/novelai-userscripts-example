@@ -432,7 +432,8 @@ def test_scene_books_build_with_nipples() -> None:
     counts = {k: len(build_collection(one, CollectionOptions(kind=k))["scenes"]) for k in SCENE_BOOKS}
     assert counts == {"nude_day": 24, "nude_onsen": 18, "nude_apron": 16, "nude_atelier": 16, "nude_seasons": 12, "nude_strip": 30, "nude_wash": 25,
                       "nude_gravure": 34, "nude_pool": 18, "nude_lounge": 26, "nude_bath": 57,
-                      "nude_afterbath": 71, "evening_relax": 54, "outing_prep": 56, "charm_poses": 22, "onsen_trip": 19, "milk_farm": 56}
+                      "nude_afterbath": 71, "evening_relax": 54, "outing_prep": 56, "charm_poses": 22, "onsen_trip": 19, "milk_farm": 56,
+                      "itchy_poses": 123}
     apron = build_collection(one, CollectionOptions(kind="nude_apron", poses=["egg"]))["scenes"][0]
     # 裸エプロン: エプロンは打ち消さず、乳首は描く
     assert "naked apron" in apron["character_outfits"][1] and "pink nipples" in apron["character_outfits"][1]
@@ -1085,4 +1086,39 @@ def test_milk_farm_runs_from_cleavage_to_changing() -> None:
     assert pick("duo_self", pair[:1]) == []
     dressed = pick("dressed", pair)
     assert len(dressed) == 1 and "black leather jacket" in dressed[0]["character_outfits"][2]
+
+
+# ---- かゆい日のポーズ集(itchy_poses) ----
+
+
+def test_itchy_poses_runs_from_half_squat_to_face_down() -> None:
+    pair = [{"id": 1, "name": "あいり"}, {"id": 2, "name": "りこ"}]
+    # 1人なら 123 場面。全員で1コマの場面はないので、2人なら倍
+    assert len(build_collection(pair[:1], CollectionOptions(kind="itchy_poses"))["scenes"]) == 123
+    assert len(build_collection(pair, CollectionOptions(kind="itchy_poses"))["scenes"]) == 246
+    pick = lambda key: build_collection(pair, CollectionOptions(kind="itchy_poses", poses=[key]))["scenes"]  # noqa: E731
+    # どの場面も乳首を打ち消し、自慰・fingering を打ち消す
+    for key in ("half_beach_look", "crotch_scratch_living_front", "leg_scratch_low", "fd_front_scratch_face_bare"):
+        neg = pick(key)[0]["negative_prompt"]
+        assert "nipples" in neg and "1.9::fingering::" in neg and "1.9::masturbation::" in neg
+    # 服はキャラの順(白 → 黒)
+    lift = pick("lift_street_look")
+    assert "beige pleated mini skirt" in lift[0]["character_outfits"][1]
+    assert "black pleated mini skirt" in lift[1]["character_outfits"][2]
+    assert "1.8::skirt lift::" in lift[0]["character_actions"][1] and "1.8::grabbing own ass::" in lift[0]["character_actions"][1]
+    # 振り返らない場面は振り返り・顔を打ち消す
+    assert "1.8::looking back::" in pick("half_gym_away")[0]["negative_prompt"]
+    assert "1.8::looking back::" in pick("fd_away_cover_below")[0]["negative_prompt"]
+    # 脱いだ・片足に巻き付けた場面は股を featureless にして、性器・肛門を強く打ち消す
+    for key in ("in_front_off", "uncover_morning_low", "leg_cover_front", "focus_mlegs_cover_front", "fd_grab_bare_side"):
+        scene = pick(key)[0]
+        assert "1.9::featureless crotch::" in scene["character_outfits"][1]
+        assert "1.9::vulva::" in scene["negative_prompt"] and "1.9::anus::" in scene["negative_prompt"]
+    # ショーツは片足に巻き付け(太もものショーツは打ち消す)
+    leg = pick("leg_scratch_front")[0]
+    assert "1.8::panties around one leg::" in leg["character_outfits"][1] and "panties around thighs" in leg["negative_prompt"]
+    # 股を掻く手は下腹・腰に逃がさない
+    assert "hand on stomach" in pick("crotch_grab_office_low")[0]["negative_prompt"]
+    # 下着を履いた場面は股を featureless にしない
+    assert "featureless crotch" not in pick("focus_squat_panties_below")[0]["character_outfits"][1]
 
