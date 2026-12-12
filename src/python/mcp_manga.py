@@ -1636,6 +1636,52 @@ def register_manga_tools(mcp: MCPServer) -> None:
         ]
 
     @mcp.tool()
+    async def compose_images(
+        layers: list[dict[str, Any]],
+        background: str | None = None,
+        width: int = 1216,
+        height: int = 832,
+        harmonize: bool = True,
+        strength: float = 0.45,
+        prompt: str | None = None,
+        negative_prompt: str | None = None,
+        seed: int | None = None,
+        use_references: bool = True,
+        max_size: int = 768,
+    ) -> list[TextContent | ImageContent]:
+        """
+        ギャラリーの絵から人物を切り抜き、背景の絵の上に並べて1枚にする(切り抜きはこの PC、無料)。2人以上が並ぶ絵を
+        1回の生成で描くと背景が消えたり向きがそろわないときに、1人ずつ描いた絵を並べるのに使う。
+        layers: 人物の並び(後ろのものほど手前)。1つは {"key": "history:<履歴ID>" かギャラリーのキー, "x": 左右の真ん中
+        (0〜1), "bottom": 足元(1 が下端。はみ出してよい), "height": 高さ(絵の高さに対する割合), "flip": 左右反転,
+        "shadow": 足元の影}。x / bottom / height / flip / shadow は省略可(0.5 / 0.95 / 0.75 / false / true)。
+        background: 背景の絵(履歴 ID なら "history:<ID>")。無ければ単色。背景は "no humans, scenery" で描いておく。
+        width / height: 合成する絵の大きさ(なじませるなら 64 の倍数・1MP まで)。
+        harmonize: 合成した絵を NovelAI の img2img で描き直して光と輪郭をなじませる。strength は強さ
+        (0.45 が自然。0.3 はほぼ合成のまま、上げると顔・小物が描き変わる)。prompt が無ければ人物の絵のプロンプトから作り、
+        use_references なら人物の絵のキャラ参照を引き継ぐ。合成した絵・なじませた絵はどちらもギャラリーに残る。
+        """
+        body: dict[str, Any] = {"background_key": background, "width": width, "height": height, "layers": layers}
+        if harmonize:
+            body["harmonize"] = {"strength": strength, "prompt": prompt, "negative_prompt": negative_prompt, "seed": seed,
+                                 "use_references": use_references}
+        result = await _call("POST", "/api/compose/render", body, timeout=600)
+        composite = result["composite"]
+        content: list[TextContent | ImageContent] = [
+            TextContent(type="text", text=f"合成した絵: 履歴 {composite['history_id']}({composite['key']})"),
+            _image_content(_project_file(composite["path"]), max_size),
+        ]
+        harmonized = result.get("harmonized")
+        if harmonized:
+            content.append(TextContent(
+                type="text",
+                text=(f"なじませた絵(強さ {harmonized['strength']}、キャラ {harmonized['characters']} 人、"
+                      f"参照 {harmonized['references']} 枚): 履歴 {harmonized['history_id']}({harmonized['key']})"),
+            ))
+            content.append(_image_content(_project_file(harmonized["path"]), max_size))
+        return content
+
+    @mcp.tool()
     async def manga_upscale_panel(
         scene_id: int | None = None, story_id: int | None = None, scene_index: int | None = None
     ) -> str:

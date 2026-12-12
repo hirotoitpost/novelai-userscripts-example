@@ -60,6 +60,7 @@ from .routes.nft import router as nft_router
 from .routes.videos import router as videos_router
 from .routes.voice import router as voice_router
 from .routes.manga_voice import router as manga_voice_router
+from .routes.compose import router as compose_router
 
 _PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 _env_path = _PROJECT_ROOT / ".env"
@@ -202,6 +203,7 @@ app.include_router(nft_router)
 app.include_router(videos_router)
 app.include_router(voice_router)
 app.include_router(manga_voice_router)
+app.include_router(compose_router)
 
 # LAN 用の認証局の証明書。スマホにインストールすると、この PC のサーバーを https で警告なしに開け、
 # ホーム画面へのインストール(PWA)や通知が使える。宅内 CA(homeca)のルート(home-root-ca.pem)を優先し、
