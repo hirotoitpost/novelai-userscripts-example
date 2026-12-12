@@ -136,6 +136,13 @@ def _references(keys: list[str]) -> list[dict[str, Any]]:
     return found[:_MAX_REFERENCES]
 
 
+@router.get("/item")
+async def image_item(key: str) -> dict[str, Any]:
+    """合成に使う画像のキー・パス・大きさ("history:<履歴ID>" のキーも、ギャラリーのキーに直して返す)。"""
+    item, _, _ = _load(key)
+    return {"key": item.key, "path": item.path, "width": item.width, "height": item.height, "adult": getattr(item, "adult", False)}
+
+
 @router.post("/cutout")
 async def cutout_image(req: CutoutRequest) -> dict[str, Any]:
     """ギャラリーの絵から人物だけを切り抜く(透明 PNG の base64。人物の範囲で切り詰めたもの)。"""

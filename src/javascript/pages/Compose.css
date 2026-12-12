@@ -1,0 +1,178 @@
+/* 切り抜きと合成(Compose.tsx)。部品はうごイラ(Ugoira.css)・出版物(Publications.css)と同じ */
+.cmp-main {
+  max-width: 1400px;
+}
+
+.cmp-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr);
+  gap: 0.8rem;
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .cmp-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.cmp-error {
+  color: #ff8a8a;
+}
+
+.cmp-stage {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 8px;
+  background: rgb(64, 52, 40);
+  touch-action: none;
+  user-select: none;
+}
+
+.cmp-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.cmp-layer {
+  position: absolute;
+  transform: translateX(-50%);
+}
+
+.cmp-layer img {
+  display: block;
+  height: 100%;
+  width: auto;
+  cursor: grab;
+}
+
+.cmp-layer img:active {
+  cursor: grabbing;
+}
+
+.cmp-layer img.cmp-flip {
+  transform: scaleX(-1);
+}
+
+.cmp-layer img.cmp-selected {
+  filter: drop-shadow(0 0 2px #b8a4ff) drop-shadow(0 0 2px #b8a4ff);
+}
+
+.cmp-shadow {
+  position: absolute;
+  left: 5%;
+  right: 5%;
+  bottom: -3%;
+  height: 7%;
+  border-radius: 50%;
+  background: rgba(40, 25, 10, 0.45);
+  filter: blur(6px);
+  pointer-events: none;
+}
+
+.cmp-loading {
+  display: inline-block;
+  padding: 0.3rem 0.5rem;
+  background: rgba(0, 0, 0, 0.6);
+  border-radius: 6px;
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+.cmp-layers {
+  list-style: none;
+  padding: 0;
+  margin: 0.3rem 0;
+}
+
+.cmp-layer-row {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  padding: 0.3rem;
+  border-radius: 8px;
+  border: 1px solid transparent;
+}
+
+.cmp-layer-row--on {
+  border-color: #b8a4ff;
+}
+
+.cmp-thumb {
+  padding: 0;
+  width: 56px;
+  height: 56px;
+  flex: none;
+  overflow: hidden;
+}
+
+.cmp-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.cmp-prompt {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.cmp-results {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 0.6rem;
+  margin-top: 0.6rem;
+}
+
+.cmp-results figure {
+  margin: 0;
+}
+
+.cmp-results img {
+  width: 100%;
+  border-radius: 8px;
+}
+
+.cmp-results figcaption {
+  font-size: 0.8rem;
+  color: #a8a8d0;
+}
+
+.cmp-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+  gap: 0.4rem;
+  max-height: 75vh;
+  overflow-y: auto;
+}
+
+.cmp-tile img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 6px;
+}
+
+.cmp-tile img.cmp-adult {
+  filter: blur(8px);
+}
+
+.cmp-tile:hover img.cmp-adult {
+  filter: none;
+}
+
+.cmp-tile-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  margin-top: 0.2rem;
+}
+
+.cmp-tile-actions button {
+  font-size: 0.72rem;
+  padding: 0.15rem 0.3rem;
+}

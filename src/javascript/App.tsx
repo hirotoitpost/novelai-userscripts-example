@@ -12,6 +12,7 @@ import Watermarks from './pages/Watermarks'
 import Trash from './pages/Trash'
 import GuardInspect from './pages/GuardInspect'
 import Ugoira from './pages/Ugoira'
+import Compose from './pages/Compose'
 import Studio from './pages/Studio'
 import ImageGenerate from './pages/ImageGenerate'
 import LLMPage from './pages/LLMPage'
@@ -171,6 +172,10 @@ function AppRoutes() {
       <Route
         path="/ugoira"
         element={<ProtectedRoute><Ugoira /></ProtectedRoute>}
+      />
+      <Route
+        path="/compose"
+        element={<ProtectedRoute><Compose /></ProtectedRoute>}
       />
       <Route
         path="/guard-inspect"
