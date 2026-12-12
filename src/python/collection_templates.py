@@ -37,6 +37,12 @@
   胸まで浸かる・岩に腰掛ける・背中を流す → 夜の露天風呂でお酒 → はだけた浴衣で布団 → 朝風呂の後ろ姿。2人以上なら
   全員で1コマ。最後に1人ずつ、四つん這い(POV・体の真下から・後ろの低い位置から)と女の子座り・M字開脚の舌出し・よだれ。
   乳首を描き、股は featureless のなめらかな丸み)。
+  牧場の乳搾り(milk_farm。服を着て前屈み(谷間・垂れた胸の間からおへそ・四つん這い・深いお辞儀。乳首は出さない) →
+  牛の乳搾り(2人以上なら全員で1コマ) → 牛柄ビキニのトップをずらして自分の乳搾り → 搾乳器で四つん這い(膝をつく /
+  膝を伸ばして横・斜め前・お尻側・POV・真下から) → 尻尾付きビキニ・M字開脚 → ボトムを脱いでM字開脚・四つん這い・
+  うつ伏せ・干し草の上(後頭部だけのPOVも) → がに股(正面・下から・後ろ・後ろの下から・真下から股を覗く) →
+  中腰のがに股を手(腰・膝・後頭部)× 画角(上・下・斜め前・斜め前の上・後ろの低い位置)、顔の前でOKサインの笑顔・
+  舌出し・よだれ → 後片付け → ビキニを脱いで私服に着替える。乳首を描き、股は featureless のなめらかな丸み)。
 
 描いてはいけないもの(乳首・乳輪・性器・cameltoe など)はネガティブで必ず打ち消す。ヌードは乳首・性器を描かない
 featureless の絵で、湯気・モザイクで隠さない(はだかの一日だけは乳首を描く)。成人キャラ専用(年齢を入れた 18 歳以上のキャラだけ。呼び出し側で確かめる)。
@@ -53,7 +59,7 @@ from . import vocabulary as vocab
 
 Kind = Literal["lingerie", "swimsuit", "tease_lingerie", "tease_swimsuit", "nude", "nude2", "nude_day",
                "nude_onsen", "nude_apron", "nude_atelier", "nude_seasons", "nude_strip", "nude_wash", "nude_gravure", "nude_pool",
-               "nude_lounge", "nude_bath", "nude_afterbath", "evening_relax", "outing_prep", "charm_poses", "onsen_trip"]
+               "nude_lounge", "nude_bath", "nude_afterbath", "evening_relax", "outing_prep", "charm_poses", "onsen_trip", "milk_farm"]
 
 KINDS: dict[str, str] = {
     "lingerie": "下着コレクション",
@@ -78,6 +84,7 @@ KINDS: dict[str, str] = {
     "outing_prep": "お出かけの支度",
     "charm_poses": "魅力的なポーズ",
     "onsen_trip": "紅葉の温泉旅行",
+    "milk_farm": "牧場の乳搾り",
 }
 
 # 場所(作画タグ)
@@ -3061,6 +3068,242 @@ ONSEN_TRIP_SCENES: tuple[DayScene, ...] = (
                     f"1.8::m legs::, 1.6::spread legs::, sitting on wet rocks, leaning back on hands, {_OT_DROOL}")),
 )
 
+# ---- 牧場の乳搾り(milk_farm。柚木あいり・りこ姉妹 2026-12-12 の試し描きから作った) ----
+#
+# 前半は服を着て前屈みになり、首元から谷間・垂れた胸の間からおへそが見える絵(乳首は出さない)。服はキャラの順に
+# ゆるいTシャツ・タンクトップ({mf_tee})。次に牧場で牛の乳搾り(2人以上なら全員で1コマ)と、牛柄ビキニのトップを
+# ずらして自分の乳搾り。搾乳器は四つん這い(膝をつく / 膝を伸ばした熊歩き)を横・斜め前・後ろ・POV・真下から。
+# 尻尾はビキニのボトムに付け、付け根はお尻の真ん中(下に垂らすと股の前から出たので、尾てい骨から生える・
+# ボトムの上の真ん中、と書く)。ボトムを脱いだあとは尾てい骨から生える尻尾で、股は featureless のなめらかな丸み。
+# がに股・中腰(バレーボールの守備の構えくらい。しゃがみ込みは打ち消す)は手の位置(腰・膝・後頭部)と画角を変え、
+# 片手のOKサインを顔の前に・舌出し・よだれ版も。最後は後片付けと、ビキニを脱いで私服に着替える流れ({mf_*})。
+# 後ろ姿は正面の参照に引っ張られて振り返りやすい。振り返らない絵は back of head と、振り返り・顔の打ち消しで書く。
+_MF_BARN = "barn, hay on floor, wooden stalls, warm sunlight through slats"
+_MF_FARM = "outdoors, farm, barn, hay, wooden fence, dairy cow, sunny day"
+_MF_ROOM = "farm changing room, wooden lockers, wooden bench, towel, window light, barn door"
+_MF_FARM_WEAR, _MF_TEE, _MF_BRA, _MF_PANTIES = "{mf_farm}", "{mf_tee}", "{mf_bra}", "{mf_panties}"
+_MF_TOP, _MF_SKIRT, _MF_CASUAL = "{mf_top}", "{mf_skirt}", "{mf_casual}"
+_MF_LOOKS = (
+    ("1.5::denim overalls::, white t-shirt, rubber boots, bandana", "1.5::oversized white t-shirt::, loose collar, pajama shorts",
+     "white lace", "white turtleneck sweater", "1.4::long pleated skirt::", "1.5::beige trench coat::, brown ankle boots"),
+    ("1.5::denim overall shorts::, black t-shirt, rubber boots, cap", "1.5::loose white tank top::, deep scoop neck, wide armholes, shorts",
+     "black lace", "grey hoodie", "1.4::black pleated mini skirt::, black tights", "1.5::black leather jacket::, white sneakers"),
+    ("1.5::denim overalls::, red plaid shirt, rubber boots, straw hat", "1.5::oversized black t-shirt with wide crew neck::, short shorts",
+     "pink lace", "cream knit sweater", "1.4::brown long skirt::", "1.5::navy duffle coat::, loafers"),
+    ("1.5::denim overall shorts::, yellow t-shirt, rubber boots, bandana", "1.5::loose grey tank top::, deep scoop neck, wide armholes, shorts",
+     "light blue lace", "white blouse", "1.4::denim mini skirt::", "1.5::khaki jacket::, ankle boots"),
+)
+MILK_FARM_WARDROBES: tuple[dict[str, str], ...] = tuple(
+    {_MF_FARM_WEAR: farm, _MF_TEE: tee, _MF_BRA: f"1.6::{lace} bra::", _MF_PANTIES: f"1.5::{lace} panties::",
+     _MF_TOP: top, _MF_SKIRT: skirt, _MF_CASUAL: _join(coat, top, skirt)}
+    for farm, tee, lace, top, skirt, coat in _MF_LOOKS)
+
+MILK_FARM_PARTS = ("前屈み", "乳搾り", "搾乳器", "牛しっぽ", "ボトムなし", "がに股", "中腰", "後片付け", "着替え")
+_MF_CLOTHED_NEG = "nipples, nude, see-through, kiss, extra arms, text, logo"
+_MF_NUDE_NEG = ("2::pussy::, 1.9::vulva::, 1.9::labia::, 1.8::anus::, 1.9::clitoris::, 1.8::cameltoe::, pubic hair, spread pussy, "
+                "pussy juice, mosaic censoring, panties aside, wedgie, hand on crotch, covering crotch, kiss, yuri, groping, "
+                "extra arms, extra legs")
+_MF_CROTCH = "1.9::featureless crotch::, 1.7::smooth crotch::, 1.5::round crotch::, barbie doll crotch"
+_MF_COW = "cow ears headband, cow bell collar"
+_MF_TAIL = ("1.8::cow tail::, 1.8::tail base at the center of the buttocks::, 1.7::tail growing from tailbone::, "
+            "1.6::tail attached to the top center of bikini bottom::, tail with black tuft at the end")
+_MF_BARE_TAIL = "1.8::cow tail::, 1.7::cow tail growing from tailbone::, tail with black tuft at the end"
+_MF_MILK = "1.6::lactation::, breast milk"
+_MF_BIKINI = _join("1.5::cow print bikini top pulled down::, 1.5::cow print bikini bottom::", _MF_COW, _MF_MILK)
+_MF_BIKINI_TAIL = _join(_MF_BIKINI, _MF_TAIL)
+# ボトムなし(トップはずらしたまま)。下着・ボトムを打ち消す
+_MF_BARE = _join("1.5::cow print bikini top pulled down::", _MF_COW, _MF_MILK, _MF_BARE_TAIL, "1.6::no panties::, bottomless")
+_MF_BARE_NEG = _join(_MF_NUDE_NEG, "1.6::bikini bottom::, panties")
+_MF_WORN = "1.5::cow print bikini::, cow print bikini top, cow print bikini bottom, cow ears headband, cow bell collar, barefoot"
+_MF_PUMP = ("1.7::milking machine::, 1.7::suction cups attached to nipples::, 1.6::milking cups on breasts::, "
+            "1.5::tubes connected to milk can::, milk flowing through clear tubes, metal milk can on floor")
+_MF_FOURS = _join("1.8::on all fours::, 1.6::hanging breasts::", _MF_PUMP)
+_MF_LEGS = _join("1.8::on hands and feet::, 1.8::legs straight::, 1.7::knees straight off the ground::, 1.6::hips raised high::, "
+                 "1.6::bent over with hands flat on floor::, bear crawl pose, 1.6::hanging breasts::", _MF_PUMP)
+_MF_LEGS_NEG = _join(_MF_NUDE_NEG, "2::kneeling::, 1.8::knees on floor::, on knees, bent knees, squatting, standing, sitting")
+_MF_FACE = "heavy blush, half-closed eyes, embarrassed smile"
+_MF_BACK_NEG = _join(_MF_NUDE_NEG, "1.6::from front::, front view, navel")
+_MF_AWAY_NEG = _join(_MF_BACK_NEG, "1.8::looking back::, looking at viewer, face, eyes")
+_MF_GANI = _join("1.8::bowlegged pose::, 1.8::standing with knees bent outward::, 1.7::wide stance::, 1.6::half squat::, "
+                 "1.6::knees apart, feet apart::", _MF_PUMP)
+_MF_HALF = _join("1.8::half squat::, 1.8::bowlegged pose::, 1.7::knees pointing outward::, 1.6::toes pointing outward::, "
+                 "1.5::wide stance::, 1.5::leaning forward slightly::, hips back, standing", _MF_PUMP)
+_MF_STAND_NEG = _join(_MF_BARE_NEG, "1.6::squatting::, deep squat, sitting, kneeling, all fours, lying, straight legs, legs together, "
+                      "knees together, pigeon-toed")
+_MF_HANDS = (("hip", "腰に手", "1.5::hands on hips::"), ("knee", "膝に手", "1.5::hands on knees::"),
+             ("head", "後頭部に手", "1.6::hands behind head::, armpits"))
+_MF_OK = "1.7::ok sign::, 1.6::hand in front of face::, one hand making ok sign in front of mouth, other hand on hip"
+_MF_DEEP = ("1.8::downblouse::, 1.7::view down shirt::, 1.8::hanging breasts::, 1.7::breasts hanging down apart::, "
+            "1.7::wide gap between breasts::, 1.7::navel visible through the gap::, 1.6::shirt hanging down from body::, no bra")
+_MF_DEEP_NEG = ("2::nipples::, 1.8::areolae::, nipple slip, nipple peek, nude, topless, bare breasts, see-through, bra, kiss, "
+                "extra arms, text, logo, from below, breasts together")
+
+
+def _mf_bare(key: str, label: str, part: str, framing: str, action: str, line: str, negative: str = _MF_BARE_NEG,
+             stage: str = _MF_BARN) -> DayScene:
+    """ボトムを脱いだ牛柄ビキニの1人の場面(股は featureless)"""
+    return DayScene(key, label, part, stage, framing, action, line, dressed=_MF_BARE, outfit=_MF_CROTCH, negative=negative)
+
+
+MILK_FARM_SCENES: tuple[DayScene, ...] = (
+    DayScene("bend_cleavage", "前屈みで胸元の谷間", "前屈み", "cafe, wooden table, latte, warm light, window",
+             "upper body, 1.4::from above::, front view",
+             "1.5::leaning over table::, 1.7::cleavage::, 1.6::downblouse::, 1.5::view down the neckline::, breasts hanging, "
+             "gentle smile, looking at viewer", "どうぞ", dressed=_MF_TEE, chest=False,
+             negative=_join(_MF_CLOTHED_NEG, "topless, bare breasts, from below")),
+    DayScene("bend_deep", "胸が垂れて間からおへそ", "前屈み", "bedroom, morning light, bed", "upper body, front view",
+             f"1.5::bending over toward viewer::, hands on knees, {_MF_DEEP}, 1.6::from above::, looking up at viewer, smile",
+             "……見えてる?", dressed=_MF_TEE, chest=False, negative=_MF_DEEP_NEG),
+    DayScene("bend_fours", "四つん這いで胸元", "前屈み", "bedroom, on bed, white sheets, morning light", "upper body",
+             f"1.8::on all fours::, 1.7::from above::, 1.5::face toward viewer::, {_MF_DEEP}, looking up at viewer, smile",
+             "おはよ", dressed=_MF_TEE, chest=False, negative=_join(_MF_DEEP_NEG, "standing straight")),
+    DayScene("bend_bow", "深いお辞儀", "前屈み", "living room, wooden floor, daylight", "upper body",
+             f"1.8::deep bow::, 1.7::bowing at 90 degrees::, 1.6::upper body parallel to floor::, 1.7::from above::, front view, "
+             f"{_MF_DEEP}, looking up at viewer", "よろしくお願いします", dressed=_MF_TEE, chest=False,
+             negative=_join(_MF_DEEP_NEG, "standing straight")),
+    DayScene("cow_milk", "牛の乳搾り", "乳搾り", _MF_FARM, "full body, from side",
+             "1.6::milking a cow::, sitting on small wooden stool, hands on cow udder, metal bucket under cow, milk squirting into bucket, "
+             "gentle smile, looking at viewer", "上手でしょ?", dressed=_MF_FARM_WEAR, chest=False,
+             negative=_join(_MF_CLOTHED_NEG, "cleavage"),
+             group=("1.6::milking a cow::, sitting on small wooden stool, hands on cow udder, metal bucket under cow, gentle smile",
+                    "1.5::crouching beside sister::, watching, excited, open mouth, holding milk bottle")),
+    DayScene("self_milk", "自分の乳搾り", "乳搾り", "barn, hay, wooden wall, warm sunlight", "cowboy shot, from front",
+             "1.7::milking own breast::, 1.6::squeezing own breast::, 1.5::milk spraying from nipple::, 1.5::milk dripping into glass bottle::, "
+             f"holding glass milk bottle under breast, {_MF_FACE}, looking at viewer", "んっ……", dressed=_MF_BIKINI,
+             negative=_MF_NUDE_NEG),
+    DayScene("pump_fours", "四つん這いで搾乳器", "搾乳器", _MF_BARN, "full body, 1.6::from side::",
+             f"{_MF_FOURS}, {_MF_FACE}, looking at viewer", "もう少し……", dressed=_MF_BIKINI,
+             negative=_join(_MF_NUDE_NEG, "standing, sitting")),
+) + tuple(
+    DayScene(f"pump_legs_{view}", f"膝を伸ばして搾乳器({label})", "搾乳器", _MF_BARN, framing,
+             f"{_MF_LEGS}, {_MF_FACE}, {look}", line, dressed=_MF_BIKINI, negative=_join(_MF_LEGS_NEG, extra))
+    for view, label, framing, look, line, extra in (
+        ("side", "横から", "full body, 1.7::from side::, side view", "looking at viewer", "ふぅ……", ""),
+        ("diag", "斜め前から", "full body, 1.6::three-quarter view::, 1.5::from front and side::, 1.3::from above::",
+         "looking at viewer", "見ないで……", ""),
+        ("rear", "お尻側から", "full body, 1.8::from behind::, 1.6::ass focus::, 1.4::from below::, hanging breasts visible between legs",
+         "looking back over shoulder", "えへへ", "from front"),
+        ("pov", "正面のPOV", "1.8::pov::, 1.7::from front::, 1.6::from above::, face and breasts close to viewer, "
+         "legs straight behind her, hips raised in background", "looking up at viewer", "いっぱい出たよ", "from behind, from side"),
+        ("below", "正面の真下から", "1.8::from below::, 1.7::from front::, 1.6::worm's eye view::, hanging breasts above viewer, "
+         "legs straight in background", "looking down at viewer", "下から!?", "from behind, from side"),
+    )
+) + (
+    DayScene("tail_rear", "ビキニに尻尾(後ろから)", "牛しっぽ", _MF_BARN, "full body, 1.8::from behind::, 1.5::ass focus::",
+             "1.6::standing::, looking back over shoulder, hand on hip, smile", "しっぽ、似合う?", dressed=_MF_BIKINI_TAIL,
+             negative=_join(_MF_NUDE_NEG, "from front")),
+    DayScene("tail_mlegs", "ビキニでM字開脚", "牛しっぽ", _MF_BARN, "full body, from front",
+             f"1.8::m legs::, 1.7::spread legs::, 1.6::sitting on hay::, knees up, leaning back on hands, {_MF_PUMP}, tail on the hay, "
+             f"{_MF_FACE}, looking at viewer", "……どう?", dressed=_MF_BIKINI_TAIL, negative=_join(_MF_NUDE_NEG, "standing, all fours")),
+    _mf_bare("bare_mlegs", "ボトムを脱いでM字開脚", "ボトムなし", "full body, from front",
+             f"1.8::m legs::, 1.7::spread legs::, 1.6::sitting on hay::, knees up, leaning back on hands, {_MF_PUMP}, "
+             f"{_MF_FACE}, looking at viewer", "脱いじゃった", _join(_MF_BARE_NEG, "standing, all fours")),
+    _mf_bare("bare_fours_front", "ボトムなしで四つん這い(前から)", "ボトムなし", "full body, from front, 1.3::from above::",
+             f"{_MF_LEGS}, {_MF_FACE}, looking at viewer", "こっち見て", _join(_MF_LEGS_NEG, "1.6::bikini bottom::, panties")),
+    _mf_bare("bare_fours_rear", "ボトムなしで四つん這い(後ろから)", "ボトムなし",
+             "full body, 1.8::from behind::, 1.6::ass focus::, 1.4::from below::",
+             f"{_MF_LEGS}, looking back over shoulder, smug grin", "ふふっ", _join(_MF_LEGS_NEG, "1.6::bikini bottom::, panties, from front")),
+    _mf_bare("prone_flat", "うつ伏せで脚を開く", "ボトムなし", "full body, 1.7::from behind::, 1.4::from above::, 1.5::ass focus::",
+             "1.8::lying on stomach::, 1.7::spread legs::, 1.6::legs apart::, on hay, cheek on folded arms, "
+             "milking tubes trailing from under her chest, looking back over shoulder", "ちょっと休憩",
+             _join(_MF_BARE_NEG, "standing, all fours, kneeling, sitting")),
+    _mf_bare("prone_bale", "干し草の上でうつ伏せ", "ボトムなし", "full body, 1.6::from side::, 1.3::from behind::",
+             "1.8::lying on stomach on a hay bale::, 1.7::spread legs::, legs hanging off the bale, "
+             f"1.7::breasts hanging over the edge of the hay bale::, {_MF_PUMP}, {_MF_FACE}, looking at viewer", "ここ、ふかふか",
+             _join(_MF_BARE_NEG, "standing, all fours, kneeling, sitting")),
+    _mf_bare("bale_pov", "干し草の上を後ろからPOV(後頭部だけ)", "ボトムなし",
+             "1.8::pov::, 1.8::from behind::, 1.7::ass focus::, 1.5::from above::, 1.6::back of head::",
+             "1.8::lying on stomach on a hay bale::, 1.7::spread legs::, legs hanging off the bale, 1.6::facing away::, "
+             "hair spread on back", "……", _join(_MF_AWAY_NEG, "standing, all fours, kneeling, sitting")),
+) + tuple(
+    _mf_bare(f"gani_{view}", f"がに股({label})", "がに股", framing, f"{_MF_GANI}, hands on knees, {face}, {look}", line,
+             _join(_MF_STAND_NEG if view.startswith("front") else _MF_BACK_NEG, "sitting, kneeling, all fours, lying, legs together",
+                   "1.6::bikini bottom::, panties", extra))
+    for view, label, framing, face, look, line, extra in (
+        ("front", "正面", "full body, from front", _MF_FACE, "looking at viewer", "こう……?", ""),
+        ("front_low", "正面の下から", "full body, from front, 1.5::from below::", _MF_FACE, "looking down at viewer", "ちょっと恥ずかしい", ""),
+        ("back", "後ろから", "full body, 1.8::from behind::, back view, 1.5::ass focus::", "blush, smile",
+         "looking back over shoulder", "見えてる?", ""),
+        ("back_low", "後ろの下から見上げる", "full body, 1.8::from behind::, back view, 1.7::from below::, worm's eye view, 1.6::ass focus::",
+         "blush, smile", "looking back down at viewer over shoulder", "下から見てるでしょ", ""),
+        ("under", "真下から股を覗く", "full body, 1.8::from directly below::, 1.7::view from between legs::, 1.6::crotch focus::, "
+         "1.6::ass focus::, extreme foreshortening, from behind, looking up", "blush, smile",
+         "looking down between legs at viewer, upside-down face visible between thighs", "どこ見てるの!", ""),
+    )
+) + tuple(
+    _mf_bare(f"half_{hand}_{view}", f"中腰のがに股({hand_label}・{label})", "中腰", framing,
+             f"{_MF_HALF}, {hand_tags}, {_MF_FACE}, {look}", line, _join(_MF_STAND_NEG, extra))
+    for hand, hand_label, hand_tags in _MF_HANDS
+    for view, label, framing, look, line, extra in (
+        ("above", "上からのPOV", "1.6::pov::, 1.7::from above::, full body", "looking up at viewer", "構え!", ""),
+        ("below", "下からのPOV", "1.6::pov::, 1.7::from below::, full body", "looking down at viewer", "いつでもどうぞ", ""),
+        ("diag", "斜め前から", "full body, 1.6::three-quarter view::, 1.5::from side::, angled front view, 1.3::from below::",
+         "looking at viewer", "えへへ", "from behind, back view"),
+        ("diagabove", "斜め前の上から", "full body, 1.6::three-quarter view::, 1.5::from side::, angled front view, "
+         "1.7::from above::, high angle", "looking up at viewer", "見下ろさないで", "from behind, back view"),
+        ("rear", "後ろの低い位置から", "full body, 1.7::from behind::, 1.4::from below::, 1.5::ass focus::",
+         "looking back over shoulder", "ふふん", "from front"),
+    )
+) + tuple(
+    _mf_bare(f"ok_{face}", f"顔の前でOKサイン({face_label})", "中腰", "full body, from front, 1.3::from below::",
+             f"{_MF_HALF}, {_MF_OK}, {face_tags}, looking at viewer", line,
+             _join(_MF_STAND_NEG, "from behind, back view, peace sign, v", "closed mouth" if face != "smile" else ""))
+    for face, face_label, face_tags, line in (
+        ("smile", "笑顔", _MF_FACE, "オッケー♪"),
+        ("tongue", "舌出し", "heavy blush, 1.6::tongue out::, open mouth, half-closed eyes", "べーっ"),
+        ("drool", "よだれ", "heavy blush, 1.6::drooling::, 1.5::saliva trail::, tongue out, open mouth, half-closed eyes", "はぁ……♡"),
+    )
+) + (
+    DayScene("clean_wash", "搾乳カップを洗う", "後片付け", _MF_BARN.replace("wooden stalls", "wooden stalls, milking machine, metal milk cans"),
+             "full body, from side", "1.6::washing milking machine cups in a bucket::, rubber gloves, cheerful", "きれいにしなきゃ",
+             dressed=_MF_WORN, chest=False, negative=_MF_CLOTHED_NEG,
+             group=("1.6::washing milking machine cups in a bucket::, rubber gloves, cheerful",
+                    "1.6::rinsing tubes with a hose::, splashing water, grin")),
+    DayScene("clean_cans", "牛乳缶を運ぶ", "後片付け", _MF_BARN, "full body, from front",
+             "1.6::carrying two metal milk cans::, walking, slight sweat", "重〜い", dressed=_MF_WORN, chest=False,
+             negative=_MF_CLOTHED_NEG,
+             group=("1.6::carrying two metal milk cans::, walking, slight sweat", "1.6::carrying a metal milk can::, walking, grin")),
+    DayScene("untie_top", "ビキニの紐をほどく(後ろから)", "着替え", _MF_ROOM, "upper body, 1.6::from behind::, back view",
+             "1.7::untying bikini top strings behind back::, hands behind back, looking back over shoulder, blush", "着替えよっと",
+             dressed=_MF_WORN, chest=False, negative=_MF_CLOTHED_NEG),
+    DayScene("top_off", "トップを脱ぐ", "着替え", _MF_ROOM, "cowboy shot, from front",
+             "1.7::taking off bikini top::, 1.6::holding bikini top in one hand away from body::, 1.5::topless::, blush, smile",
+             "ふぅ", dressed="topless, 1.5::cow print bikini bottom::, cow ears headband, barefoot",
+             negative=_join(_MF_NUDE_NEG, "1.5::bikini top::, covering breasts, hand bra")),
+    DayScene("bottom_down_back", "ボトムを下ろす(後ろから)", "着替え", _MF_ROOM, "full body, 1.7::from behind::, 1.5::ass focus::",
+             "1.7::pulling down bikini bottom::, 1.6::bent forward::, bikini bottom around thighs, looking back, blush", "見ないでね",
+             dressed="topless, 1.5::cow print bikini bottom pulled down to thighs::", outfit=_MF_CROTCH, negative=_MF_NUDE_NEG),
+    DayScene("bottom_down_front", "ボトムを下ろす(正面)", "着替え", _MF_ROOM, "full body, from front",
+             "1.7::pulling down bikini bottom::, bikini bottom at knees, leaning forward, embarrassed", "……",
+             dressed="topless, 1.5::cow print bikini bottom pulled down to knees::", outfit=_MF_CROTCH, negative=_MF_NUDE_NEG),
+    DayScene("step_out", "片足を抜く", "着替え", _MF_ROOM, "full body, from side",
+             "1.7::stepping out of bikini bottom::, standing on one leg, one knee raised, bikini bottom around one ankle, "
+             "hand on locker for balance, blush", "よいしょ", outfit=_join(_MF_CROTCH, "1.4::cow print bikini bottom around ankle::"),
+             prop=True, negative=_MF_NUDE_NEG),
+    DayScene("acc_off", "牛耳カチューシャを外す", "着替え", _MF_ROOM, "full body, from front",
+             "1.6::taking off cow ears headband::, both hands on head, standing, relaxed smile", "おしまい",
+             outfit=_join(_MF_CROTCH, "cow ears headband, cow bell collar, barefoot"), prop=True,
+             negative=_join(_MF_NUDE_NEG, "panties, bikini bottom")),
+    DayScene("panties_on", "ショーツをはく", "着替え", _MF_ROOM, "full body, from front",
+             "1.7::putting on panties::, 1.6::standing on one leg::, pulling panties up one leg, leaning forward, blush", "えっと……",
+             dressed=f"topless, {_MF_PANTIES} around thighs", outfit=_MF_CROTCH, negative=_MF_NUDE_NEG),
+    DayScene("bra_on", "ブラのホックを留める(後ろから)", "着替え", _MF_ROOM, "cowboy shot, 1.6::from behind::, back view",
+             "1.7::hooking bra behind back::, hands behind back, looking back over shoulder, smile", "んしょ",
+             dressed=_join(_MF_BRA, _MF_PANTIES, "matching underwear, lingerie"), chest=False, negative=_MF_CLOTHED_NEG),
+    DayScene("sweater_on", "トップスを頭からかぶる", "着替え", _MF_ROOM, "cowboy shot, from front",
+             "1.7::pulling top over head::, arms raised, face half hidden by clothes, midriff", "ぷはっ",
+             dressed=_join(_MF_BRA, _MF_PANTIES, f"{_MF_TOP} half on"), chest=False, negative=_MF_CLOTHED_NEG),
+    DayScene("skirt_on", "スカートをはく", "着替え", _MF_ROOM, "full body, from side",
+             "1.7::pulling up skirt::, stepping into skirt, hands at waist, top already on", "あとはこれ",
+             dressed=_join(_MF_TOP, _MF_SKIRT), chest=False, negative=_MF_CLOTHED_NEG),
+    DayScene("dressed", "着替え終わり", "着替え", _MF_BARN, "full body, from front",
+             "1.6::holding a glass milk bottle::, standing at barn door, smile, ready to go home, waving", "また来ようね",
+             dressed=_MF_CASUAL, chest=False, negative=_MF_CLOTHED_NEG,
+             group=("1.6::holding a glass milk bottle::, standing at barn door, smile, waving",
+                    "1.6::holding a glass milk bottle::, standing at barn door, grin, peace sign")),
+)
+
+
 
 @dataclass(frozen=True)
 class SceneBook:
@@ -3117,6 +3360,11 @@ SCENE_BOOKS: dict[str, SceneBook] = {
                             "背中を流す、夜はお酒、はだけた浴衣で布団、翌朝は朝風呂。2人以上なら一緒に描く。最後に四つん這い・"
                             "女の子座り・M字開脚の絵。乳首を描き、股はなめらかな丸みで性器・肛門は描かない。性的な行為はなし。",
                             ONSEN_TRIP_WARDROBES),
+    "milk_farm": SceneBook(MILK_FARM_PARTS, MILK_FARM_SCENES,
+                           "{names}が牧場で乳搾り。服を着て前屈みの胸元から始まり、牛の乳搾り、牛柄ビキニで自分の乳搾りと搾乳器、"
+                           "尻尾を付けたビキニ、ボトムを脱いだM字開脚・四つん這い・うつ伏せ、がに股と中腰の構え(OKサイン・舌出し・"
+                           "よだれ)。最後に後片付けをして、ビキニを脱いで私服に着替える。乳首を描き、股はなめらかな丸みで"
+                           "性器・肛門は描かない。性的な行為はなし。", MILK_FARM_WARDROBES),
 }
 
 
