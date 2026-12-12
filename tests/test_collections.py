@@ -432,7 +432,7 @@ def test_scene_books_build_with_nipples() -> None:
     counts = {k: len(build_collection(one, CollectionOptions(kind=k))["scenes"]) for k in SCENE_BOOKS}
     assert counts == {"nude_day": 24, "nude_onsen": 18, "nude_apron": 16, "nude_atelier": 16, "nude_seasons": 12, "nude_strip": 30, "nude_wash": 25,
                       "nude_gravure": 34, "nude_pool": 18, "nude_lounge": 26, "nude_bath": 57,
-                      "nude_afterbath": 71, "evening_relax": 54, "outing_prep": 56, "charm_poses": 22, "onsen_trip": 19}
+                      "nude_afterbath": 71, "evening_relax": 54, "outing_prep": 56, "charm_poses": 22, "onsen_trip": 19, "milk_farm": 56}
     apron = build_collection(one, CollectionOptions(kind="nude_apron", poses=["egg"]))["scenes"][0]
     # 裸エプロン: エプロンは打ち消さず、乳首は描く
     assert "naked apron" in apron["character_outfits"][1] and "pink nipples" in apron["character_outfits"][1]
@@ -1038,3 +1038,42 @@ def test_onsen_trip_runs_from_arrival_to_poses() -> None:
     assert "1.8::upside-down::" in pick("fours_rear")[0]["negative_prompt"]
     assert "drooling" in str(pick("mlegs_drool")[0]["character_actions"])
     assert pick("duo_mlegs", pair[:1]) == [] and len(pick("duo_mlegs", pair)) == 1
+
+
+# ---- 牧場の乳搾り(milk_farm) ----
+
+
+def test_milk_farm_runs_from_cleavage_to_changing() -> None:
+    four = [{"id": i, "name": f"c{i}"} for i in range(1, 5)]
+    pair = four[:2]
+    # 1人なら 56 場面。2人なら牛の乳搾り・後片付け2つ・着替え終わりは全員で1コマ
+    assert len(build_collection(pair[:1], CollectionOptions(kind="milk_farm"))["scenes"]) == 56
+    assert len(build_collection(pair, CollectionOptions(kind="milk_farm"))["scenes"]) == 52 * 2 + 4
+    pick = lambda key, chars=four: build_collection(chars, CollectionOptions(kind="milk_farm", poses=[key]))["scenes"]  # noqa: E731
+    # 前屈みは服を着て、乳首を打ち消す。服はキャラの順
+    deep = pick("bend_deep")
+    assert "oversized white t-shirt" in deep[0]["character_outfits"][1] and "loose white tank top" in deep[1]["character_outfits"][2]
+    assert "2::nipples::" in deep[0]["negative_prompt"] and "navel visible through the gap" in str(deep[0]["character_actions"])
+    # 牛の乳搾りは全員で1コマ(作業着)
+    cow = pick("cow_milk", pair)
+    assert len(cow) == 1 and "denim overalls" in cow[0]["character_outfits"][1]
+    # 牛柄ビキニはトップをずらして乳首を描き、尻尾はお尻の真ん中
+    tail = pick("tail_rear")[0]
+    assert "cow print bikini top pulled down" in tail["character_outfits"][1]
+    assert "1.8::tail base at the center of the buttocks::" in tail["character_outfits"][1]
+    # ボトムなしは股を featureless にして、ボトム・下着を打ち消す
+    for key in ("bare_mlegs", "gani_under", "half_hip_rear", "ok_drool"):
+        scene = pick(key, pair[:1])[0]
+        assert "1.9::featureless crotch::" in scene["character_outfits"][1] and "bottomless" in scene["character_outfits"][1]
+        assert "1.6::bikini bottom::" in scene["negative_prompt"] and "1.9::vulva::" in scene["negative_prompt"]
+    # 中腰はしゃがみ込みを打ち消し、膝を外に向ける。手は3通り
+    half = pick("half_head_diag", pair[:1])[0]
+    assert "1.6::squatting::" in half["negative_prompt"] and "knees pointing outward" in half["character_actions"][1]
+    assert "hands behind head" in half["character_actions"][1]
+    # 後頭部だけのPOVは振り返り・顔を打ち消す
+    assert "1.8::looking back::" in pick("bale_pov", pair[:1])[0]["negative_prompt"]
+    # 着替え: ショーツ・トップス・私服はキャラの順
+    assert "black lace panties" in pick("panties_on", pair)[1]["character_outfits"][2]
+    dressed = pick("dressed", pair)
+    assert len(dressed) == 1 and "black leather jacket" in dressed[0]["character_outfits"][2]
+
